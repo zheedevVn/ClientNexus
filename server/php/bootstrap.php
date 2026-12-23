@@ -295,10 +295,16 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   ::-webkit-scrollbar-thumb:hover { background: rgba(200,164,93,0.68); }
   ::-webkit-scrollbar-corner { background: transparent; }
   ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  ::selection { background: rgba(200, 164, 93, 0.26); color: #FFF3D1; }
+  ::-moz-selection { background: rgba(200, 164, 93, 0.26); color: #FFF3D1; }
   body {
     background: radial-gradient(ellipse 130% 75% at 50% 0%, #111B38 0%, #090E1E 54%, #070A15 100%);
     color: var(--text); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; min-height: 100dvh; overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none; user-select: none;
+  }
+  input, textarea, select, pre, code, .kv .v, .faq-body {
+    -webkit-user-select: text; user-select: text;
   }
   h1, h2, h3, .brand, .sec-title, .metric-val, .price-num {
     font-family: "Space Grotesk", "Inter", -apple-system, sans-serif;
