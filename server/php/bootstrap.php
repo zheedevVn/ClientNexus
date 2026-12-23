@@ -967,6 +967,9 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>Payloads &amp; Sync</span></span>
               <?php if ($payload_count > 0): ?><span class="mono" style="font-size:11px;opacity:0.85;"><?= $payload_count ?></span><?php endif; ?>
             </a>
+            <a class="side-link <?= $active === 'downloads' ? 'active' : '' ?>" href="/client/user/downloads" title="Client Downloads">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Client Downloads</span></span>
+            </a>
             <a class="side-link <?= $active === 'plans' ? 'active' : '' ?>" href="/client/user/plans" title="Plans &amp; Billing">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Plans &amp; Billing</span></span>
             </a>
