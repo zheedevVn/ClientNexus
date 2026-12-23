@@ -25,6 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!nk_web_rate_limit($pdo, 'forgot_req:' . $ip, 5, 300)) {
             http_response_code(429);
             $err = 'Too many recovery requests. Please wait 5 minutes and try again.';
+        } elseif (!nk_captcha_verify()) {
+            $err = 'Security verification failed. Please try again.';
         } elseif ($account_val === '') {
             $err = 'Please enter your username or recovery email address.';
         } else {
@@ -188,7 +190,8 @@ nk_render_public_nav();
             </span>
             <input id="nkForgotAcct" type="text" name="account" value="<?= htmlspecialchars($account_val) ?>" placeholder="username or you@gmail.com" autocomplete="username" required autofocus>
           </div>
-          <button type="submit" class="btn" style="margin-top:22px;width:100%;padding:11px 18px;">
+          <?= nk_captcha_html() ?>
+          <button type="submit" class="btn" style="margin-top:20px;width:100%;padding:11px 18px;">
             <span>Send Verification Code</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </button>

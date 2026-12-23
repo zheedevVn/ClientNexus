@@ -18,7 +18,7 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('X-Permitted-Cross-Domain-Policies: none');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
-header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://img.vietqr.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://img.vietqr.io; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 if (empty($_SESSION['csrf'])) {
@@ -27,35 +27,26 @@ if (empty($_SESSION['csrf'])) {
 
 $pdo = nk_get_db();
 
-$current_user = null;
-if (!empty($_SESSION['nk_uid'])) {
-    $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, hwid, status, client_hash, last_login, created_at FROM users WHERE id = ? LIMIT 1');
-    $stmt->execute([(int)$_SESSION['nk_uid']]);
-    $current_user = $stmt->fetch() ?: null;
-    if (!$current_user || $current_user['status'] !== 'active') {
-        unset($_SESSION['nk_uid']);
-        $current_user = null;
+function nk_is_cloudflare_ip(string $ip): bool {
+    if ($ip === '127.0.0.1' || $ip === '::1') return true;
+    $long = ip2long($ip);
+    if ($long === false) return false;
+    static $cidrs = [
+        ['173.245.48.0', 20], ['103.21.244.0', 22], ['103.22.200.0', 22], ['103.31.4.0', 22],
+        ['141.101.64.0', 18], ['108.162.192.0', 18], ['190.93.240.0', 20], ['188.114.96.0', 20],
+        ['197.234.240.0', 22], ['198.41.128.0', 17], ['162.158.0.0', 15], ['104.16.0.0', 13],
+        ['104.24.0.0', 14], ['172.64.0.0', 13], ['131.0.72.0', 22],
+    ];
+    foreach ($cidrs as [$net, $bits]) {
+        $mask = -1 << (32 - $bits);
+        if (($long & $mask) === (ip2long($net) & $mask)) return true;
     }
-}
-$is_admin = $current_user && in_array($current_user['username'], ['mmovn1', 'hoducminh'], true);
-
-function nk_tier_rank_web(string $tier): int {
-    return match ($tier) {
-        'Enterprise' => 4,
-        'Ultimate'   => 3,
-        'Pro'        => 2,
-        default      => 1,
-    };
-}
-
-function nk_verify_csrf(): bool {
-    $csrf = (string)($_POST['csrf'] ?? '');
-    return hash_equals($_SESSION['csrf'], $csrf);
+    return false;
 }
 
 function nk_client_ip_web(): string {
     $remote = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
-    if (($remote === '127.0.0.1' || $remote === '::1') && !empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+    if (nk_is_cloudflare_ip($remote) && !empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
         $cf = trim((string)$_SERVER['HTTP_CF_CONNECTING_IP']);
         if (filter_var($cf, FILTER_VALIDATE_IP)) {
             return $cf;
@@ -84,6 +75,126 @@ function nk_web_rate_limit(PDO $pdo, string $bucket, int $max_req = 10, int $win
     $pdo->prepare('UPDATE rate_limits SET attempts = attempts + 1 WHERE ip = ?')
         ->execute([$key]);
     return true;
+}
+
+function nk_ddos_guard(PDO $pdo): void {
+    $ip = nk_client_ip_web();
+    if (!nk_web_rate_limit($pdo, 'flood:' . $ip, 45, 10)) {
+        http_response_code(429);
+        header('Retry-After: 30');
+        echo '<!doctype html><html><head><meta charset="utf-8"><title>429 Too Many Requests</title></head>'
+           . '<body style="margin:0;background:#07090F;color:#EEF1F7;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;">'
+           . '<div style="text-align:center;padding:32px;border:1px solid #252A36;border-radius:12px;background:#10121B;max-width:420px;">'
+           . '<h2 style="margin:0 0 8px;color:#C8A45D;">Rate Limit Reached</h2>'
+           . '<p style="margin:0;color:#8F98AA;font-size:14px;">Too many requests detected from your IP. Please wait 30 seconds and try again.</p>'
+           . '</div></body></html>';
+        exit;
+    }
+}
+
+nk_ddos_guard($pdo);
+
+$current_user = null;
+if (!empty($_SESSION['nk_uid'])) {
+    $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, hwid, status, client_hash, last_login, created_at FROM users WHERE id = ? LIMIT 1');
+    $stmt->execute([(int)$_SESSION['nk_uid']]);
+    $current_user = $stmt->fetch() ?: null;
+    if (!$current_user || $current_user['status'] !== 'active') {
+        unset($_SESSION['nk_uid']);
+        $current_user = null;
+    }
+}
+$is_admin = $current_user && in_array($current_user['username'], ['mmovn1', 'hoducminh'], true);
+
+function nk_tier_rank_web(string $tier): int {
+    return match ($tier) {
+        'Enterprise' => 4,
+        'Ultimate'   => 3,
+        'Pro'        => 2,
+        default      => 1,
+    };
+}
+
+function nk_verify_csrf(): bool {
+    $csrf = (string)($_POST['csrf'] ?? '');
+    return hash_equals($_SESSION['csrf'], $csrf);
+}
+
+function nk_turnstile_enabled(): bool {
+    return NK_TURNSTILE_SITE_KEY !== '' && NK_TURNSTILE_SECRET_KEY !== '';
+}
+
+function nk_captcha_html(): string {
+    if (nk_turnstile_enabled()) {
+        $sk = htmlspecialchars(NK_TURNSTILE_SITE_KEY, ENT_QUOTES, 'UTF-8');
+        return '<div style="margin-top:16px;">'
+             . '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'
+             . '<div class="cf-turnstile" data-sitekey="' . $sk . '" data-theme="dark"></div>'
+             . '</div>';
+    }
+    $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $code = '';
+    for ($i = 0; $i < 5; $i++) {
+        $code .= $chars[random_int(0, strlen($chars) - 1)];
+    }
+    $_SESSION['nk_captcha_ans'] = $code;
+    $_SESSION['nk_captcha_exp'] = time() + 300;
+
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="42" viewBox="0 0 144 42">'
+         . '<rect width="144" height="42" rx="6" fill="#0D1017"/>'
+         . '<line x1="6" y1="' . random_int(8, 34) . '" x2="138" y2="' . random_int(8, 34) . '" stroke="rgba(200,164,93,0.32)" stroke-width="1.2"/>'
+         . '<line x1="12" y1="' . random_int(6, 36) . '" x2="132" y2="' . random_int(6, 36) . '" stroke="rgba(91,141,239,0.28)" stroke-width="1.1"/>';
+    for ($i = 0; $i < 5; $i++) {
+        $x = 16 + $i * 25;
+        $y = random_int(25, 31);
+        $rot = random_int(-14, 14);
+        $col = ($i % 2 === 0) ? '#E2C078' : '#EEF1F7';
+        $svg .= '<text x="' . $x . '" y="' . $y . '" fill="' . $col . '" font-family="monospace" font-size="20" font-weight="700" transform="rotate(' . $rot . ' ' . $x . ' ' . $y . ')">' . $code[$i] . '</text>';
+    }
+    $svg .= '</svg>';
+    $b64 = base64_encode($svg);
+
+    return '<div style="margin-top:14px;">'
+         . '<label for="nkCaptcha" style="margin-top:0;">Security Verification</label>'
+         . '<div style="display:flex;gap:10px;align-items:center;">'
+         . '<img src="data:image/svg+xml;base64,' . $b64 . '" alt="Security Captcha" style="height:42px;width:144px;border-radius:6px;border:1px solid var(--border);flex-shrink:0;">'
+         . '<div class="input-wrap" style="flex:1;margin:0;"><input id="nkCaptcha" type="text" name="nk_captcha" maxlength="8" placeholder="Enter code" autocomplete="off" style="padding-left:12px;text-transform:uppercase;letter-spacing:2px;font-family:JetBrains Mono,monospace;" required></div>'
+         . '</div></div>';
+}
+
+function nk_captcha_verify(): bool {
+    if (nk_turnstile_enabled()) {
+        $tok = trim((string)($_POST['cf-turnstile-response'] ?? ''));
+        if ($tok === '') return false;
+        $payload = http_build_query([
+            'secret'   => NK_TURNSTILE_SECRET_KEY,
+            'response' => $tok,
+            'remoteip' => nk_client_ip_web(),
+        ]);
+        $raw = false;
+        if (function_exists('curl_init')) {
+            $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+            curl_setopt_array($ch, [
+                CURLOPT_POST           => true,
+                CURLOPT_POSTFIELDS     => $payload,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT        => 6,
+                CURLOPT_SSL_VERIFYPEER => true,
+            ]);
+            $raw = curl_exec($ch);
+            curl_close($ch);
+        }
+        if (!is_string($raw)) return false;
+        $j = json_decode($raw, true);
+        return is_array($j) && !empty($j['success']);
+    }
+
+    $ans = (string)($_SESSION['nk_captcha_ans'] ?? '');
+    $exp = (int)($_SESSION['nk_captcha_exp'] ?? 0);
+    unset($_SESSION['nk_captcha_ans'], $_SESSION['nk_captcha_exp']);
+    $in = strtoupper(trim((string)($_POST['nk_captcha'] ?? '')));
+    if ($ans === '' || $exp < time() || $in === '') return false;
+    return hash_equals($ans, $in);
 }
 
 function nk_send_recovery_otp(string $email, string $otp): array {

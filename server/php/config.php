@@ -44,6 +44,10 @@ define('NK_CLIENT_VERSION', 'v1.0.0');
 // or leave empty to log and track client hashes without blocking new builds.
 define('NK_ENFORCE_CLIENT_HASH', '');
 
+// Cloudflare Turnstile (Anti-Bot / Anti-DDoS). Leave empty to use built-in SVG Captcha automatically.
+define('NK_TURNSTILE_SITE_KEY', (string)(getenv('NK_TURNSTILE_SITE_KEY') ?: ($nk_secrets['NK_TURNSTILE_SITE_KEY'] ?? '')));
+define('NK_TURNSTILE_SECRET_KEY', (string)(getenv('NK_TURNSTILE_SECRET_KEY') ?: ($nk_secrets['NK_TURNSTILE_SECRET_KEY'] ?? '')));
+
 function nk_get_db(): PDO {
     if (!is_dir(NK_DATA_DIR)) {
         mkdir(NK_DATA_DIR, 0750, true);
