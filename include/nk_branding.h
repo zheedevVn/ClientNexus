@@ -8,7 +8,9 @@
 
 #define NK_BRAND_NAME           L"NexusKing"
 #define NK_BRAND_TAGLINE        L"Execution Environment"
-#define NK_BRAND_VERSION        L"v1.0.0"
+#ifndef NK_BRAND_VERSION
+#define NK_BRAND_VERSION        L"v1.0.10"
+#endif
 #define NK_TARGET_PROCESS       L"RobloxPlayerBeta.exe"
 
 // Cohesive Midnight Slate & Brushed Gold Palette (No pitch-black voids, no harsh gridlines)

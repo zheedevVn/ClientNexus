@@ -36,6 +36,22 @@ static LRESULT CALLBACK nk_nocopy_edit_proc(HWND hwnd, UINT msg, WPARAM wparam, 
         if (wparam == 'C' || wparam == 'X' || wparam == VK_INSERT) return 0;
     }
     WNDPROC orig = (GetDlgCtrlID(hwnd) == 102) ? g_orig_lic_proc : g_orig_edit_proc;
+    if (msg == WM_PAINT && GetDlgCtrlID(hwnd) == 102 && GetWindowTextLengthW(hwnd) == 0) {
+        LRESULT r = CallWindowProcW(orig, hwnd, msg, wparam, lparam);
+        HDC hdc = GetDC(hwnd);
+        if (hdc) {
+            RECT rc;
+            GetClientRect(hwnd, &rc);
+            HFONT hf = (HFONT)SendMessageW(hwnd, WM_GETFONT, 0, 0);
+            HFONT old = hf ? (HFONT)SelectObject(hdc, hf) : NULL;
+            SetBkMode(hdc, TRANSPARENT);
+            SetTextColor(hdc, NK_COL_TEXT_MUTED);
+            DrawTextW(hdc, L"NK-XXXX-XXXX-XXXX", -1, &rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+            if (old) SelectObject(hdc, old);
+            ReleaseDC(hwnd, hdc);
+        }
+        return r;
+    }
     return CallWindowProcW(orig, hwnd, msg, wparam, lparam);
 }
 

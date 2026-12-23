@@ -568,7 +568,7 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
         nk_draw_brand_emblem(hdc, rc_hero.left + 18, rc_hero.top + 22, 24, NK_COL_ACCENT_GOLD, NK_COL_BG_SURFACE);
         RECT rc_ht = { rc_hero.left + 54, rc_hero.top + 14, rc_hero.right - 120, rc_hero.top + 38 };
         RECT rc_hs = { rc_hero.left + 54, rc_hero.top + 38, rc_hero.right - 120, rc_hero.top + 56 };
-        nk_draw_text(hdc, L"NEXUSKING  v1.0.0", rc_ht, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        nk_draw_text(hdc, L"NEXUSKING  " NK_BRAND_VERSION, rc_ht, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         nk_draw_text(hdc, L"Desktop Client  \x00B7  Windows x64", rc_hs, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         RECT rc_vb = { rc_hero.right - 102, rc_hero.top + 21, rc_hero.right - 18, rc_hero.top + 47 };
@@ -579,7 +579,7 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
         nk_draw_text(hdc, L"APPLICATION", rc_sec1, NK_COL_ACCENT_GOLD, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         const wchar_t *a_lbls[6] = { L"Product", L"Version", L"Edition", L"Platform", L"Portal", L"Release Status" };
-        const wchar_t *a_vals[6] = { L"NexusKing", L"v1.0.0 (2026.12)", L"Standard / Pro / Enterprise", L"Windows 10/11 x64", NK_AUTH_HOST, L"Active" };
+        const wchar_t *a_vals[6] = { L"NexusKing", NK_BRAND_VERSION L" (2026.12)", L"Standard / Pro / Enterprise", L"Windows 10/11 x64", NK_AUTH_HOST, L"Active" };
         int col_w = (w - left - 76) / 2;
         for (int i = 0; i < 6; i++) {
             int col = i % 2, row = i / 2;
@@ -674,8 +674,6 @@ bool nk_ui_init(nk_ui_state_t *ui, HWND hwnd) {
 
     BOOL dark_mode = TRUE;
     DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark_mode, sizeof(dark_mode));
-    int backdrop = DWMSBT_TRANSIENTWINDOW;
-    DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &backdrop, sizeof(backdrop));
     int corner_pref = 2; /* DWMWCP_ROUND */
     DwmSetWindowAttribute(hwnd, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */, &corner_pref, sizeof(corner_pref));
 

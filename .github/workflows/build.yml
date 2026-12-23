@@ -24,6 +24,8 @@ jobs:
           arch: x64
 
       - name: Build NexusKing.exe
+        env:
+          CL: /DNK_BRAND_VERSION=L"v1.0.${{ github.run_number }}"
         run: cmd /c build.bat
 
       - name: Verify executable output

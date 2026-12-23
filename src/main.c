@@ -21,6 +21,21 @@ static LRESULT CALLBACK nk_wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM l
     switch (msg) {
         case WM_CREATE:
             if (!nk_ui_init(&g_ui, hwnd)) return -1;
+            SetWindowPos(hwnd, NULL, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
+            return 0;
+
+        case WM_NCCALCSIZE:
+            if (wparam == TRUE) {
+                if (IsZoomed(hwnd)) {
+                    NCCALCSIZE_PARAMS *p = (NCCALCSIZE_PARAMS *)lparam;
+                    HMONITOR mon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+                    MONITORINFO mi = { sizeof(mi) };
+                    if (GetMonitorInfoW(mon, &mi)) {
+                        p->rgrc[0] = mi.rcWork;
+                    }
+                }
+                return 0;
+            }
             return 0;
 
         case WM_SIZE:
@@ -100,7 +115,7 @@ int WINAPI wWinMain(HINSTANCE hinst, HINSTANCE prev, LPWSTR cmd, int show) {
         WS_EX_APPWINDOW,
         wc.lpszClassName,
         NK_BRAND_NAME,
-        WS_POPUP | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX,
+        WS_POPUP | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_CLIPCHILDREN,
         sx, sy, NK_WIN_DEFAULT_W, NK_WIN_DEFAULT_H,
         NULL, NULL, hinst, NULL
     );
