@@ -24,9 +24,10 @@ jobs:
           arch: x64
 
       - name: Build NexusKing.exe
-        env:
-          CL: /DNK_BRAND_VERSION=L"v1.0.${{ github.run_number }}"
-        run: cmd /c build.bat
+        shell: pwsh
+        run: |
+          Set-Content -Path "include\nk_version.h" -Value "#ifndef NK_VERSION_H`n#define NK_VERSION_H`n#define NK_BRAND_VERSION L`"v1.0.$($env:GITHUB_RUN_NUMBER)`"`n#endif"
+          cmd /c build.bat
 
       - name: Verify executable output
         shell: pwsh
