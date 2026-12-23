@@ -444,17 +444,8 @@ pub fn render_public_footer() -> String {
       </div>
     </div>
     <div class="foot-bottom">
-      <div class="foot-copy">
-        <span>&copy; 2026 <strong>NexusKing</strong></span>
-        <span style="opacity:0.4;">&bull;</span>
-        <span>Execution Environment</span>
-      </div>
-      <div class="foot-badges">
-        <span class="foot-chip ok"><span class="dot" style="width:6px;height:6px;"></span>All Systems Operational</span>
-        <span class="foot-chip">TLS 1.3</span>
-        <span class="foot-chip">BCrypt</span>
-        <span class="foot-chip">{ver}</span>
-      </div>
+      <div class="foot-copy">&copy; 2026 NexusKing &middot; {ver}</div>
+      <div class="foot-status"><span class="dot" style="width:6px;height:6px;"></span>System Online</div>
     </div>
   </div>
 </footer>
