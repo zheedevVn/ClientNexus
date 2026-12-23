@@ -1,0 +1,17 @@
+# Build outputs & logs
+build/*.exe
+build/*.obj
+build/*.pdb
+build/*.ilk
+build/*.lib
+build/*.exp
+build/logs/
+*.log
+*.tmp
+
+# IDE & OS
+.vs/
+.vscode/
+*.user
+Thumbs.db
+.DS_Store

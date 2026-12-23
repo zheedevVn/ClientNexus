@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120" fill="none">
+  <rect width="480" height="120" rx="14" fill="#0F1115"/>
+  <rect x="1.5" y="1.5" width="477" height="117" rx="12.5" stroke="#262B36" stroke-width="1.5"/>
+
+  <!-- Emblem Mark -->
+  <g transform="translate(24, 18)">
+    <path d="M42 4L78 21V52C78 67 62 77 42 84C22 77 6 67 6 52V21L42 4Z" stroke="#323846" stroke-width="1.8" fill="#14171D"/>
+    <path d="M22 57L19 32L32 42L42 23L52 42L65 32L62 57H22Z" stroke="#C8A45D" stroke-width="2.6" stroke-linejoin="miter" fill="none"/>
+    <line x1="20" y1="64" x2="64" y2="64" stroke="#C8A45D" stroke-width="2.6" stroke-linecap="square"/>
+    <rect x="39.5" y="20" width="5" height="5" transform="rotate(45 42 22.5)" fill="#C8A45D"/>
+    <line x1="32" y1="42" x2="42" y2="57" stroke="#8C7341" stroke-width="1.2"/>
+    <line x1="52" y1="42" x2="42" y2="57" stroke="#8C7341" stroke-width="1.2"/>
+  </g>
+
+  <!-- Vertical Hairline Divider -->
+  <line x1="126" y1="28" x2="126" y2="92" stroke="#262B36" stroke-width="1.5"/>
+
+  <!-- Wordmark -->
+  <text x="150" y="64" fill="#EAECEF" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="34" font-weight="600" letter-spacing="4.5">NEXUS<tspan fill="#C8A45D">KING</tspan></text>
+  <text x="152" y="86" fill="#8E95A5" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="500" letter-spacing="3.2">EXECUTION ENVIRONMENT</text>
+</svg>

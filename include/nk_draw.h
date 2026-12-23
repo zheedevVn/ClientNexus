@@ -1,0 +1,19 @@
+// NexusKing/include/nk_draw.h
+// C11 | Win32 | x64 — Lightweight GDI drawing primitives
+
+#ifndef NK_DRAW_H
+#define NK_DRAW_H
+
+#include <windows.h>
+
+void nk_fill_rect(HDC hdc, RECT rc, COLORREF col);
+void nk_draw_hline(HDC hdc, int x1, int x2, int y, COLORREF col);
+void nk_draw_vline(HDC hdc, int x, int y1, int y2, COLORREF col);
+void nk_draw_border_rect(HDC hdc, RECT rc, COLORREF fill, COLORREF border);
+void nk_draw_text(HDC hdc, const wchar_t *text, RECT rc, COLORREF col, HFONT font, UINT fmt);
+void nk_draw_icon_label_btn(
+    HDC hdc, RECT rc, const wchar_t *glyph, const wchar_t *label,
+    COLORREF col, HFONT f_icon, HFONT f_text
+);
+
+#endif // NK_DRAW_H

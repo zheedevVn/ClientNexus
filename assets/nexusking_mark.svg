@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <rect width="128" height="128" rx="20" fill="#0F1115"/>
+  <rect x="4" y="4" width="120" height="120" rx="17" stroke="#262B36" stroke-width="1.5"/>
+  <!-- Outer architectural shield frame -->
+  <path d="M64 18L104 38V74C104 92 86 104 64 112C42 104 24 92 24 74V38L64 18Z" stroke="#323846" stroke-width="2" fill="#14171D"/>
+  <!-- Geometric Nexus Crown Monogram -->
+  <path d="M40 78L36 48L52 60L64 38L76 60L92 48L88 78H40Z" stroke="#C8A45D" stroke-width="3.2" stroke-linejoin="miter" fill="none"/>
+  <!-- Crown base bar -->
+  <line x1="38" y1="86" x2="90" y2="86" stroke="#C8A45D" stroke-width="3.2" stroke-linecap="square"/>
+  <!-- Center nexus vertex node -->
+  <rect x="61" y="34" width="6" height="6" transform="rotate(45 64 37)" fill="#C8A45D"/>
+  <!-- Subtle internal facet lines -->
+  <line x1="52" y1="60" x2="64" y2="78" stroke="#8C7341" stroke-width="1.5"/>
+  <line x1="76" y1="60" x2="64" y2="78" stroke="#8C7341" stroke-width="1.5"/>
+</svg>
