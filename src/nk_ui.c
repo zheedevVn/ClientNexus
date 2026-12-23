@@ -56,59 +56,51 @@ void nk_ui_log(nk_ui_state_t *ui, COLORREF col, const wchar_t *fmt, ...) {
 
 static void nk_draw_titlebar(nk_ui_state_t *ui, HDC hdc, int w) {
     RECT rc_bar = { 0, 0, w, NK_TITLEBAR_H };
-    nk_fill_rect(hdc, rc_bar, NK_COL_BG_SURFACE);
-    nk_draw_hline(hdc, 1, w - 1, 1, NK_COL_GLASS_SPECULAR);
-    nk_draw_hline(hdc, 0, w, NK_TITLEBAR_H - 1, NK_COL_BORDER);
+    nk_fill_rect(hdc, rc_bar, NK_COL_BG_PRIMARY);
 
-    if (ui->bmp_logo) {
-        HDC logo_dc = CreateCompatibleDC(hdc);
-        HBITMAP old_logo = (HBITMAP)SelectObject(logo_dc, ui->bmp_logo);
-        BitBlt(hdc, 12, 8, 22, 22, logo_dc, 0, 0, SRCCOPY);
-        SelectObject(logo_dc, old_logo);
-        DeleteDC(logo_dc);
-    }
+    nk_draw_brand_emblem(hdc, 15, 10, 22, NK_COL_ACCENT_GOLD, NK_COL_BG_SURFACE);
 
-    RECT rc_brand = { 42, 0, 142, NK_TITLEBAR_H };
+    RECT rc_brand = { 45, 0, 142, NK_TITLEBAR_H };
     nk_draw_text(hdc, L"NEXUSKING", rc_brand, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
-    RECT rc_ver = { 146, 10, 200, 28 };
-    nk_draw_border_rect(hdc, rc_ver, NK_COL_BG_PRIMARY, NK_COL_ACCENT_GOLD_DIM);
+    RECT rc_ver = { 142, 11, 194, 31 };
+    nk_draw_round_rect(hdc, rc_ver, 6, NK_COL_BG_ELEVATED, NK_COL_ACCENT_GOLD_DIM);
     nk_draw_text(hdc, NK_BRAND_VERSION, rc_ver, NK_COL_ACCENT_GOLD, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
-    RECT rc_status = { w - 330, 8, w - 132, 30 };
+    RECT rc_status = { w - 328, 9, w - 138, 33 };
     COLORREF dot_col = NK_COL_STATUS_IDLE;
     wchar_t status_buf[64] = L"Detached";
     if (ui->attach_state == NK_STATE_ATTACHED) {
         dot_col = NK_COL_STATUS_READY;
         swprintf(status_buf, 64, L"Attached (PID %lu)", ui->session.pid);
     }
-    nk_draw_border_rect(hdc, rc_status, NK_COL_BG_PRIMARY, NK_COL_BORDER);
+    nk_draw_round_rect(hdc, rc_status, 11, NK_COL_BG_SURFACE, NK_COL_BORDER);
 
     HBRUSH dot_br = CreateSolidBrush(dot_col);
     HPEN dot_pen = CreatePen(PS_SOLID, 1, dot_col);
     HBRUSH old_br = (HBRUSH)SelectObject(hdc, dot_br);
     HPEN old_pen = (HPEN)SelectObject(hdc, dot_pen);
-    Ellipse(hdc, rc_status.left + 10, rc_status.top + 7, rc_status.left + 18, rc_status.top + 15);
+    Ellipse(hdc, rc_status.left + 11, rc_status.top + 8, rc_status.left + 19, rc_status.top + 16);
     SelectObject(hdc, old_br);
     SelectObject(hdc, old_pen);
     DeleteObject(dot_br);
     DeleteObject(dot_pen);
 
-    RECT rc_st_txt = { rc_status.left + 24, rc_status.top, rc_status.right - 6, rc_status.bottom };
+    RECT rc_st_txt = { rc_status.left + 25, rc_status.top, rc_status.right - 8, rc_status.bottom };
     nk_draw_text(hdc, status_buf, rc_st_txt, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
     const int btn_w = 40;
-    RECT rc_min   = { w - btn_w * 3, 0, w - btn_w * 2, NK_TITLEBAR_H - 1 };
-    RECT rc_max   = { w - btn_w * 2, 0, w - btn_w,     NK_TITLEBAR_H - 1 };
-    RECT rc_close = { w - btn_w,     0, w,             NK_TITLEBAR_H - 1 };
+    RECT rc_min   = { w - btn_w * 3 - 6, 5, w - btn_w * 2 - 6, NK_TITLEBAR_H - 5 };
+    RECT rc_max   = { w - btn_w * 2 - 4, 5, w - btn_w - 4,     NK_TITLEBAR_H - 5 };
+    RECT rc_close = { w - btn_w - 2,     5, w - 4,             NK_TITLEBAR_H - 5 };
 
     nk_push_hit(ui, NK_HIT_BTN_MIN, rc_min);
     nk_push_hit(ui, NK_HIT_BTN_MAX, rc_max);
     nk_push_hit(ui, NK_HIT_BTN_CLOSE, rc_close);
 
-    if (ui->hovered_id == NK_HIT_BTN_MIN)   nk_fill_rect(hdc, rc_min, NK_COL_BG_HOVER);
-    if (ui->hovered_id == NK_HIT_BTN_MAX)   nk_fill_rect(hdc, rc_max, NK_COL_BG_HOVER);
-    if (ui->hovered_id == NK_HIT_BTN_CLOSE) nk_fill_rect(hdc, rc_close, NK_COL_STATUS_WARN);
+    if (ui->hovered_id == NK_HIT_BTN_MIN)   nk_fill_round_rect(hdc, rc_min, 6, NK_COL_BG_HOVER);
+    if (ui->hovered_id == NK_HIT_BTN_MAX)   nk_fill_round_rect(hdc, rc_max, 6, NK_COL_BG_HOVER);
+    if (ui->hovered_id == NK_HIT_BTN_CLOSE) nk_fill_round_rect(hdc, rc_close, 6, NK_COL_STATUS_WARN);
 
     nk_draw_text(hdc, L"\xE921", rc_min, NK_COL_TEXT_SECONDARY, ui->font_icon, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     nk_draw_text(hdc, L"\xE922", rc_max, NK_COL_TEXT_SECONDARY, ui->font_icon, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
@@ -117,8 +109,7 @@ static void nk_draw_titlebar(nk_ui_state_t *ui, HDC hdc, int w) {
 
 static void nk_draw_nav_rail(nk_ui_state_t *ui, HDC hdc, int h) {
     RECT rc_rail = { 0, NK_TITLEBAR_H, NK_NAV_RAIL_W, h };
-    nk_fill_rect(hdc, rc_rail, NK_COL_BG_SURFACE);
-    nk_draw_vline(hdc, NK_NAV_RAIL_W - 1, NK_TITLEBAR_H, h, NK_COL_BORDER);
+    nk_fill_rect(hdc, rc_rail, NK_COL_BG_PRIMARY);
 
     const wchar_t *icons[NK_TAB_COUNT] = { L"\xE943", L"\xE8F1", L"\xE737", L"\xE756", L"\xE713", L"\xE77B", L"\xE946" };
     const nk_hit_id_t ids[NK_TAB_COUNT] = {
@@ -126,17 +117,17 @@ static void nk_draw_nav_rail(nk_ui_state_t *ui, HDC hdc, int h) {
     };
 
     for (int i = 0; i < NK_TAB_COUNT; i++) {
-        int top = NK_TITLEBAR_H + 12 + i * 48;
-        RECT rc_item = { 6, top, NK_NAV_RAIL_W - 7, top + 40 };
+        int top = NK_TITLEBAR_H + 8 + i * 48;
+        RECT rc_item = { 8, top, NK_NAV_RAIL_W - 8, top + 40 };
         nk_push_hit(ui, ids[i], rc_item);
 
         bool active = ((int)ui->active_nav == i);
         if (active) {
-            nk_fill_rect(hdc, rc_item, NK_COL_BG_ACTIVE);
-            RECT rc_bar = { 0, top + 6, 3, top + 34 };
-            nk_fill_rect(hdc, rc_bar, NK_COL_ACCENT_GOLD);
+            nk_fill_round_rect(hdc, rc_item, 9, NK_COL_BG_ELEVATED);
+            RECT rc_bar = { 3, top + 10, 6, top + 30 };
+            nk_fill_round_rect(hdc, rc_bar, 2, NK_COL_ACCENT_GOLD);
         } else if (ui->hovered_id == ids[i]) {
-            nk_fill_rect(hdc, rc_item, NK_COL_BG_HOVER);
+            nk_fill_round_rect(hdc, rc_item, 9, NK_COL_BG_SURFACE);
         }
 
         nk_draw_text(hdc, icons[i], rc_item,
@@ -147,37 +138,37 @@ static void nk_draw_nav_rail(nk_ui_state_t *ui, HDC hdc, int h) {
 
 static void nk_draw_explorer(nk_ui_state_t *ui, HDC hdc, int h) {
     int left = NK_NAV_RAIL_W;
-    int bottom = h - NK_ACTIONBAR_H;
-    RECT rc_exp = { left, NK_TITLEBAR_H, left + NK_EXPLORER_W, bottom };
-    nk_fill_rect(hdc, rc_exp, NK_COL_BG_PRIMARY);
-    nk_draw_vline(hdc, left + NK_EXPLORER_W - 1, NK_TITLEBAR_H, bottom, NK_COL_BORDER);
+    int top = NK_TITLEBAR_H + 2;
+    int right = left + NK_EXPLORER_W - NK_PANEL_GAP;
+    int bottom = h - NK_ACTIONBAR_H - 2;
+    RECT rc_exp = { left, top, right, bottom };
+    nk_draw_round_rect(hdc, rc_exp, 10, NK_COL_BG_SURFACE, NK_COL_BORDER_SUBTLE);
 
-    RECT rc_hdr = { left + 12, NK_TITLEBAR_H + 8, left + 110, NK_TITLEBAR_H + 28 };
+    RECT rc_hdr = { left + 14, top + 10, left + 110, top + 30 };
     nk_draw_text(hdc, L"EXPLORER", rc_hdr, NK_COL_TEXT_SECONDARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-    RECT rc_sync = { left + 110, NK_TITLEBAR_H + 8, left + NK_EXPLORER_W - 12, NK_TITLEBAR_H + 28 };
+    RECT rc_sync = { left + 110, top + 10, right - 14, top + 30 };
     nk_draw_text(hdc, L"SYNCED", rc_sync, NK_COL_ACCENT_GOLD, ui->font_ui_sm, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-    nk_draw_hline(hdc, left, left + NK_EXPLORER_W - 1, NK_TITLEBAR_H + 31, NK_COL_BORDER_SUBTLE);
 
-    RECT rc_chev = { left + 10, NK_TITLEBAR_H + 36, left + 24, NK_TITLEBAR_H + 56 };
-    RECT rc_fld  = { left + 24, NK_TITLEBAR_H + 36, left + 40, NK_TITLEBAR_H + 56 };
-    RECT rc_proj = { left + 44, NK_TITLEBAR_H + 36, left + NK_EXPLORER_W - 8, NK_TITLEBAR_H + 56 };
+    RECT rc_chev = { left + 12, top + 38, left + 26, top + 58 };
+    RECT rc_fld  = { left + 26, top + 38, left + 42, top + 58 };
+    RECT rc_proj = { left + 46, top + 38, right - 10, top + 58 };
     nk_draw_text(hdc, L"\xE70D", rc_chev, NK_COL_TEXT_SECONDARY, ui->font_icon, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     nk_draw_text(hdc, L"\xE8B7", rc_fld,  NK_COL_ACCENT_GOLD,    ui->font_icon, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     nk_draw_text(hdc, L"NEXUSKING", rc_proj, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
     for (int i = 0; i < 5; i++) {
-        int y = NK_TITLEBAR_H + 60 + i * 24;
-        RECT rc_file = { left + 6, y, left + NK_EXPLORER_W - 7, y + 22 };
+        int y = top + 64 + i * 26;
+        RECT rc_file = { left + 8, y, right - 8, y + 24 };
         nk_hit_id_t hid = (nk_hit_id_t)(NK_HIT_EXP_FILE_0 + i);
         nk_push_hit(ui, hid, rc_file);
 
         bool active = (i == ui->active_doc_tab);
         if (active) {
-            nk_fill_rect(hdc, rc_file, NK_COL_BG_ACTIVE);
-            RECT rc_bar = { rc_file.left, rc_file.top + 3, rc_file.left + 2, rc_file.bottom - 3 };
-            nk_fill_rect(hdc, rc_bar, NK_COL_ACCENT_GOLD);
+            nk_fill_round_rect(hdc, rc_file, 6, NK_COL_BG_ACTIVE);
+            RECT rc_bar = { rc_file.left + 4, rc_file.top + 5, rc_file.left + 7, rc_file.bottom - 5 };
+            nk_fill_round_rect(hdc, rc_bar, 2, NK_COL_ACCENT_GOLD);
         } else if (ui->hovered_id == hid) {
-            nk_fill_rect(hdc, rc_file, NK_COL_BG_HOVER);
+            nk_fill_round_rect(hdc, rc_file, 6, NK_COL_BG_HOVER);
         }
 
         RECT rc_ico = { rc_file.left + 16, rc_file.top, rc_file.left + 32, rc_file.bottom };
@@ -194,84 +185,84 @@ static void nk_draw_explorer(nk_ui_state_t *ui, HDC hdc, int h) {
 
 static void nk_draw_editor_chrome(nk_ui_state_t *ui, HDC hdc, int w, int h) {
     int left = NK_NAV_RAIL_W + (ui->explorer_visible ? NK_EXPLORER_W : 0);
-    int bottom = h - NK_ACTIONBAR_H - (ui->console_visible ? NK_CONSOLE_H : 0);
+    int right = w - 10;
+    int bottom = h - NK_ACTIONBAR_H - 2 - (ui->console_visible ? (NK_CONSOLE_H + NK_PANEL_GAP) : 0);
 
-    RECT rc_tabs = { left, NK_TITLEBAR_H, w, NK_TITLEBAR_H + NK_TABBAR_H };
-    nk_fill_rect(hdc, rc_tabs, NK_COL_BG_SURFACE);
-    nk_draw_hline(hdc, left, w, NK_TITLEBAR_H + NK_TABBAR_H - 1, NK_COL_BORDER);
-
-    int tx = left;
-    const int tab_widths[NK_DOC_TAB_COUNT] = { 136, 168, 174 };
+    // Tab strip (pill tabs on clean midnight canvas, zero vertical gridlines)
+    int tx = left + 2;
+    const int tab_widths[NK_DOC_TAB_COUNT] = { 134, 166, 172 };
     for (int i = 0; i < NK_DOC_TAB_COUNT; i++) {
         int tw = tab_widths[i];
-        RECT rc_t = { tx, NK_TITLEBAR_H, tx + tw, NK_TITLEBAR_H + NK_TABBAR_H - 1 };
+        RECT rc_t = { tx, NK_TITLEBAR_H + 3, tx + tw, NK_TITLEBAR_H + NK_TABBAR_H - 5 };
         nk_hit_id_t tid = (nk_hit_id_t)(NK_HIT_DOC_TAB_0 + i);
         nk_push_hit(ui, tid, rc_t);
 
         bool active = (i == ui->active_doc_tab);
-        nk_fill_rect(hdc, rc_t, active ? NK_COL_BG_EDITOR : (ui->hovered_id == tid ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE));
-        nk_draw_vline(hdc, rc_t.right, rc_t.top, rc_t.bottom, NK_COL_BORDER);
         if (active) {
-            RECT rc_top_accent = { rc_t.left, rc_t.top, rc_t.right, rc_t.top + 2 };
-            nk_fill_rect(hdc, rc_top_accent, NK_COL_ACCENT_GOLD);
-            nk_draw_hline(hdc, rc_t.left, rc_t.right, NK_TITLEBAR_H + NK_TABBAR_H - 1, NK_COL_BG_EDITOR);
+            nk_draw_round_rect(hdc, rc_t, 7, NK_COL_BG_ELEVATED, NK_COL_BORDER);
+        } else if (ui->hovered_id == tid) {
+            nk_fill_round_rect(hdc, rc_t, 7, NK_COL_BG_SURFACE);
         }
 
-        RECT rc_badge = { rc_t.left + 10, rc_t.top + 7, rc_t.left + 38, rc_t.bottom - 7 };
-        nk_draw_border_rect(hdc, rc_badge, NK_COL_BG_PRIMARY, NK_SYN_KEYWORD);
+        RECT rc_badge = { rc_t.left + 8, rc_t.top + 6, rc_t.left + 36, rc_t.bottom - 6 };
+        nk_fill_round_rect(hdc, rc_badge, 4, NK_COL_BADGE_LUA_BG);
         nk_draw_text(hdc, L"LUA", rc_badge, NK_SYN_KEYWORD, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
-        RECT rc_lbl = { rc_t.left + 44, rc_t.top, rc_t.right - 22, rc_t.bottom };
+        RECT rc_lbl = { rc_t.left + 42, rc_t.top, rc_t.right - 22, rc_t.bottom };
         nk_draw_text(hdc, k_doc_tabs[i], rc_lbl,
             active ? NK_COL_TEXT_PRIMARY : NK_COL_TEXT_SECONDARY,
             ui->font_ui_sm, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         RECT rc_x = { rc_t.right - 20, rc_t.top, rc_t.right - 4, rc_t.bottom };
-        nk_draw_text(hdc, L"\x00D7", rc_x, active ? NK_COL_TEXT_SECONDARY : NK_COL_TEXT_MUTED, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-        tx += tw;
+        nk_draw_text(hdc, L"\x00D7", rc_x, active ? NK_COL_ACCENT_GOLD : NK_COL_TEXT_MUTED, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        tx += tw + 6;
     }
 
-    // Quick Explorer & Console switches on the right of the tab bar
-    if (w - tx > 210) {
-        RECT rc_exp_sw = { w - 196, NK_TITLEBAR_H + 5, w - 106, NK_TITLEBAR_H + NK_TABBAR_H - 6 };
-        RECT rc_con_sw = { w - 98,  NK_TITLEBAR_H + 5, w - 10,  NK_TITLEBAR_H + NK_TABBAR_H - 6 };
+    // Pill switches for Explorer & Console on the right
+    if (right - tx > 204) {
+        RECT rc_exp_sw = { right - 190, NK_TITLEBAR_H + 5, right - 100, NK_TITLEBAR_H + NK_TABBAR_H - 7 };
+        RECT rc_con_sw = { right - 92,  NK_TITLEBAR_H + 5, right,       NK_TITLEBAR_H + NK_TABBAR_H - 7 };
         nk_push_hit(ui, NK_HIT_TAB_EXP_TOGGLE, rc_exp_sw);
         nk_push_hit(ui, NK_HIT_SET_CONSOLE, rc_con_sw);
 
-        RECT rc_elbl = { rc_exp_sw.left, rc_exp_sw.top, rc_exp_sw.right - 34, rc_exp_sw.bottom };
-        RECT rc_etrk = { rc_exp_sw.right - 30, rc_exp_sw.top + 3, rc_exp_sw.right, rc_exp_sw.bottom - 3 };
+        RECT rc_elbl = { rc_exp_sw.left, rc_exp_sw.top, rc_exp_sw.right - 36, rc_exp_sw.bottom };
+        RECT rc_etrk = { rc_exp_sw.right - 32, rc_exp_sw.top + 3, rc_exp_sw.right, rc_exp_sw.bottom - 3 };
         nk_draw_text(hdc, L"Explorer", rc_elbl, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-        nk_draw_border_rect(hdc, rc_etrk, ui->explorer_visible ? NK_COL_ACCENT_GOLD : NK_COL_BG_PRIMARY, ui->explorer_visible ? NK_COL_ACCENT_GOLD : NK_COL_BORDER);
+        nk_draw_round_rect(hdc, rc_etrk, 9,
+            ui->explorer_visible ? NK_COL_ACCENT_GOLD : NK_COL_BG_SURFACE,
+            ui->explorer_visible ? NK_COL_ACCENT_GOLD : NK_COL_BORDER);
         RECT rc_eknb = ui->explorer_visible
-            ? (RECT){ rc_etrk.right - 13, rc_etrk.top + 2, rc_etrk.right - 2, rc_etrk.bottom - 2 }
-            : (RECT){ rc_etrk.left + 2, rc_etrk.top + 2, rc_etrk.left + 13, rc_etrk.bottom - 2 };
-        nk_fill_rect(hdc, rc_eknb, ui->explorer_visible ? NK_COL_BG_PRIMARY : NK_COL_TEXT_SECONDARY);
+            ? (RECT){ rc_etrk.right - 15, rc_etrk.top + 3, rc_etrk.right - 3, rc_etrk.bottom - 3 }
+            : (RECT){ rc_etrk.left + 3,   rc_etrk.top + 3, rc_etrk.left + 15, rc_etrk.bottom - 3 };
+        nk_fill_round_rect(hdc, rc_eknb, 6, ui->explorer_visible ? NK_COL_BG_PRIMARY : NK_COL_TEXT_SECONDARY);
 
-        RECT rc_clbl = { rc_con_sw.left, rc_con_sw.top, rc_con_sw.right - 34, rc_con_sw.bottom };
-        RECT rc_ctrk = { rc_con_sw.right - 30, rc_con_sw.top + 3, rc_con_sw.right, rc_con_sw.bottom - 3 };
+        RECT rc_clbl = { rc_con_sw.left, rc_con_sw.top, rc_con_sw.right - 36, rc_con_sw.bottom };
+        RECT rc_ctrk = { rc_con_sw.right - 32, rc_con_sw.top + 3, rc_con_sw.right, rc_con_sw.bottom - 3 };
         nk_draw_text(hdc, L"Console", rc_clbl, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-        nk_draw_border_rect(hdc, rc_ctrk, ui->console_visible ? NK_COL_ACCENT_GOLD : NK_COL_BG_PRIMARY, ui->console_visible ? NK_COL_ACCENT_GOLD : NK_COL_BORDER);
+        nk_draw_round_rect(hdc, rc_ctrk, 9,
+            ui->console_visible ? NK_COL_ACCENT_GOLD : NK_COL_BG_SURFACE,
+            ui->console_visible ? NK_COL_ACCENT_GOLD : NK_COL_BORDER);
         RECT rc_cknb = ui->console_visible
-            ? (RECT){ rc_ctrk.right - 13, rc_ctrk.top + 2, rc_ctrk.right - 2, rc_ctrk.bottom - 2 }
-            : (RECT){ rc_ctrk.left + 2, rc_ctrk.top + 2, rc_ctrk.left + 13, rc_ctrk.bottom - 2 };
-        nk_fill_rect(hdc, rc_cknb, ui->console_visible ? NK_COL_BG_PRIMARY : NK_COL_TEXT_SECONDARY);
+            ? (RECT){ rc_ctrk.right - 15, rc_ctrk.top + 3, rc_ctrk.right - 3, rc_ctrk.bottom - 3 }
+            : (RECT){ rc_ctrk.left + 3,   rc_ctrk.top + 3, rc_ctrk.left + 15, rc_ctrk.bottom - 3 };
+        nk_fill_round_rect(hdc, rc_cknb, 6, ui->console_visible ? NK_COL_BG_PRIMARY : NK_COL_TEXT_SECONDARY);
     }
 
-    int ed_top = NK_TITLEBAR_H + NK_TABBAR_H;
-    RECT rc_gutter = { left, ed_top, left + NK_GUTTER_W, bottom };
-    nk_fill_rect(hdc, rc_gutter, NK_COL_BG_EDITOR);
-    nk_draw_vline(hdc, left + NK_GUTTER_W - 1, ed_top, bottom, NK_COL_BORDER_SUBTLE);
+    // Unified rounded editor card (seamless gutter, no vertical line!)
+    int ed_top = NK_TITLEBAR_H + NK_TABBAR_H + 2;
+    RECT rc_ed_card = { left, ed_top, right, bottom };
+    nk_draw_round_rect(hdc, rc_ed_card, 10, NK_COL_BG_EDITOR, NK_COL_BORDER_SUBTLE);
 
     wchar_t num_buf[8];
     int line_h = 19;
-    int max_lines = (bottom - ed_top - 12) / line_h;
+    int max_lines = (bottom - ed_top - 16) / line_h;
     for (int ln = 1; ln <= max_lines && ln <= 40; ln++) {
         swprintf(num_buf, 8, L"%2d", ln);
-        RECT rc_ln = { left, ed_top + 8 + (ln - 1) * line_h, left + NK_GUTTER_W - 10, ed_top + 8 + ln * line_h };
+        RECT rc_ln = { left + 4, ed_top + 8 + (ln - 1) * line_h, left + NK_GUTTER_W - 8, ed_top + 8 + ln * line_h };
         nk_draw_text(hdc, num_buf, rc_ln, NK_COL_TEXT_MUTED, ui->font_mono, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
     }
 
-    int sb_x = w - 9, sb_top = ed_top + 6, sb_bot = bottom - 6;
+    int sb_x = right - 10, sb_top = ed_top + 10, sb_bot = bottom - 10;
     if (sb_bot > sb_top + 20 && ui->h_editor) {
         int total_lines = (int)SendMessageW(ui->h_editor, EM_GETLINECOUNT, 0, 0);
         int first_line  = (int)SendMessageW(ui->h_editor, EM_GETFIRSTVISIBLELINE, 0, 0);
@@ -284,29 +275,29 @@ static void nk_draw_editor_chrome(nk_ui_state_t *ui, HDC hdc, int w, int h) {
         int thumb_y = sb_top + ((track_h - thumb_h) * first_line) / max_scroll;
         if (thumb_y + thumb_h > sb_bot) thumb_y = sb_bot - thumb_h;
         RECT rc_thumb = { sb_x, thumb_y, sb_x + 5, thumb_y + thumb_h };
-        nk_fill_rect(hdc, rc_thumb, NK_COL_GLASS_SPECULAR);
+        nk_fill_round_rect(hdc, rc_thumb, 3, NK_COL_GLASS_SPECULAR);
     }
 
     if (ui->console_visible) {
-        int c_top = h - NK_ACTIONBAR_H - NK_CONSOLE_H;
-        RECT rc_con = { left, c_top, w, h - NK_ACTIONBAR_H };
-        nk_fill_rect(hdc, rc_con, NK_COL_BG_PRIMARY);
-        nk_draw_hline(hdc, left, w, c_top, NK_COL_BORDER);
+        int c_top = bottom + NK_PANEL_GAP;
+        int c_bot = h - NK_ACTIONBAR_H - 2;
+        RECT rc_con = { left, c_top, right, c_bot };
+        nk_draw_round_rect(hdc, rc_con, 10, NK_COL_BG_SURFACE, NK_COL_BORDER_SUBTLE);
 
-        RECT rc_chdr = { left + 14, c_top + 6, left + 180, c_top + 26 };
+        RECT rc_chdr = { left + 16, c_top + 8, left + 180, c_top + 28 };
         nk_draw_text(hdc, L"OUTPUT CONSOLE", rc_chdr, NK_COL_TEXT_MUTED, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
-        RECT rc_clr = { w - 72, c_top + 5, w - 12, c_top + 25 };
+        RECT rc_clr = { right - 74, c_top + 7, right - 12, c_top + 27 };
         nk_push_hit(ui, NK_HIT_CONSOLE_CLEAR, rc_clr);
-        nk_draw_border_rect(hdc, rc_clr,
-            (ui->hovered_id == NK_HIT_CONSOLE_CLEAR) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE,
+        nk_draw_round_rect(hdc, rc_clr, 6,
+            (ui->hovered_id == NK_HIT_CONSOLE_CLEAR) ? NK_COL_BG_HOVER : NK_COL_BG_ELEVATED,
             NK_COL_BORDER);
         nk_draw_text(hdc, L"Clear", rc_clr, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
         int start_idx = (ui->log_count > 5) ? (ui->log_count - 5) : 0;
         for (int idx = start_idx; idx < ui->log_count; idx++) {
             int row = idx - start_idx;
-            RECT rc_log = { left + 14, c_top + 32 + row * 20, w - 14, c_top + 52 + row * 20 };
+            RECT rc_log = { left + 16, c_top + 34 + row * 21, right - 16, c_top + 54 + row * 21 };
             nk_draw_text(hdc, ui->logs[idx].text, rc_log, ui->logs[idx].color, ui->font_mono, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         }
     }
@@ -320,77 +311,64 @@ static void nk_draw_license_gate(nk_ui_state_t *ui, HDC hdc, int w, int h) {
     int cx = (w - card_w) / 2;
     int cy = NK_TITLEBAR_H + ((h - NK_TITLEBAR_H - card_h) / 2);
     RECT rc_card = { cx, cy, cx + card_w, cy + card_h };
-    nk_draw_border_rect(hdc, rc_card, NK_COL_BG_SURFACE, NK_COL_BORDER);
-    RECT rc_top_gold = { cx, cy, cx + card_w, cy + 2 };
-    nk_fill_rect(hdc, rc_top_gold, NK_COL_ACCENT_GOLD);
+    nk_draw_round_rect(hdc, rc_card, 14, NK_COL_BG_SURFACE, NK_COL_BORDER);
 
-    if (ui->bmp_logo) {
-        HDC logo_dc = CreateCompatibleDC(hdc);
-        HBITMAP old_logo = (HBITMAP)SelectObject(logo_dc, ui->bmp_logo);
-        BitBlt(hdc, cx + 28, cy + 26, 22, 22, logo_dc, 0, 0, SRCCOPY);
-        SelectObject(logo_dc, old_logo);
-        DeleteDC(logo_dc);
-    }
+    nk_draw_brand_emblem(hdc, cx + 28, cy + 25, 24, NK_COL_ACCENT_GOLD, NK_COL_BG_ELEVATED);
 
-    RECT rc_t = { cx + 58, cy + 22, cx + card_w - 96, cy + 44 };
-    RECT rc_s = { cx + 58, cy + 44, cx + card_w - 96, cy + 62 };
+    RECT rc_t = { cx + 62, cy + 22, cx + card_w - 96, cy + 44 };
+    RECT rc_s = { cx + 62, cy + 44, cx + card_w - 96, cy + 62 };
     nk_draw_text(hdc, L"NEXUSKING", rc_t, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     nk_draw_text(hdc, NK_AUTH_HOST, rc_s, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
-    RECT rc_on = { cx + card_w - 86, cy + 28, cx + card_w - 28, cy + 50 };
-    nk_draw_border_rect(hdc, rc_on, NK_COL_BG_PRIMARY, NK_COL_STATUS_READY);
+    RECT rc_on = { cx + card_w - 88, cy + 28, cx + card_w - 28, cy + 50 };
+    nk_draw_round_rect(hdc, rc_on, 10, NK_COL_BG_ELEVATED, NK_COL_STATUS_READY);
     nk_draw_text(hdc, L"Online", rc_on, NK_COL_STATUS_READY, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    nk_draw_hline(hdc, cx + 28, cx + card_w - 28, cy + 74, NK_COL_BORDER);
 
-    RECT rc_key_lbl = { cx + 28, cy + 88, cx + card_w - 28, cy + 106 };
+    RECT rc_key_lbl = { cx + 28, cy + 84, cx + card_w - 28, cy + 102 };
     nk_draw_text(hdc, L"LICENSE KEY", rc_key_lbl, NK_COL_TEXT_MUTED, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-    RECT rc_key_box = { cx + 28, cy + 110, cx + card_w - 28, cy + 144 };
-    nk_draw_border_rect(hdc, rc_key_box, NK_COL_BG_EDITOR, NK_COL_BORDER);
+    RECT rc_key_box = { cx + 28, cy + 106, cx + card_w - 28, cy + 142 };
+    nk_draw_round_rect(hdc, rc_key_box, 8, NK_COL_BG_EDITOR, NK_COL_BORDER);
 
     if (ui->license_error[0] != L'\0') {
-        RECT rc_err = { cx + 28, cy + 150, cx + card_w - 28, cy + 168 };
+        RECT rc_err = { cx + 28, cy + 148, cx + card_w - 28, cy + 166 };
         nk_draw_text(hdc, ui->license_error, rc_err, NK_COL_STATUS_WARN, ui->font_ui_sm, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     }
 
-    RECT rc_act = { cx + 28, cy + 176, cx + card_w - 28, cy + 214 };
+    RECT rc_act = { cx + 28, cy + 176, cx + card_w - 28, cy + 216 };
     nk_push_hit(ui, NK_HIT_BTN_ACTIVATE, rc_act);
-    nk_fill_rect(hdc, rc_act, (ui->hovered_id == NK_HIT_BTN_ACTIVATE) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
+    nk_fill_round_rect(hdc, rc_act, 8, (ui->hovered_id == NK_HIT_BTN_ACTIVATE) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
     nk_draw_text(hdc, L"Activate License", rc_act, NK_COL_BG_PRIMARY, ui->font_ui_bold, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 }
 
 static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
-    int left = NK_NAV_RAIL_W, bottom = h - NK_ACTIONBAR_H;
-    RECT rc_body = { left, NK_TITLEBAR_H, w, bottom };
-    nk_fill_rect(hdc, rc_body, NK_COL_BG_EDITOR);
+    int left = NK_NAV_RAIL_W, bottom = h - NK_ACTIONBAR_H - 2;
+    RECT rc_body = { left, NK_TITLEBAR_H + 2, w - 10, bottom };
+    nk_draw_round_rect(hdc, rc_body, 12, NK_COL_BG_SURFACE, NK_COL_BORDER_SUBTLE);
 
     if (ui->active_nav == NK_TAB_SCRIPTS) {
-        RECT rc_t = { left + 28, NK_TITLEBAR_H + 24, w - 210, NK_TITLEBAR_H + 52 };
+        RECT rc_t = { left + 28, NK_TITLEBAR_H + 24, w - 220, NK_TITLEBAR_H + 52 };
         nk_draw_text(hdc, L"SCRIPT LIBRARY", rc_t, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
-        RECT rc_sync_btn = { w - 196, NK_TITLEBAR_H + 22, w - 28, NK_TITLEBAR_H + 52 };
+        RECT rc_sync_btn = { w - 204, NK_TITLEBAR_H + 22, w - 36, NK_TITLEBAR_H + 54 };
         nk_push_hit(ui, NK_HIT_BTN_SYNC_DATA, rc_sync_btn);
-        nk_fill_rect(hdc, rc_sync_btn, (ui->hovered_id == NK_HIT_BTN_SYNC_DATA) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
+        nk_fill_round_rect(hdc, rc_sync_btn, 8, (ui->hovered_id == NK_HIT_BTN_SYNC_DATA) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
         nk_draw_text(hdc, L"Sync Server Scripts", rc_sync_btn, NK_COL_BG_PRIMARY, ui->font_ui_bold, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
         int gap = 14;
-        int card_w = (w - left - 56 - gap * 2) / 3;
+        int card_w = (w - left - 66 - gap * 2) / 3;
         for (int i = 0; i < NK_DOC_TAB_COUNT; i++) {
             int x0 = left + 28 + i * (card_w + gap);
-            int y0 = NK_TITLEBAR_H + 72;
-            RECT rc_card = { x0, y0, x0 + card_w, y0 + 136 };
+            int y0 = NK_TITLEBAR_H + 74;
+            RECT rc_card = { x0, y0, x0 + card_w, y0 + 138 };
             nk_hit_id_t hid = (nk_hit_id_t)(NK_HIT_DOC_TAB_0 + i);
             nk_push_hit(ui, hid, rc_card);
             bool active = (ui->active_doc_tab == i);
-            nk_draw_border_rect(hdc, rc_card,
-                (ui->hovered_id == hid) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE,
+            nk_draw_round_rect(hdc, rc_card, 10,
+                (ui->hovered_id == hid) ? NK_COL_BG_HOVER : NK_COL_BG_ELEVATED,
                 active ? NK_COL_ACCENT_GOLD : NK_COL_BORDER);
-            if (active) {
-                RECT rc_top = { rc_card.left, rc_card.top, rc_card.right, rc_card.top + 2 };
-                nk_fill_rect(hdc, rc_top, NK_COL_ACCENT_GOLD);
-            }
 
             RECT rc_badge = { rc_card.left + 14, rc_card.top + 14, rc_card.left + 44, rc_card.top + 32 };
-            nk_draw_border_rect(hdc, rc_badge, NK_COL_BG_PRIMARY, NK_SYN_KEYWORD);
+            nk_fill_round_rect(hdc, rc_badge, 4, NK_COL_BADGE_LUA_BG);
             nk_draw_text(hdc, L"LUA", rc_badge, NK_SYN_KEYWORD, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
             RECT rc_st = { rc_card.right - 72, rc_card.top + 14, rc_card.right - 14, rc_card.top + 32 };
@@ -401,27 +379,26 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
             nk_draw_text(hdc, k_doc_tabs[i], rc_name, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
             RECT rc_btn = { rc_card.left + 14, rc_card.bottom - 42, rc_card.right - 14, rc_card.bottom - 14 };
-            nk_draw_border_rect(hdc, rc_btn, NK_COL_BG_PRIMARY, active ? NK_COL_ACCENT_GOLD : NK_COL_BORDER);
+            nk_draw_round_rect(hdc, rc_btn, 7, NK_COL_BG_SURFACE, active ? NK_COL_ACCENT_GOLD : NK_COL_BORDER);
             nk_draw_text(hdc, L"Open in Editor", rc_btn, active ? NK_COL_ACCENT_GOLD : NK_COL_TEXT_PRIMARY, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         }
     } else if (ui->active_nav == NK_TAB_INSTANCES) {
-        RECT rc_t = { left + 28, NK_TITLEBAR_H + 24, w - 28, NK_TITLEBAR_H + 52 };
+        RECT rc_t = { left + 28, NK_TITLEBAR_H + 24, w - 36, NK_TITLEBAR_H + 52 };
         nk_draw_text(hdc, L"ROBLOX MULTI-TAB MANAGER", rc_t, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
-        // Top control card: Multi-Instance switch + Launch New Tab + Refresh
-        RECT rc_ctrl = { left + 28, NK_TITLEBAR_H + 60, w - 28, NK_TITLEBAR_H + 114 };
-        nk_draw_border_rect(hdc, rc_ctrl, NK_COL_BG_SURFACE, NK_COL_BORDER);
+        RECT rc_ctrl = { left + 28, NK_TITLEBAR_H + 60, w - 36, NK_TITLEBAR_H + 114 };
+        nk_draw_round_rect(hdc, rc_ctrl, 10, NK_COL_BG_ELEVATED, NK_COL_BORDER);
         RECT rc_mlbl = { rc_ctrl.left + 16, rc_ctrl.top, rc_ctrl.left + 170, rc_ctrl.bottom };
         nk_draw_text(hdc, L"Multi-Instance Mode", rc_mlbl, NK_COL_TEXT_PRIMARY, ui->font_ui_md, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         RECT rc_mtrack = { rc_ctrl.left + 174, rc_ctrl.top + 17, rc_ctrl.left + 214, rc_ctrl.top + 37 };
         nk_push_hit(ui, NK_HIT_BTN_MULTI_TOGGLE, rc_mtrack);
-        nk_draw_border_rect(hdc, rc_mtrack, ui->cfg_multi_instance ? NK_COL_ACCENT_GOLD : NK_COL_BG_PRIMARY,
+        nk_draw_round_rect(hdc, rc_mtrack, 10, ui->cfg_multi_instance ? NK_COL_ACCENT_GOLD : NK_COL_BG_SURFACE,
             ui->cfg_multi_instance ? NK_COL_ACCENT_GOLD : NK_COL_BORDER);
         RECT rc_mknob = ui->cfg_multi_instance
             ? (RECT){ rc_mtrack.right - 17, rc_mtrack.top + 3, rc_mtrack.right - 3, rc_mtrack.bottom - 3 }
             : (RECT){ rc_mtrack.left + 3,   rc_mtrack.top + 3, rc_mtrack.left + 17,  rc_mtrack.bottom - 3 };
-        nk_fill_rect(hdc, rc_mknob, ui->cfg_multi_instance ? NK_COL_BG_PRIMARY : NK_COL_TEXT_SECONDARY);
+        nk_fill_round_rect(hdc, rc_mknob, 7, ui->cfg_multi_instance ? NK_COL_BG_PRIMARY : NK_COL_TEXT_SECONDARY);
 
         RECT rc_cls = { rc_ctrl.right - 338, rc_ctrl.top + 11, rc_ctrl.right - 256, rc_ctrl.bottom - 11 };
         RECT rc_ref = { rc_ctrl.right - 246, rc_ctrl.top + 11, rc_ctrl.right - 156, rc_ctrl.bottom - 11 };
@@ -429,23 +406,23 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
         nk_push_hit(ui, NK_HIT_BTN_CLOSE_ALL_TABS, rc_cls);
         nk_push_hit(ui, NK_HIT_BTN_REFRESH_TABS, rc_ref);
         nk_push_hit(ui, NK_HIT_BTN_LAUNCH_TAB, rc_new);
-        nk_draw_border_rect(hdc, rc_cls, (ui->hovered_id == NK_HIT_BTN_CLOSE_ALL_TABS) ? NK_COL_BG_HOVER : NK_COL_BG_PRIMARY, NK_COL_STATUS_WARN);
+        nk_draw_round_rect(hdc, rc_cls, 7, (ui->hovered_id == NK_HIT_BTN_CLOSE_ALL_TABS) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, NK_COL_STATUS_WARN);
         nk_draw_text(hdc, L"Close All", rc_cls, NK_COL_STATUS_WARN, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-        nk_draw_border_rect(hdc, rc_ref, (ui->hovered_id == NK_HIT_BTN_REFRESH_TABS) ? NK_COL_BG_HOVER : NK_COL_BG_PRIMARY, NK_COL_BORDER);
+        nk_draw_round_rect(hdc, rc_ref, 7, (ui->hovered_id == NK_HIT_BTN_REFRESH_TABS) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, NK_COL_BORDER);
         nk_draw_text(hdc, L"Refresh", rc_ref, NK_COL_TEXT_PRIMARY, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-        nk_fill_rect(hdc, rc_new, (ui->hovered_id == NK_HIT_BTN_LAUNCH_TAB) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
+        nk_fill_round_rect(hdc, rc_new, 7, (ui->hovered_id == NK_HIT_BTN_LAUNCH_TAB) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
         nk_draw_text(hdc, L"+ New Roblox Tab", rc_new, NK_COL_BG_PRIMARY, ui->font_ui_bold, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
         if (ui->instance_count == 0) {
-            RECT rc_empty = { left + 28, NK_TITLEBAR_H + 132, w - 28, NK_TITLEBAR_H + 184 };
-            nk_draw_border_rect(hdc, rc_empty, NK_COL_BG_SURFACE, NK_COL_BORDER);
+            RECT rc_empty = { left + 28, NK_TITLEBAR_H + 132, w - 36, NK_TITLEBAR_H + 184 };
+            nk_draw_round_rect(hdc, rc_empty, 10, NK_COL_BG_ELEVATED, NK_COL_BORDER);
             nk_draw_text(hdc, L"No active Roblox tabs detected. Click Refresh or + New Roblox Tab.", rc_empty, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         } else {
             for (int i = 0; i < ui->instance_count && i < NK_MAX_INSTANCES; i++) {
                 int top = NK_TITLEBAR_H + 130 + i * 50;
-                RECT rc_row = { left + 28, top, w - 28, top + 42 };
+                RECT rc_row = { left + 28, top, w - 36, top + 42 };
                 bool is_cur = (ui->session.attached && ui->session.pid == ui->instances[i].pid);
-                nk_draw_border_rect(hdc, rc_row, NK_COL_BG_SURFACE, is_cur ? NK_COL_STATUS_READY : NK_COL_BORDER);
+                nk_draw_round_rect(hdc, rc_row, 9, NK_COL_BG_ELEVATED, is_cur ? NK_COL_STATUS_READY : NK_COL_BORDER);
 
                 wchar_t line[96];
                 swprintf(line, _countof(line), L"%s  \x00B7  PID %lu (x64)", ui->instances[i].label, ui->instances[i].pid);
@@ -455,25 +432,25 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
                 RECT rc_act = { rc_row.right - 190, rc_row.top + 8, rc_row.right - 88, rc_row.bottom - 8 };
                 nk_hit_id_t hid = (nk_hit_id_t)(NK_HIT_INST_0 + i);
                 nk_push_hit(ui, hid, rc_act);
-                nk_draw_border_rect(hdc, rc_act, (ui->hovered_id == hid) ? NK_COL_BG_HOVER : NK_COL_BG_PRIMARY, is_cur ? NK_COL_STATUS_READY : NK_COL_ACCENT_GOLD);
+                nk_draw_round_rect(hdc, rc_act, 6, (ui->hovered_id == hid) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, is_cur ? NK_COL_STATUS_READY : NK_COL_ACCENT_GOLD);
                 nk_draw_text(hdc, is_cur ? L"Attached" : L"Attach Tab", rc_act,
                     is_cur ? NK_COL_STATUS_READY : NK_COL_ACCENT_GOLD, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
                 RECT rc_del = { rc_row.right - 80, rc_row.top + 8, rc_row.right - 12, rc_row.bottom - 8 };
                 nk_hit_id_t did = (nk_hit_id_t)(NK_HIT_INST_CLOSE_0 + i);
                 nk_push_hit(ui, did, rc_del);
-                nk_draw_border_rect(hdc, rc_del, (ui->hovered_id == did) ? NK_COL_BG_HOVER : NK_COL_BG_PRIMARY, NK_COL_STATUS_WARN);
+                nk_draw_round_rect(hdc, rc_del, 6, (ui->hovered_id == did) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, NK_COL_STATUS_WARN);
                 nk_draw_text(hdc, L"Delete", rc_del, NK_COL_STATUS_WARN, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
             }
         }
     } else if (ui->active_nav == NK_TAB_CONSOLE) {
-        RECT rc_t = { left + 28, NK_TITLEBAR_H + 24, w - 180, NK_TITLEBAR_H + 52 };
+        RECT rc_t = { left + 28, NK_TITLEBAR_H + 24, w - 190, NK_TITLEBAR_H + 52 };
         nk_draw_text(hdc, L"EXECUTION LOGS", rc_t, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
-        RECT rc_open_log = { w - 160, NK_TITLEBAR_H + 22, w - 28, NK_TITLEBAR_H + 50 };
+        RECT rc_open_log = { w - 168, NK_TITLEBAR_H + 22, w - 36, NK_TITLEBAR_H + 50 };
         nk_push_hit(ui, NK_HIT_CONSOLE_OPEN_LOG, rc_open_log);
-        nk_draw_border_rect(hdc, rc_open_log,
-            (ui->hovered_id == NK_HIT_CONSOLE_OPEN_LOG) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE,
+        nk_draw_round_rect(hdc, rc_open_log, 7,
+            (ui->hovered_id == NK_HIT_CONSOLE_OPEN_LOG) ? NK_COL_BG_HOVER : NK_COL_BG_ELEVATED,
             NK_COL_ACCENT_GOLD);
         nk_draw_text(hdc, L"Open Trace Log", rc_open_log, NK_COL_ACCENT_GOLD, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
@@ -481,17 +458,17 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
         swprintf(trace_meta, _countof(trace_meta), L"Trace: %s  |  Events: %lu  |  Execs: %lu",
             ui->trace.enabled ? ui->trace.log_path : L"disabled",
             ui->trace.event_count, ui->trace.exec_count);
-        RECT rc_meta = { left + 28, NK_TITLEBAR_H + 52, w - 28, NK_TITLEBAR_H + 72 };
+        RECT rc_meta = { left + 28, NK_TITLEBAR_H + 52, w - 36, NK_TITLEBAR_H + 72 };
         nk_draw_text(hdc, trace_meta, rc_meta, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         int start_idx = (ui->log_count > 16) ? (ui->log_count - 16) : 0;
         for (int i = start_idx; i < ui->log_count; i++) {
             int row = i - start_idx;
-            RECT rc_l = { left + 28, NK_TITLEBAR_H + 80 + row * 22, w - 28, NK_TITLEBAR_H + 102 + row * 22 };
+            RECT rc_l = { left + 28, NK_TITLEBAR_H + 80 + row * 22, w - 36, NK_TITLEBAR_H + 102 + row * 22 };
             nk_draw_text(hdc, ui->logs[i].text, rc_l, ui->logs[i].color, ui->font_mono, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         }
     } else if (ui->active_nav == NK_TAB_SETTINGS) {
-        RECT rc_t = { left + 28, NK_TITLEBAR_H + 24, w - 28, NK_TITLEBAR_H + 52 };
+        RECT rc_t = { left + 28, NK_TITLEBAR_H + 24, w - 36, NK_TITLEBAR_H + 52 };
         nk_draw_text(hdc, L"CLIENT SETTINGS", rc_t, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         const wchar_t *labels[4] = {
@@ -506,27 +483,26 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
 
         for (int i = 0; i < 4; i++) {
             int top = NK_TITLEBAR_H + 68 + i * 58;
-            RECT rc_row = { left + 28, top, w - 28, top + 48 };
+            RECT rc_row = { left + 28, top, w - 36, top + 48 };
             nk_push_hit(ui, hids[i], rc_row);
-            nk_draw_border_rect(hdc, rc_row,
-                (ui->hovered_id == hids[i]) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, NK_COL_BORDER);
+            nk_draw_round_rect(hdc, rc_row, 10,
+                (ui->hovered_id == hids[i]) ? NK_COL_BG_HOVER : NK_COL_BG_ELEVATED, NK_COL_BORDER);
 
             RECT rc_ico = { rc_row.left + 14, rc_row.top, rc_row.left + 38, rc_row.bottom };
             RECT rc_lbl = { rc_row.left + 44, rc_row.top, rc_row.right - 80, rc_row.bottom };
             nk_draw_text(hdc, s_icons[i], rc_ico, vals[i] ? NK_COL_ACCENT_GOLD : NK_COL_TEXT_SECONDARY, ui->font_icon, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
             nk_draw_text(hdc, labels[i], rc_lbl, NK_COL_TEXT_PRIMARY, ui->font_ui_md, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
-            // Toggle switch track + knob
             RECT rc_track = { rc_row.right - 56, rc_row.top + 14, rc_row.right - 16, rc_row.top + 34 };
-            nk_draw_border_rect(hdc, rc_track, vals[i] ? NK_COL_ACCENT_GOLD : NK_COL_BG_PRIMARY,
+            nk_draw_round_rect(hdc, rc_track, 10, vals[i] ? NK_COL_ACCENT_GOLD : NK_COL_BG_SURFACE,
                 vals[i] ? NK_COL_ACCENT_GOLD : NK_COL_BORDER);
             RECT rc_knob = vals[i]
                 ? (RECT){ rc_track.right - 17, rc_track.top + 3, rc_track.right - 3, rc_track.bottom - 3 }
                 : (RECT){ rc_track.left + 3,   rc_track.top + 3, rc_track.left + 17,  rc_track.bottom - 3 };
-            nk_fill_rect(hdc, rc_knob, vals[i] ? NK_COL_BG_PRIMARY : NK_COL_TEXT_SECONDARY);
+            nk_fill_round_rect(hdc, rc_knob, 7, vals[i] ? NK_COL_BG_PRIMARY : NK_COL_TEXT_SECONDARY);
         }
     } else if (ui->active_nav == NK_TAB_ACCOUNT) {
-        RECT rc_t = { left + 28, NK_TITLEBAR_H + 24, w - 28, NK_TITLEBAR_H + 52 };
+        RECT rc_t = { left + 28, NK_TITLEBAR_H + 24, w - 36, NK_TITLEBAR_H + 52 };
         nk_draw_text(hdc, L"ACCOUNT & SERVER SYNC", rc_t, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         size_t klen = wcslen(ui->license_key);
@@ -540,11 +516,8 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
             swprintf(hwid_short, 32, L"%.8S-****-%.4S", ui->auth.hwid_hex, &ui->auth.hwid_hex[60]);
         }
 
-        // Profile Banner Card
-        RECT rc_prof = { left + 28, NK_TITLEBAR_H + 62, w - 28, NK_TITLEBAR_H + 132 };
-        nk_draw_border_rect(hdc, rc_prof, NK_COL_BG_SURFACE, NK_COL_BORDER);
-        RECT rc_ptop = { rc_prof.left, rc_prof.top, rc_prof.right, rc_prof.top + 2 };
-        nk_fill_rect(hdc, rc_ptop, NK_COL_ACCENT_GOLD);
+        RECT rc_prof = { left + 28, NK_TITLEBAR_H + 62, w - 36, NK_TITLEBAR_H + 132 };
+        nk_draw_round_rect(hdc, rc_prof, 10, NK_COL_BG_ELEVATED, NK_COL_BORDER);
 
         RECT rc_uname = { rc_prof.left + 20, rc_prof.top + 14, rc_prof.right - 160, rc_prof.top + 38 };
         RECT rc_utier = { rc_prof.left + 20, rc_prof.top + 38, rc_prof.right - 160, rc_prof.top + 58 };
@@ -557,8 +530,8 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
 
         RECT rc_out = { rc_prof.right - 118, rc_prof.top + 18, rc_prof.right - 16, rc_prof.top + 52 };
         nk_push_hit(ui, NK_HIT_BTN_LOGOUT, rc_out);
-        nk_draw_border_rect(hdc, rc_out,
-            (ui->hovered_id == NK_HIT_BTN_LOGOUT) ? NK_COL_BG_HOVER : NK_COL_BG_PRIMARY, NK_COL_STATUS_WARN);
+        nk_draw_round_rect(hdc, rc_out, 7,
+            (ui->hovered_id == NK_HIT_BTN_LOGOUT) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, NK_COL_STATUS_WARN);
         nk_draw_text(hdc, L"Sign Out", rc_out, NK_COL_STATUS_WARN, ui->font_ui_bold, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
         const wchar_t *k_lbls[8] = {
@@ -576,13 +549,13 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
             nk_auth_is_valid(&ui->auth) ? L"Active" : L"Expired"
         };
 
-        int col_w = (w - left - 68) / 2;
+        int col_w = (w - left - 76) / 2;
         for (int i = 0; i < 8; i++) {
             int col = i % 2, row = i / 2;
             int x0 = left + 28 + col * (col_w + 12);
             int top = NK_TITLEBAR_H + 148 + row * 48;
             RECT rc_row = { x0, top, x0 + col_w, top + 40 };
-            nk_draw_border_rect(hdc, rc_row, NK_COL_BG_SURFACE, NK_COL_BORDER);
+            nk_draw_round_rect(hdc, rc_row, 8, NK_COL_BG_ELEVATED, NK_COL_BORDER);
             RECT rc_l = { rc_row.left + 12, rc_row.top, rc_row.left + 120, rc_row.bottom };
             RECT rc_v = { rc_row.left + 122, rc_row.top, rc_row.right - 12, rc_row.bottom };
             COLORREF vcol = (i == 1 || i == 3) ? NK_COL_ACCENT_GOLD : ((i == 6 || i == 7) ? NK_COL_STATUS_READY : NK_COL_TEXT_PRIMARY);
@@ -592,41 +565,33 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
 
         RECT rc_sync = { left + 28, NK_TITLEBAR_H + 350, left + 228, NK_TITLEBAR_H + 386 };
         nk_push_hit(ui, NK_HIT_BTN_SYNC_DATA, rc_sync);
-        nk_fill_rect(hdc, rc_sync, (ui->hovered_id == NK_HIT_BTN_SYNC_DATA) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
+        nk_fill_round_rect(hdc, rc_sync, 8, (ui->hovered_id == NK_HIT_BTN_SYNC_DATA) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
         nk_draw_text(hdc, L"Download Server Data", rc_sync, NK_COL_BG_PRIMARY, ui->font_ui_bold, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     } else if (ui->active_nav == NK_TAB_ABOUT) {
-        RECT rc_hero = { left + 28, NK_TITLEBAR_H + 24, w - 28, NK_TITLEBAR_H + 92 };
-        nk_draw_border_rect(hdc, rc_hero, NK_COL_BG_SURFACE, NK_COL_BORDER);
-        RECT rc_htop = { rc_hero.left, rc_hero.top, rc_hero.right, rc_hero.top + 2 };
-        nk_fill_rect(hdc, rc_htop, NK_COL_ACCENT_GOLD);
-        if (ui->bmp_logo) {
-            HDC logo_dc = CreateCompatibleDC(hdc);
-            HBITMAP old_logo = (HBITMAP)SelectObject(logo_dc, ui->bmp_logo);
-            BitBlt(hdc, rc_hero.left + 18, rc_hero.top + 22, 22, 22, logo_dc, 0, 0, SRCCOPY);
-            SelectObject(logo_dc, old_logo);
-            DeleteDC(logo_dc);
-        }
+        RECT rc_hero = { left + 28, NK_TITLEBAR_H + 24, w - 36, NK_TITLEBAR_H + 92 };
+        nk_draw_round_rect(hdc, rc_hero, 10, NK_COL_BG_ELEVATED, NK_COL_BORDER);
+        nk_draw_brand_emblem(hdc, rc_hero.left + 18, rc_hero.top + 22, 24, NK_COL_ACCENT_GOLD, NK_COL_BG_SURFACE);
         RECT rc_ht = { rc_hero.left + 54, rc_hero.top + 14, rc_hero.right - 120, rc_hero.top + 38 };
         RECT rc_hs = { rc_hero.left + 54, rc_hero.top + 38, rc_hero.right - 120, rc_hero.top + 56 };
         nk_draw_text(hdc, L"NEXUSKING  v1.0.0", rc_ht, NK_COL_TEXT_PRIMARY, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         nk_draw_text(hdc, L"Desktop Client  \x00B7  Windows x64", rc_hs, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         RECT rc_vb = { rc_hero.right - 102, rc_hero.top + 21, rc_hero.right - 18, rc_hero.top + 47 };
-        nk_draw_border_rect(hdc, rc_vb, NK_COL_BG_PRIMARY, NK_COL_STATUS_READY);
+        nk_draw_round_rect(hdc, rc_vb, 9, NK_COL_BG_SURFACE, NK_COL_STATUS_READY);
         nk_draw_text(hdc, L"Active", rc_vb, NK_COL_STATUS_READY, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
-        RECT rc_sec1 = { left + 28, NK_TITLEBAR_H + 104, w - 28, NK_TITLEBAR_H + 124 };
+        RECT rc_sec1 = { left + 28, NK_TITLEBAR_H + 104, w - 36, NK_TITLEBAR_H + 124 };
         nk_draw_text(hdc, L"APPLICATION", rc_sec1, NK_COL_ACCENT_GOLD, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         const wchar_t *a_lbls[6] = { L"Product", L"Version", L"Edition", L"Platform", L"Portal", L"Release Status" };
         const wchar_t *a_vals[6] = { L"NexusKing", L"v1.0.0 (2026.12)", L"Standard / Pro / Enterprise", L"Windows 10/11 x64", NK_AUTH_HOST, L"Active" };
-        int col_w = (w - left - 68) / 2;
+        int col_w = (w - left - 76) / 2;
         for (int i = 0; i < 6; i++) {
             int col = i % 2, row = i / 2;
             int x0 = left + 28 + col * (col_w + 12);
             int top = NK_TITLEBAR_H + 128 + row * 46;
             RECT rc_row = { x0, top, x0 + col_w, top + 38 };
-            nk_draw_border_rect(hdc, rc_row, NK_COL_BG_SURFACE, NK_COL_BORDER);
+            nk_draw_round_rect(hdc, rc_row, 8, NK_COL_BG_ELEVATED, NK_COL_BORDER);
             RECT rc_l = { rc_row.left + 12, rc_row.top, rc_row.left + 115, rc_row.bottom };
             RECT rc_v = { rc_row.left + 117, rc_row.top, rc_row.right - 12, rc_row.bottom };
             COLORREF vcol = (i == 4) ? NK_COL_ACCENT_GOLD : ((i == 5) ? NK_COL_STATUS_READY : NK_COL_TEXT_PRIMARY);
@@ -634,7 +599,7 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
             nk_draw_text(hdc, a_vals[i], rc_v, vcol, ui->font_mono, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
         }
 
-        RECT rc_sec2 = { left + 28, NK_TITLEBAR_H + 274, w - 28, NK_TITLEBAR_H + 294 };
+        RECT rc_sec2 = { left + 28, NK_TITLEBAR_H + 274, w - 36, NK_TITLEBAR_H + 294 };
         nk_draw_text(hdc, L"AUTHOR", rc_sec2, NK_COL_ACCENT_GOLD, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
         const wchar_t *au_lbls[4] = { L"Developer", L"Organization", L"Website", L"Copyright" };
@@ -644,7 +609,7 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
             int x0 = left + 28 + col * (col_w + 12);
             int top = NK_TITLEBAR_H + 298 + row * 46;
             RECT rc_row = { x0, top, x0 + col_w, top + 38 };
-            nk_draw_border_rect(hdc, rc_row, NK_COL_BG_SURFACE, NK_COL_BORDER);
+            nk_draw_round_rect(hdc, rc_row, 8, NK_COL_BG_ELEVATED, NK_COL_BORDER);
             RECT rc_l = { rc_row.left + 12, rc_row.top, rc_row.left + 115, rc_row.bottom };
             RECT rc_v = { rc_row.left + 117, rc_row.top, rc_row.right - 12, rc_row.bottom };
             COLORREF vcol = (i == 0 || i == 2) ? NK_COL_ACCENT_GOLD : NK_COL_TEXT_PRIMARY;
@@ -657,24 +622,23 @@ static void nk_draw_secondary_view(nk_ui_state_t *ui, HDC hdc, int w, int h) {
 static void nk_draw_actionbar(nk_ui_state_t *ui, HDC hdc, int w, int h) {
     int left = NK_NAV_RAIL_W, top = h - NK_ACTIONBAR_H;
     RECT rc_bar = { left, top, w, h };
-    nk_fill_rect(hdc, rc_bar, NK_COL_BG_SURFACE);
-    nk_draw_hline(hdc, left, w, top, NK_COL_BORDER);
+    nk_fill_rect(hdc, rc_bar, NK_COL_BG_PRIMARY);
 
-    RECT rc_attach = { left + 14, top + 9, left + 130, h - 9 };
+    RECT rc_attach = { left + 2, top + 10, left + 124, h - 10 };
     nk_push_hit(ui, NK_HIT_BTN_ATTACH, rc_attach);
-    COLORREF att_border = (ui->attach_state == NK_STATE_ATTACHED) ? NK_COL_STATUS_READY : NK_COL_ACCENT_GOLD;
-    COLORREF att_fill   = (ui->hovered_id == NK_HIT_BTN_ATTACH) ? NK_COL_BG_HOVER : NK_COL_BG_PRIMARY;
+    COLORREF att_border = (ui->attach_state == NK_STATE_ATTACHED) ? NK_COL_STATUS_READY : NK_COL_ACCENT_GOLD_DIM;
+    COLORREF att_fill   = (ui->hovered_id == NK_HIT_BTN_ATTACH) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE;
     COLORREF att_fg     = (ui->attach_state == NK_STATE_ATTACHED) ? NK_COL_STATUS_READY : NK_COL_ACCENT_GOLD;
-    nk_draw_border_rect(hdc, rc_attach, att_fill, att_border);
+    nk_draw_round_rect(hdc, rc_attach, 8, att_fill, att_border);
     nk_draw_icon_label_btn(hdc, rc_attach, L"\xE71B",
         (ui->attach_state == NK_STATE_ATTACHED) ? L"Attached" : L"Attach",
         att_fg, ui->font_icon, ui->font_ui_bold);
 
-    RECT rc_exec = { w - 126, top + 9, w - 14, h - 9 };
-    RECT rc_clr  = { w - 210, top + 9, w - 134, h - 9 };
-    RECT rc_open = { w - 294, top + 9, w - 218, h - 9 };
-    RECT rc_save = { w - 378, top + 9, w - 302, h - 9 };
-    RECT rc_pkg  = { w - 472, top + 9, w - 386, h - 9 };
+    RECT rc_exec = { w - 124, top + 10, w - 10,  h - 10 };
+    RECT rc_clr  = { w - 210, top + 10, w - 132, h - 10 };
+    RECT rc_open = { w - 296, top + 10, w - 218, h - 10 };
+    RECT rc_save = { w - 382, top + 10, w - 304, h - 10 };
+    RECT rc_pkg  = { w - 478, top + 10, w - 390, h - 10 };
 
     nk_push_hit(ui, NK_HIT_BTN_EXECUTE, rc_exec);
     nk_push_hit(ui, NK_HIT_BTN_CLEAR, rc_clr);
@@ -682,13 +646,13 @@ static void nk_draw_actionbar(nk_ui_state_t *ui, HDC hdc, int w, int h) {
     nk_push_hit(ui, NK_HIT_BTN_SAVE, rc_save);
     nk_push_hit(ui, NK_HIT_BTN_PACKAGE, rc_pkg);
 
-    nk_fill_rect(hdc, rc_exec, (ui->hovered_id == NK_HIT_BTN_EXECUTE) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
+    nk_fill_round_rect(hdc, rc_exec, 8, (ui->hovered_id == NK_HIT_BTN_EXECUTE) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
     nk_draw_icon_label_btn(hdc, rc_exec, L"\xE768", L"Execute", NK_COL_BG_PRIMARY, ui->font_icon, ui->font_ui_bold);
 
-    nk_draw_border_rect(hdc, rc_clr,  (ui->hovered_id == NK_HIT_BTN_CLEAR)   ? NK_COL_BG_HOVER : NK_COL_BG_PRIMARY, NK_COL_BORDER);
-    nk_draw_border_rect(hdc, rc_open, (ui->hovered_id == NK_HIT_BTN_OPEN)    ? NK_COL_BG_HOVER : NK_COL_BG_PRIMARY, NK_COL_BORDER);
-    nk_draw_border_rect(hdc, rc_save, (ui->hovered_id == NK_HIT_BTN_SAVE)    ? NK_COL_BG_HOVER : NK_COL_BG_PRIMARY, NK_COL_BORDER);
-    nk_draw_border_rect(hdc, rc_pkg,  (ui->hovered_id == NK_HIT_BTN_PACKAGE) ? NK_COL_BG_HOVER : NK_COL_BG_PRIMARY, NK_COL_BORDER);
+    nk_draw_round_rect(hdc, rc_clr,  8, (ui->hovered_id == NK_HIT_BTN_CLEAR)   ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, NK_COL_BORDER);
+    nk_draw_round_rect(hdc, rc_open, 8, (ui->hovered_id == NK_HIT_BTN_OPEN)    ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, NK_COL_BORDER);
+    nk_draw_round_rect(hdc, rc_save, 8, (ui->hovered_id == NK_HIT_BTN_SAVE)    ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, NK_COL_BORDER);
+    nk_draw_round_rect(hdc, rc_pkg,  8, (ui->hovered_id == NK_HIT_BTN_PACKAGE) ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, NK_COL_BORDER);
 
     nk_draw_icon_label_btn(hdc, rc_clr,  L"\xE74D", L"Clear",   NK_COL_TEXT_SECONDARY, ui->font_icon, ui->font_ui_sm);
     nk_draw_icon_label_btn(hdc, rc_open, L"\xE8E5", L"Open",    NK_COL_TEXT_SECONDARY, ui->font_icon, ui->font_ui_sm);
@@ -713,6 +677,8 @@ bool nk_ui_init(nk_ui_state_t *ui, HWND hwnd) {
     DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark_mode, sizeof(dark_mode));
     int backdrop = DWMSBT_TRANSIENTWINDOW;
     DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &backdrop, sizeof(backdrop));
+    int corner_pref = 2; /* DWMWCP_ROUND */
+    DwmSetWindowAttribute(hwnd, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */, &corner_pref, sizeof(corner_pref));
 
     ui->font_ui_sm   = CreateFontW(14, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, NK_FONT_UI);
     ui->font_ui_md   = CreateFontW(15, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, NK_FONT_UI);
@@ -781,8 +747,8 @@ void nk_ui_layout(nk_ui_state_t *ui) {
     if (!ui->license_verified) {
         ShowWindow(ui->h_editor, SW_HIDE);
         if (ui->h_license_edit) {
-            int cx = (w - 420) / 2, cy = NK_TITLEBAR_H + ((h - NK_TITLEBAR_H - 240) / 2);
-            MoveWindow(ui->h_license_edit, cx + 38, cy + 118, 420 - 76, 20, TRUE);
+            int cx = (w - 430) / 2, cy = NK_TITLEBAR_H + ((h - NK_TITLEBAR_H - 248) / 2);
+            MoveWindow(ui->h_license_edit, cx + 40, cy + 114, 430 - 80, 20, TRUE);
             ShowWindow(ui->h_license_edit, SW_SHOW);
         }
         return;
@@ -791,9 +757,10 @@ void nk_ui_layout(nk_ui_state_t *ui) {
     if (ui->h_license_edit) ShowWindow(ui->h_license_edit, SW_HIDE);
     if (ui->active_nav == NK_TAB_EDITOR) {
         int left = NK_NAV_RAIL_W + (ui->explorer_visible ? NK_EXPLORER_W : 0) + NK_GUTTER_W;
-        int top = NK_TITLEBAR_H + NK_TABBAR_H + 6;
-        int bottom = h - NK_ACTIONBAR_H - (ui->console_visible ? NK_CONSOLE_H : 0) - 4;
-        MoveWindow(ui->h_editor, left + 6, top, (w - left - 18) > 50 ? (w - left - 18) : 50,
+        int top = NK_TITLEBAR_H + NK_TABBAR_H + 10;
+        int bottom = h - NK_ACTIONBAR_H - 2 - (ui->console_visible ? (NK_CONSOLE_H + NK_PANEL_GAP) : 0) - 6;
+        int ed_w = (w - 10) - left - 18;
+        MoveWindow(ui->h_editor, left + 4, top, ed_w > 50 ? ed_w : 50,
                    (bottom - top) > 50 ? (bottom - top) : 50, TRUE);
         ShowWindow(ui->h_editor, SW_SHOW);
     } else {
@@ -811,7 +778,7 @@ void nk_ui_paint(nk_ui_state_t *ui, HDC hdc) {
     HBITMAP mem_bmp = CreateCompatibleBitmap(hdc, w, h);
     HBITMAP old_bmp = (HBITMAP)SelectObject(mem_dc, mem_bmp);
 
-    nk_fill_rect(mem_dc, rc, NK_COL_BG_EDITOR);
+    nk_fill_rect(mem_dc, rc, NK_COL_BG_PRIMARY);
     nk_draw_titlebar(ui, mem_dc, w);
 
     if (!ui->license_verified) {
@@ -826,14 +793,6 @@ void nk_ui_paint(nk_ui_state_t *ui, HDC hdc) {
         }
         nk_draw_actionbar(ui, mem_dc, w, h);
     }
-
-    HPEN frame_pen = CreatePen(PS_SOLID, 1, NK_COL_BORDER);
-    HPEN old_pen = (HPEN)SelectObject(mem_dc, frame_pen);
-    HBRUSH old_br = (HBRUSH)SelectObject(mem_dc, GetStockObject(NULL_BRUSH));
-    Rectangle(mem_dc, 0, 0, w, h);
-    SelectObject(mem_dc, old_br);
-    SelectObject(mem_dc, old_pen);
-    DeleteObject(frame_pen);
 
     BitBlt(hdc, 0, 0, w, h, mem_dc, 0, 0, SRCCOPY);
     SelectObject(mem_dc, old_bmp);

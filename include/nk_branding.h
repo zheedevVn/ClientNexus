@@ -11,36 +11,38 @@
 #define NK_BRAND_VERSION        L"v1.0.0"
 #define NK_TARGET_PROCESS       L"RobloxPlayerBeta.exe"
 
-// Matte Obsidian & Brushed Gold Palette (Zero neon / zero glow)
-#define NK_COL_BG_PRIMARY       RGB(0x0F, 0x11, 0x15) // #0F1115 Deep Obsidian Slate
-#define NK_COL_BG_SURFACE       RGB(0x16, 0x19, 0x20) // #161920 Elevated Charcoal
-#define NK_COL_BG_EDITOR        RGB(0x11, 0x13, 0x18) // #111318 Recessed Editor Slate
-#define NK_COL_BG_HOVER         RGB(0x1E, 0x22, 0x2B) // #1E222B Subtle Hover
-#define NK_COL_BG_ACTIVE        RGB(0x23, 0x28, 0x33) // #232833 Selected Item
+// Cohesive Midnight Slate & Brushed Gold Palette (No pitch-black voids, no harsh gridlines)
+#define NK_COL_BG_PRIMARY       RGB(0x13, 0x16, 0x20) // #131620 Deep Midnight Slate (Canvas)
+#define NK_COL_BG_SURFACE       RGB(0x19, 0x1D, 0x29) // #191D29 Elevated Slate Panel
+#define NK_COL_BG_EDITOR        RGB(0x15, 0x18, 0x22) // #151822 Seamless Editor Slate
+#define NK_COL_BG_ELEVATED      RGB(0x20, 0x25, 0x34) // #202534 Pill / Button / Active Tab Surface
+#define NK_COL_BG_HOVER         RGB(0x27, 0x2D, 0x3F) // #272D3F Soft Hover
+#define NK_COL_BG_ACTIVE        RGB(0x2B, 0x32, 0x46) // #2B3246 Selected Item
 
-#define NK_COL_BORDER           RGB(0x26, 0x2B, 0x36) // #262B36 1px Hairline Border
-#define NK_COL_BORDER_SUBTLE    RGB(0x1D, 0x21, 0x2A) // #1D212A Inner Divider
-#define NK_COL_GLASS_SPECULAR   RGB(0x36, 0x3D, 0x4C) // #363D4C Specular Glass Edge Highlight
+#define NK_COL_BORDER           RGB(0x24, 0x2A, 0x3A) // #242A3A Soft Hairline Border
+#define NK_COL_BORDER_SUBTLE    RGB(0x1E, 0x23, 0x31) // #1E2331 Subtle Divider
+#define NK_COL_GLASS_SPECULAR   RGB(0x34, 0x3B, 0x50) // #343B50 Soft Scrollbar / Highlight
 
-#define NK_COL_TEXT_PRIMARY     RGB(0xEA, 0xEC, 0xEF) // #EAECEF Alabaster
-#define NK_COL_TEXT_SECONDARY   RGB(0x8E, 0x95, 0xA5) // #8E95A5 Muted Steel
-#define NK_COL_TEXT_MUTED       RGB(0x55, 0x5C, 0x6B) // #555C6B Slate Gray
+#define NK_COL_TEXT_PRIMARY     RGB(0xEE, 0xF1, 0xF7) // #EEF1F7 Crisp Alabaster
+#define NK_COL_TEXT_SECONDARY   RGB(0x94, 0x9C, 0xB0) // #949CB0 Soft Steel
+#define NK_COL_TEXT_MUTED       RGB(0x5E, 0x66, 0x7A) // #5E667A Muted Slate
 
 #define NK_COL_ACCENT_GOLD      RGB(0xC8, 0xA4, 0x5D) // #C8A45D Brushed Champagne Gold
-#define NK_COL_ACCENT_GOLD_HOV  RGB(0xD6, 0xB6, 0x76) // #D6B676 Gold Hover
-#define NK_COL_ACCENT_GOLD_DIM  RGB(0x8C, 0x73, 0x41) // #8C7341 Muted Gold
+#define NK_COL_ACCENT_GOLD_HOV  RGB(0xD9, 0xB8, 0x76) // #D9B876 Gold Hover
+#define NK_COL_ACCENT_GOLD_DIM  RGB(0x7A, 0x64, 0x38) // #7A6438 Muted Gold
+#define NK_COL_BADGE_LUA_BG     RGB(0x1B, 0x27, 0x3D) // #1B273D Soft Blue Tint for LUA Badge
 
-#define NK_COL_STATUS_READY     RGB(0x4F, 0x9D, 0x69) // #4F9D69 Muted Sage Green
-#define NK_COL_STATUS_IDLE      RGB(0x7A, 0x82, 0x91) // #7A8291 Neutral Slate
-#define NK_COL_STATUS_WARN      RGB(0xC4, 0x5B, 0x5B) // #C45B5B Muted Crimson
+#define NK_COL_STATUS_READY     RGB(0x4F, 0xA8, 0x74) // #4FA874 Soft Sage Green
+#define NK_COL_STATUS_IDLE      RGB(0x7E, 0x87, 0x9A) // #7E879A Neutral Slate
+#define NK_COL_STATUS_WARN      RGB(0xD0, 0x63, 0x63) // #D06363 Soft Crimson
 
 // Visual Studio Dark+ Lua Syntax Highlighting Palette
-#define NK_SYN_DEFAULT          RGB(0xDC, 0xDC, 0xDC) // #DCDCDC Default Text
-#define NK_SYN_KEYWORD          RGB(0x56, 0x9C, 0xD6) // #569CD6 VS Keyword Blue
-#define NK_SYN_STRING           RGB(0xD6, 0x9D, 0x85) // #D69D85 VS String Terracotta
-#define NK_SYN_COMMENT          RGB(0x57, 0xA6, 0x4A) // #57A64A VS Comment Green
-#define NK_SYN_NUMBER           RGB(0xB5, 0xCE, 0xA8) // #B5CEA8 VS Number Sage
-#define NK_SYN_FUNCTION         RGB(0xDC, 0xDC, 0xAA) // #DCDCAA VS Function Yellow
+#define NK_SYN_DEFAULT          RGB(0xE2, 0xE6, 0xF0) // #E2E6F0 Default Text
+#define NK_SYN_KEYWORD          RGB(0x63, 0xA8, 0xE2) // #63A8E2 Keyword Blue
+#define NK_SYN_STRING           RGB(0xDE, 0xA3, 0x8A) // #DEA38A String Terracotta
+#define NK_SYN_COMMENT          RGB(0x62, 0xB0, 0x58) // #62B058 Comment Green
+#define NK_SYN_NUMBER           RGB(0xB9, 0xD3, 0xAC) // #B9D3AC Number Sage
+#define NK_SYN_FUNCTION         RGB(0xE2, 0xE0, 0xAC) // #E2E0AC Function Yellow
 
 // Typography & System Icon Font
 #define NK_FONT_UI              L"Segoe UI"
@@ -56,12 +58,13 @@
 #define NK_WIN_MIN_W            820
 #define NK_WIN_MIN_H            520
 
-#define NK_TITLEBAR_H           38
-#define NK_NAV_RAIL_W           54
-#define NK_EXPLORER_W           210
-#define NK_TABBAR_H             34
-#define NK_CONSOLE_H            148
-#define NK_ACTIONBAR_H          48
-#define NK_GUTTER_W             44
+#define NK_TITLEBAR_H           42
+#define NK_NAV_RAIL_W           56
+#define NK_EXPLORER_W           214
+#define NK_TABBAR_H             38
+#define NK_CONSOLE_H            152
+#define NK_ACTIONBAR_H          54
+#define NK_GUTTER_W             46
+#define NK_PANEL_GAP            8
 
 #endif // NK_BRANDING_H
