@@ -88,6 +88,7 @@ async fn main() {
         // API routes
         .route("/api", get(api::api_action_query).post(api::api_action_query))
         .route("/api/:action", get(api::api_action_path).post(api::api_action_path))
+        .fallback(web::not_found_get)
         .layer(middleware::from_fn(security_headers))
         .layer(CompressionLayer::new())
         .with_state(state);

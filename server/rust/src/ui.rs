@@ -1363,3 +1363,33 @@ pub fn render_admin(
     out.push_str(&render_shell_end());
     out
 }
+
+pub fn render_404(user: Option<&UserRow>) -> String {
+    let mut out = render_head("404 — Dimension Not Found — NexusKing", "The requested NexusKing route could not be located.");
+    out.push_str(&render_public_nav(user));
+    let (cta_href, cta_label) = if user.is_some() {
+        ("/client/user/dashboard", "Open Dashboard")
+    } else {
+        ("/client/auth/login", "Sign In")
+    };
+    out.push_str(&format!(
+        r##"<main><div class="wrap" style="padding:72px 24px 88px;max-width:760px;">
+  <div class="card" style="text-align:center;padding:48px 28px;border-color:rgba(200,164,93,0.34);background:rgba(16,18,27,0.86);backdrop-filter:blur(12px);">
+    <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid rgba(200,164,93,0.35);background:rgba(200,164,93,0.08);color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px;">
+      <span>Error 404</span><span style="opacity:0.45;">&middot;</span><span>Dimension Not Found</span>
+    </div>
+    <div style="font-size:clamp(64px,12vw,108px);font-weight:800;line-height:0.95;letter-spacing:-0.04em;background:linear-gradient(135deg,#F3E3BD 0%,#C8A45D 55%,#7A5C22 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px;">404</div>
+    <h1 style="font-size:clamp(22px,3.2vw,30px);font-weight:700;margin:0 0 12px;color:#EEF1F7;">Route Lost in the Multiverse</h1>
+    <p style="color:var(--muted);max-width:480px;margin:0 auto 28px;line-height:1.65;">The endpoint or sector you requested does not exist, was relocated, or is sealed behind another coordinate.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="/" class="btn">Return to Portal &rarr;</a>
+      <a href="/client/download" class="btn btn-outline">Download Client</a>
+      <a href="{cta_href}" class="btn btn-outline">{cta_label}</a>
+    </div>
+  </div>
+</div></main>"##
+    ));
+    out.push_str(&render_public_footer());
+    out
+}
+

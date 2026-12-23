@@ -1254,3 +1254,10 @@ pub async fn admin_payloads_delete_post(
     let (users, orders, payloads, audits) = load_admin_data(&st);
     html_with_session(StatusCode::OK, ui::render_admin(&user, "payloads", &users, &orders, &payloads, &audits, &err, &msg, &sess.csrf), &sess, &st)
 }
+
+pub async fn not_found_get(State(st): State<AppState>, headers: HeaderMap) -> Response {
+    let (sess, _) = load_session(&headers, &st);
+    let user = current_active_user(&st, &sess);
+    html_with_session(StatusCode::NOT_FOUND, ui::render_404(user.as_ref()), &sess, &st)
+}
+

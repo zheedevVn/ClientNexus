@@ -3,6 +3,7 @@
 
 Options -Indexes -MultiViews
 RewriteEngine On
+ErrorDocument 404 /404.php
 
 # Force HTTPS
 RewriteCond %{HTTPS} !=on
