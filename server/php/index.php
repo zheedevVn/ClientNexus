@@ -320,10 +320,16 @@ nk_render_public_nav();
       </div>
     </div>
     <div class="foot-bottom">
-      <div>&copy; <?= date('Y') ?> NexusKing Execution Environment &middot; client.mmovn.space</div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span style="display:inline-flex;align-items:center;gap:6px;color:var(--ok);"><span class="dot" style="width:6px;height:6px;"></span>API Operational</span>
-        <span>&middot; TLS 1.3 &middot; BCrypt</span>
+      <div class="foot-copy">
+        <span>&copy; <?= date('Y') ?> <strong>NexusKing</strong></span>
+        <span style="opacity:0.4;">&bull;</span>
+        <span>Execution Environment</span>
+      </div>
+      <div class="foot-badges">
+        <span class="foot-chip ok"><span class="dot" style="width:6px;height:6px;"></span>All Systems Operational</span>
+        <span class="foot-chip">TLS 1.3</span>
+        <span class="foot-chip">BCrypt</span>
+        <span class="foot-chip">AES-256-GCM</span>
       </div>
     </div>
   </div>

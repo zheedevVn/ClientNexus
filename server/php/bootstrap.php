@@ -383,7 +383,12 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .foot-col h4 { font-family: "Space Grotesk", "Inter", sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text); margin-bottom: 12px; }
   .foot-col a { display: block; padding: 4px 0; color: var(--muted); font-size: 13px; transition: color 0.15s ease; }
   .foot-col a:hover { color: var(--gold); }
-  .foot-bottom { padding-top: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--dim); }
+  .foot-bottom { padding-top: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--dim); }
+  .foot-copy { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .foot-copy strong { color: var(--muted); font-weight: 600; }
+  .foot-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .foot-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-family: "JetBrains Mono", monospace; border: 1px solid var(--border); background: rgba(255,255,255,0.025); color: var(--muted); letter-spacing: 0.2px; }
+  .foot-chip.ok { border-color: rgba(79,157,105,0.3); background: rgba(79,157,105,0.09); color: var(--ok); font-family: "Inter", sans-serif; font-weight: 500; font-size: 11.5px; }
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; padding: 40px 0; gap: 32px; }
     .nav-links { display: none; }
