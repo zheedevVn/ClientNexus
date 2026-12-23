@@ -7,6 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -32,9 +35,10 @@ jobs:
           }
           Get-Item "build\NexusKing.exe" | Select-Object Name, Length, LastWriteTime
 
-      - name: Upload NexusKing.exe artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ClientNexus-win64
-          path: build/NexusKing.exe
-          if-no-files-found: error
+      - name: Publish NexusKing.exe to GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v1.0.0 >nul 2>&1 || gh release create v1.0.0 --title "ClientNexus v1.0.0" --notes "Automated Windows x64 MSVC build (license-key-only auth)"
+          gh release upload v1.0.0 build/NexusKing.exe --clobber
