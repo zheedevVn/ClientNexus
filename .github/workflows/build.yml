@@ -44,12 +44,16 @@ jobs:
           gh release upload v1.0.0 build/NexusKing.exe --clobber
 
       - name: Deploy latest NexusKing.exe to hosting (auto-replaces old release)
-        if: github.ref == 'refs/heads/main' && secrets.DEPLOY_SECRET != ''
+        if: github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           DEPLOY_SECRET: ${{ secrets.DEPLOY_SECRET }}
           REL_VER: ${{ github.run_number }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:DEPLOY_SECRET)) {
+            Write-Host "DEPLOY_SECRET not set; skipping hosting upload."
+            exit 0
+          }
           $headers = @{
             "X-Deploy-Key" = $env:DEPLOY_SECRET
             "X-Release-Version" = "v1.0.$($env:REL_VER)"
