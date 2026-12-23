@@ -1,0 +1,27 @@
+[package]
+name = "nexusking-rs"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+axum = { version = "0.7", features = ["form"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+bcrypt = "0.15"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+tower-http = { version = "0.6", features = ["compression-gzip"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+urlencoding = "2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

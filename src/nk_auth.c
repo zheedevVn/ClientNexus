@@ -327,8 +327,8 @@ bool nk_auth_is_valid(const nk_auth_state_t *auth) {
 }
 
 bool nk_auth_login(nk_auth_state_t *auth, const wchar_t *credential) {
-    if (!auth || !credential || wcslen(credential) < 4) {
-        if (auth) wcscpy_s(auth->last_error, 192, L"Enter license key or user:pass.");
+    if (!auth || !credential || wcslen(credential) < 6) {
+        if (auth) wcscpy_s(auth->last_error, 192, L"Enter a valid license key (NK-XXXX-XXXX-XXXX).");
         return false;
     }
 
@@ -340,19 +340,13 @@ bool nk_auth_login(nk_auth_state_t *auth, const wchar_t *credential) {
     char cred_u8[256] = { 0 };
     WideCharToMultiByte(CP_UTF8, 0, credential, -1, cred_u8, sizeof(cred_u8), NULL, NULL);
 
-    char user[128] = { 0 };
-    char pass[128] = { 0 };
-    char lkey[128] = { 0 };
-    const char *colon = strchr(cred_u8, ':');
-    if (colon) {
-        size_t ulen = (size_t)(colon - cred_u8);
-        if (ulen >= sizeof(user)) ulen = sizeof(user) - 1;
-        memcpy(user, cred_u8, ulen);
-        user[ulen] = '\0';
-        strcpy_s(pass, sizeof(pass), colon + 1);
-    } else {
-        strcpy_s(lkey, sizeof(lkey), cred_u8);
+    if (strchr(cred_u8, ':') != NULL || strncmp(cred_u8, "NK-", 3) != 0) {
+        wcscpy_s(auth->last_error, 192, L"Use a valid NK-... license key (account login disabled).");
+        return false;
     }
+
+    char lkey[128] = { 0 };
+    strcpy_s(lkey, sizeof(lkey), cred_u8);
 
     char nonce[65] = { 0 };
     int64_t ts = 0;
@@ -361,10 +355,9 @@ bool nk_auth_login(nk_auth_state_t *auth, const wchar_t *credential) {
         return false;
     }
 
-    const char *id_part = (user[0] != '\0') ? user : lkey;
     char sign_msg[512];
     _snprintf_s(sign_msg, sizeof(sign_msg), _TRUNCATE, "login|%s|%s|%s|%s|%lld",
-        id_part, auth->hwid_hex, auth->client_hash_hex, nonce, (long long)ts);
+        lkey, auth->hwid_hex, auth->client_hash_hex, nonce, (long long)ts);
 
     char hmac_key[33];
     nk_auth_get_hmac_key(hmac_key);
@@ -378,15 +371,14 @@ bool nk_auth_login(nk_auth_state_t *auth, const wchar_t *credential) {
 
     char body[1024];
     _snprintf_s(body, sizeof(body), _TRUNCATE,
-        "{\"username\":\"%s\",\"password\":\"%s\",\"license_key\":\"%s\","
+        "{\"username\":\"\",\"password\":\"\",\"license_key\":\"%s\","
         "\"hwid\":\"%s\",\"client_hash\":\"%s\",\"nonce\":\"%s\",\"ts\":%lld,\"hmac\":\"%s\"}",
-        user, pass, lkey, auth->hwid_hex, auth->client_hash_hex, nonce, (long long)ts, hmac_hex);
+        lkey, auth->hwid_hex, auth->client_hash_hex, nonce, (long long)ts, hmac_hex);
 
     char *resp = NULL;
     DWORD rlen = 0;
     bool req_ok = nk_http_request(L"POST", L"/api.php?action=login", NULL, body, &resp, &rlen);
     SecureZeroMemory(body, sizeof(body));
-    SecureZeroMemory(pass, sizeof(pass));
 
     if (!req_ok || !resp) {
         wcscpy_s(auth->last_error, 192, L"Server connection failed.");

@@ -1,0 +1,40 @@
+name: Build ClientNexus (NexusKing.exe)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 toolchain
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build NexusKing.exe
+        run: cmd /c build.bat
+
+      - name: Verify executable output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "build\NexusKing.exe")) {
+            Write-Error "build\NexusKing.exe was not produced."
+            exit 1
+          }
+          Get-Item "build\NexusKing.exe" | Select-Object Name, Length, LastWriteTime
+
+      - name: Upload NexusKing.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClientNexus-win64
+          path: build/NexusKing.exe
+          if-no-files-found: error

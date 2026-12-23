@@ -343,7 +343,7 @@ static void nk_draw_license_gate(nk_ui_state_t *ui, HDC hdc, int w, int h) {
     nk_draw_hline(hdc, cx + 28, cx + card_w - 28, cy + 74, NK_COL_BORDER);
 
     RECT rc_key_lbl = { cx + 28, cy + 88, cx + card_w - 28, cy + 106 };
-    nk_draw_text(hdc, L"LICENSE KEY OR USER:PASS", rc_key_lbl, NK_COL_TEXT_MUTED, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    nk_draw_text(hdc, L"LICENSE KEY", rc_key_lbl, NK_COL_TEXT_MUTED, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     RECT rc_key_box = { cx + 28, cy + 110, cx + card_w - 28, cy + 144 };
     nk_draw_border_rect(hdc, rc_key_box, NK_COL_BG_EDITOR, NK_COL_BORDER);
 
@@ -732,7 +732,7 @@ bool nk_ui_init(nk_ui_state_t *ui, HWND hwnd) {
     );
     if (ui->h_license_edit) {
         SendMessageW(ui->h_license_edit, WM_SETFONT, (WPARAM)ui->font_mono, TRUE);
-        SendMessageW(ui->h_license_edit, EM_SETCUEBANNER, FALSE, (LPARAM)L"NK-XXXX-XXXX-XXXX or user:pass");
+        SendMessageW(ui->h_license_edit, EM_SETCUEBANNER, FALSE, (LPARAM)L"NK-XXXX-XXXX-XXXX");
         nk_editor_attach_nocopy(ui->h_license_edit, true);
     }
 

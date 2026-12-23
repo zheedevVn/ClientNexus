@@ -1,0 +1,80 @@
+# NexusKing/server/.htaccess
+# Enforce HTTPS, path-based action routes (/.../...), security headers, and block direct .php/vault access
+
+Options -Indexes -MultiViews
+RewriteEngine On
+
+# Force HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Disable TRACE and TRACK HTTP methods
+RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK) [NC]
+RewriteRule .* - [F,L]
+
+# Block direct access to data directory, dotfiles, and sensitive files
+RewriteRule ^data/ - [F,L]
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+<FilesMatch "\.(sqlite|sqlite-wal|sqlite-shm|db|sql|env|ini|log|key|bak|md|json|lock|sh)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(config|bootstrap|secrets)\.php$">
+    Require all denied
+</FilesMatch>
+
+# Hide .php extension: return 404 on direct .php URL requests for web pages
+RewriteCond %{THE_REQUEST} \s/+([a-zA-Z0-9_-]+)\.php[\s?] [NC]
+RewriteCond %1 !^api$ [NC]
+RewriteRule ^ - [R=404,L]
+
+# Auth action routes
+RewriteRule ^client/auth/login/submit/?$ login.php?act=submit [L,QSA]
+RewriteRule ^client/auth/login/?$ login.php [L,QSA]
+RewriteRule ^client/auth/register/submit/?$ register.php?act=submit [L,QSA]
+RewriteRule ^client/auth/register/?$ register.php [L,QSA]
+RewriteRule ^client/auth/forgot-password/request/?$ forgot.php?step=request [L,QSA]
+RewriteRule ^client/auth/forgot-password/verify/?$ forgot.php?step=verify [L,QSA]
+RewriteRule ^client/auth/forgot-password/?$ forgot.php [L,QSA]
+RewriteRule ^client/auth/logout/?$ logout.php [L,QSA]
+
+# User action routes
+RewriteRule ^client/user/dashboard/hwid-reset/?$ dashboard.php?act=reset_hwid [L,QSA]
+RewriteRule ^client/user/dashboard/?$ dashboard.php [L,QSA]
+RewriteRule ^client/user/payloads/download/([a-zA-Z0-9_-]+)/?$ payloads.php?dl=$1 [L,QSA]
+RewriteRule ^client/user/payloads/?$ payloads.php [L,QSA]
+RewriteRule ^client/user/plans/order/?$ plans.php?act=order [L,QSA]
+RewriteRule ^client/user/plans/?$ plans.php [L,QSA]
+RewriteRule ^client/user/security/?$ security.php [L,QSA]
+RewriteRule ^client/user/settings/profile/?$ settings.php?act=update_profile [L,QSA]
+RewriteRule ^client/user/settings/password/?$ settings.php?act=change_password [L,QSA]
+RewriteRule ^client/user/settings/hwid-reset/?$ settings.php?act=reset_hwid [L,QSA]
+RewriteRule ^client/user/settings/?$ settings.php [L,QSA]
+
+# Admin action routes
+RewriteRule ^client/admin/overview/?$ admin.php?tab=overview [L,QSA]
+RewriteRule ^client/admin/users/create/?$ admin.php?act=create_user&tab=users [L,QSA]
+RewriteRule ^client/admin/users/update/?$ admin.php?act=user_action&tab=users [L,QSA]
+RewriteRule ^client/admin/users/?$ admin.php?tab=users [L,QSA]
+RewriteRule ^client/admin/orders/update/?$ admin.php?act=order_action&tab=overview [L,QSA]
+RewriteRule ^client/admin/payloads/save/?$ admin.php?act=save_payload&tab=payloads [L,QSA]
+RewriteRule ^client/admin/payloads/delete/?$ admin.php?act=delete_payload&tab=payloads [L,QSA]
+RewriteRule ^client/admin/payloads/?$ admin.php?tab=payloads [L,QSA]
+RewriteRule ^client/admin/audit/?$ admin.php?tab=audit [L,QSA]
+RewriteRule ^client/admin/?$ admin.php [L,QSA]
+
+# API action routes
+RewriteRule ^api/challenge/?$ api.php?action=challenge [L,QSA]
+RewriteRule ^api/login/?$ api.php?action=login [L,QSA]
+RewriteRule ^api/verify/?$ api.php?action=verify [L,QSA]
+RewriteRule ^api/download/?$ api.php?action=download [L,QSA]
+RewriteRule ^api/sync-trace/?$ api.php?action=sync_trace [L,QSA]
+RewriteRule ^api/?$ api.php [L,QSA]
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>

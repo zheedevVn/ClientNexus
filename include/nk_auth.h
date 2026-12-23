@@ -33,7 +33,7 @@ void nk_auth_logout(nk_auth_state_t *auth);
 bool nk_auth_is_valid(const nk_auth_state_t *auth);
 
 // Authenticates against https://client.mmovn.space/api.php using challenge-response + HMAC-SHA256.
-// Input `credential` can be a license key (NK-...) or "username:password".
+// Input `credential` must be a valid license key (NK-...). Account login is disabled.
 bool nk_auth_login(nk_auth_state_t *auth, const wchar_t *credential);
 
 // Downloads a server-gated payload ONLY after server authentication & integrity verification.
