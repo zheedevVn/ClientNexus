@@ -42,3 +42,21 @@ jobs:
         run: |
           gh release view v1.0.0 >nul 2>&1 || gh release create v1.0.0 --title "ClientNexus v1.0.0" --notes "Automated Windows x64 MSVC build (license-key-only auth)"
           gh release upload v1.0.0 build/NexusKing.exe --clobber
+
+      - name: Deploy latest NexusKing.exe to hosting (auto-replaces old release)
+        if: github.ref == 'refs/heads/main' && secrets.DEPLOY_SECRET != ''
+        shell: pwsh
+        env:
+          DEPLOY_SECRET: ${{ secrets.DEPLOY_SECRET }}
+          REL_VER: ${{ github.run_number }}
+        run: |
+          $headers = @{
+            "X-Deploy-Key" = $env:DEPLOY_SECRET
+            "X-Release-Version" = "v1.0.$($env:REL_VER)"
+          }
+          $resp = Invoke-RestMethod -Uri "https://client.mmovn.space/api/release-upload" -Method Post -InFile "build\NexusKing.exe" -ContentType "application/octet-stream" -Headers $headers -TimeoutSec 30
+          if (-not $resp.ok) {
+            Write-Error "Hosting upload failed"
+            exit 1
+          }
+          Write-Host "Deployed to hosting: sha256=$($resp.sha256) size=$($resp.size)"

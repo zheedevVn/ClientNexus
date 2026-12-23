@@ -32,6 +32,9 @@ define('NK_API_HMAC_SECRET', (string)(getenv('NK_API_HMAC_SECRET') ?: ($nk_secre
 define('NK_MAIL_API_URL', 'https://api-zhee.vercel.app/mail/gmail');
 define('NK_MAIL_API_KEY', (string)(getenv('NK_MAIL_API_KEY') ?: ($nk_secrets['NK_MAIL_API_KEY'] ?? 'zs_3lmGJZBM4rQsacegeScUN-J5VPWPzEvG')));
 
+// CI/CD deploy secret for automated GitHub Actions release uploads (never exposed publicly)
+define('NK_RELEASE_DEPLOY_SECRET', (string)(getenv('NK_RELEASE_DEPLOY_SECRET') ?: ($nk_secrets['NK_RELEASE_DEPLOY_SECRET'] ?? 'nk_rel_7f3e9b1a4d6c8025f1e9a3c7b5d80412')));
+
 define('NK_TOKEN_TTL_SEC', 3600);      // 1 hour session token lifetime
 define('NK_NONCE_TTL_SEC', 90);        // 90 seconds challenge nonce lifetime
 define('NK_MAX_TIMESTAMP_SKEW', 120);  // 2 minutes clock skew tolerance

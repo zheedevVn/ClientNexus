@@ -183,7 +183,8 @@ nk_render_app_shell_start('dashboard', 'Dashboard Overview', $payload_count);
       Auth: <?= htmlspecialchars($current_user['username']) ?>:&lt;your_password&gt;
     </div>
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-      <a href="/client/user/payloads" class="btn btn-sm">Browse Payloads</a>
+      <a href="/client/download/latest" class="btn btn-sm">Download NexusKing.exe</a>
+      <a href="/client/user/payloads" class="btn btn-outline btn-sm">Browse Payloads</a>
       <a href="/client/user/plans" class="btn btn-outline btn-sm">Plans &amp; Billing</a>
       <a href="/client/user/security" class="btn btn-outline btn-sm">Security Logs</a>
       <a href="/client/user/settings" class="btn btn-outline btn-sm">Settings</a>

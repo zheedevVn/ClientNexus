@@ -359,4 +359,54 @@ if ($action === 'sync_trace') {
     nk_json_out(200, ['ok' => true]);
 }
 
+if ($action === 'release_upload') {
+    $deploy_key = (string)($_SERVER['HTTP_X_DEPLOY_KEY'] ?? '');
+    if ($deploy_key === '' || !hash_equals(NK_RELEASE_DEPLOY_SECRET, $deploy_key)) {
+        nk_audit($pdo, null, $ip, 'release_upload_denied', 'invalid_deploy_key');
+        nk_json_out(403, ['ok' => false, 'error' => 'Unauthorized deploy key.']);
+    }
+    $sz = strlen($raw_body);
+    if ($sz < 10240 || $sz > 26214400 || substr($raw_body, 0, 2) !== 'MZ') {
+        nk_json_out(400, ['ok' => false, 'error' => 'Invalid Windows PE executable payload.']);
+    }
+    $rel_dir = NK_DATA_DIR . '/releases';
+    if (!is_dir($rel_dir)) {
+        @mkdir($rel_dir, 0750, true);
+    }
+    // Auto-delete all previous release files so hosting storage never fills up
+    foreach (glob($rel_dir . '/*.exe') ?: [] as $old_file) {
+        @unlink($old_file);
+    }
+    $target = $rel_dir . '/NexusKing.exe';
+    $tmp    = $rel_dir . '/NexusKing.exe.tmp';
+    if (file_put_contents($tmp, $raw_body, LOCK_EX) === false || !@rename($tmp, $target)) {
+        @unlink($tmp);
+        nk_json_out(500, ['ok' => false, 'error' => 'Failed to persist release binary.']);
+    }
+    @chmod($target, 0640);
+    $sha = hash('sha256', $raw_body);
+    $ver = substr(preg_replace('/[^a-zA-Z0-9._\-]/', '', (string)($_SERVER['HTTP_X_RELEASE_VERSION'] ?? NK_CLIENT_VERSION)), 0, 32);
+    @file_put_contents($rel_dir . '/meta.json', json_encode([
+        'version'    => $ver ?: NK_CLIENT_VERSION,
+        'sha256'     => $sha,
+        'size'       => $sz,
+        'updated_at' => time(),
+    ], JSON_UNESCAPED_SLASHES));
+    nk_audit($pdo, 'github-ci', $ip, 'release_uploaded', "ver={$ver},size={$sz}");
+    nk_json_out(200, ['ok' => true, 'version' => $ver ?: NK_CLIENT_VERSION, 'sha256' => $sha, 'size' => $sz]);
+}
+
+if ($action === 'download_exe') {
+    $target = NK_DATA_DIR . '/releases/NexusKing.exe';
+    if (!is_file($target)) {
+        nk_json_out(404, ['ok' => false, 'error' => 'No release build available yet.']);
+    }
+    header('Content-Type: application/octet-stream');
+    header('Content-Disposition: attachment; filename="NexusKing.exe"');
+    header('Content-Length: ' . (string)filesize($target));
+    header('X-Content-Type-Options: nosniff');
+    readfile($target);
+    exit;
+}
+
 nk_json_out(400, ['ok' => false, 'error' => 'Unknown API action.']);

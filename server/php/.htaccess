@@ -63,12 +63,16 @@ RewriteRule ^client/admin/payloads/?$ admin.php?tab=payloads [L,QSA]
 RewriteRule ^client/admin/audit/?$ admin.php?tab=audit [L,QSA]
 RewriteRule ^client/admin/?$ admin.php [L,QSA]
 
+# Public client binary download (proxied from out-of-webroot vault, hides private repo)
+RewriteRule ^client/download/latest/?$ api.php?action=download_exe [L,QSA]
+
 # API action routes
 RewriteRule ^api/challenge/?$ api.php?action=challenge [L,QSA]
 RewriteRule ^api/login/?$ api.php?action=login [L,QSA]
 RewriteRule ^api/verify/?$ api.php?action=verify [L,QSA]
 RewriteRule ^api/download/?$ api.php?action=download [L,QSA]
 RewriteRule ^api/sync-trace/?$ api.php?action=sync_trace [L,QSA]
+RewriteRule ^api/release-upload/?$ api.php?action=release_upload [L,QSA]
 RewriteRule ^api/?$ api.php [L,QSA]
 
 <IfModule mod_headers.c>

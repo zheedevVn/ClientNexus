@@ -43,10 +43,11 @@ nk_render_public_nav();
           automated session logging, and synchronized account control.
         </p>
         <div class="hero-cta">
-          <a href="/client/auth/login" class="btn" id="ctaSignIn">
-            <span>Sign In to Portal</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <a href="/client/download/latest" class="btn" id="ctaDownloadExe">
+            <span>Download Client (.exe)</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </a>
+          <a href="/client/auth/login" class="btn btn-outline" id="ctaSignIn">Sign In to Portal</a>
           <a href="/client/auth/register" class="btn btn-outline" id="ctaRegister">Create Account</a>
         </div>
         <div class="hero-metrics">
