@@ -35,13 +35,20 @@ jobs:
           }
           Get-Item "build\NexusKing.exe" | Select-Object Name, Length, LastWriteTime
 
-      - name: Publish NexusKing.exe to GitHub Release
+      - name: Publish NexusKing.exe to GitHub Release (delete old releases first)
         if: github.ref == 'refs/heads/main'
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.0.0 >nul 2>&1 || gh release create v1.0.0 --title "ClientNexus v1.0.0" --notes "Automated Windows x64 MSVC build (license-key-only auth)"
-          gh release upload v1.0.0 build/NexusKing.exe --clobber
+          $oldTags = gh release list --json tagName -q '.[].tagName'
+          foreach ($t in $oldTags) {
+            if ($t) {
+              Write-Host "Deleting old release $t..."
+              gh release delete $t --yes --cleanup-tag
+            }
+          }
+          gh release create v1.0.0 build/NexusKing.exe --title "ClientNexus v1.0.0" --notes "Automated Windows x64 MSVC build #$($env:GITHUB_RUN_NUMBER)"
 
       - name: Deploy latest NexusKing.exe to hosting (auto-replaces old release)
         if: github.ref == 'refs/heads/main'

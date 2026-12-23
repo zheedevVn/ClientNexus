@@ -3,8 +3,19 @@
 
 #include "nk_ui.h"
 #include "nk_branding.h"
+#include "nk_draw.h"
 
 static nk_ui_state_t g_ui;
+
+static void nk_enable_dpi_awareness(void) {
+    HMODULE u32 = GetModuleHandleW(L"user32.dll");
+    if (u32) {
+        typedef BOOL (WINAPI *fn_set_dpi_ctx)(HANDLE);
+        fn_set_dpi_ctx pSetCtx = (fn_set_dpi_ctx)(void *)GetProcAddress(u32, "SetProcessDpiAwarenessContext");
+        if (pSetCtx && pSetCtx((HANDLE)(INT_PTR)-4)) return; /* PER_MONITOR_AWARE_V2 */
+    }
+    SetProcessDPIAware();
+}
 
 static LRESULT CALLBACK nk_wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
     switch (msg) {
@@ -71,6 +82,9 @@ int WINAPI wWinMain(HINSTANCE hinst, HINSTANCE prev, LPWSTR cmd, int show) {
     (void)prev;
     (void)cmd;
 
+    nk_enable_dpi_awareness();
+    nk_draw_startup();
+
     WNDCLASSEXW wc = { 0 };
     wc.cbSize        = sizeof(wc);
     wc.lpfnWndProc   = nk_wnd_proc;
@@ -90,7 +104,10 @@ int WINAPI wWinMain(HINSTANCE hinst, HINSTANCE prev, LPWSTR cmd, int show) {
         sx, sy, NK_WIN_DEFAULT_W, NK_WIN_DEFAULT_H,
         NULL, NULL, hinst, NULL
     );
-    if (!hwnd) return 1;
+    if (!hwnd) {
+        nk_draw_shutdown();
+        return 1;
+    }
 
     ShowWindow(hwnd, show);
     UpdateWindow(hwnd);
@@ -100,5 +117,6 @@ int WINAPI wWinMain(HINSTANCE hinst, HINSTANCE prev, LPWSTR cmd, int show) {
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }
+    nk_draw_shutdown();
     return (int)msg.wParam;
 }

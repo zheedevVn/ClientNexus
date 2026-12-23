@@ -3,6 +3,93 @@
 
 #include "nk_draw.h"
 
+/* Pure C GDI+ Flat API bindings (zero C++ header dependency across MSVC & MinGW) */
+typedef struct nk_gp_startup_input {
+    UINT32 GdiplusVersion;
+    void  *DebugEventCallback;
+    BOOL   SuppressBackgroundThread;
+    BOOL   SuppressExternalCodecs;
+} nk_gp_startup_input_t;
+
+typedef struct nk_gp_pointf {
+    float x;
+    float y;
+} nk_gp_pointf_t;
+
+extern int __stdcall GdiplusStartup(ULONG_PTR *token, const nk_gp_startup_input_t *input, void *output);
+extern void __stdcall GdiplusShutdown(ULONG_PTR token);
+extern int __stdcall GdipCreateFromHDC(HDC hdc, void **graphics);
+extern int __stdcall GdipDeleteGraphics(void *graphics);
+extern int __stdcall GdipSetSmoothingMode(void *graphics, int smoothingMode);
+extern int __stdcall GdipSetPixelOffsetMode(void *graphics, int pixelOffsetMode);
+extern int __stdcall GdipCreatePath(int brushMode, void **path);
+extern int __stdcall GdipDeletePath(void *path);
+extern int __stdcall GdipAddPathArc(void *path, float x, float y, float width, float height, float startAngle, float sweepAngle);
+extern int __stdcall GdipClosePathFigure(void *path);
+extern int __stdcall GdipCreateSolidFill(DWORD color, void **brush);
+extern int __stdcall GdipCreateLineBrush(const nk_gp_pointf_t *p1, const nk_gp_pointf_t *p2, DWORD c1, DWORD c2, int wrapMode, void **brush);
+extern int __stdcall GdipDeleteBrush(void *brush);
+extern int __stdcall GdipFillPath(void *graphics, void *brush, void *path);
+extern int __stdcall GdipDrawPath(void *graphics, void *pen, void *path);
+extern int __stdcall GdipCreatePen1(DWORD color, float width, int unit, void **pen);
+extern int __stdcall GdipSetPenLineJoin(void *pen, int lineJoin);
+extern int __stdcall GdipSetPenStartCap(void *pen, int startCap);
+extern int __stdcall GdipSetPenEndCap(void *pen, int endCap);
+extern int __stdcall GdipDeletePen(void *pen);
+extern int __stdcall GdipFillEllipse(void *graphics, void *brush, float x, float y, float width, float height);
+extern int __stdcall GdipFillPolygon2(void *graphics, void *brush, const nk_gp_pointf_t *points, int count);
+extern int __stdcall GdipDrawPolygon(void *graphics, void *pen, const nk_gp_pointf_t *points, int count);
+extern int __stdcall GdipDrawLines(void *graphics, void *pen, const nk_gp_pointf_t *points, int count);
+
+static ULONG_PTR g_gdip_token = 0;
+
+void nk_draw_startup(void) {
+    if (!g_gdip_token) {
+        nk_gp_startup_input_t in = { 1, NULL, FALSE, FALSE };
+        GdiplusStartup(&g_gdip_token, &in, NULL);
+    }
+}
+
+void nk_draw_shutdown(void) {
+    if (g_gdip_token) {
+        GdiplusShutdown(g_gdip_token);
+        g_gdip_token = 0;
+    }
+}
+
+static void *nk_gp_begin(HDC hdc) {
+    void *g = NULL;
+    if (GdipCreateFromHDC(hdc, &g) == 0 && g) {
+        GdipSetSmoothingMode(g, 4);    /* SmoothingModeAntiAlias */
+        GdipSetPixelOffsetMode(g, 2);  /* PixelOffsetModeHighQuality */
+    }
+    return g;
+}
+
+static void *nk_gp_round_path(RECT rc, float r) {
+    float x = (float)rc.left;
+    float y = (float)rc.top;
+    float w = (float)(rc.right - rc.left);
+    float h = (float)(rc.bottom - rc.top);
+    if (w <= 0.0f || h <= 0.0f) return NULL;
+    if (r * 2.0f > w) r = w * 0.5f;
+    if (r * 2.0f > h) r = h * 0.5f;
+    float d = r * 2.0f;
+
+    void *path = NULL;
+    if (GdipCreatePath(0, &path) != 0 || !path) return NULL;
+    if (r <= 0.5f) {
+        GdipAddPathArc(path, x, y, 1.0f, 1.0f, 180.0f, 90.0f);
+    } else {
+        GdipAddPathArc(path, x,         y,         d, d, 180.0f, 90.0f);
+        GdipAddPathArc(path, x + w - d, y,         d, d, 270.0f, 90.0f);
+        GdipAddPathArc(path, x + w - d, y + h - d, d, d,   0.0f, 90.0f);
+        GdipAddPathArc(path, x,         y + h - d, d, d,  90.0f, 90.0f);
+    }
+    GdipClosePathFigure(path);
+    return path;
+}
+
 void nk_fill_rect(HDC hdc, RECT rc, COLORREF col) {
     HBRUSH br = CreateSolidBrush(col);
     FillRect(hdc, &rc, br);
@@ -10,15 +97,35 @@ void nk_fill_rect(HDC hdc, RECT rc, COLORREF col) {
 }
 
 void nk_fill_round_rect(HDC hdc, RECT rc, int radius, COLORREF col) {
-    HBRUSH br = CreateSolidBrush(col);
-    HPEN pen = CreatePen(PS_SOLID, 1, col);
-    HBRUSH old_br = (HBRUSH)SelectObject(hdc, br);
-    HPEN old_pen = (HPEN)SelectObject(hdc, pen);
-    RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, radius * 2, radius * 2);
-    SelectObject(hdc, old_pen);
-    SelectObject(hdc, old_br);
-    DeleteObject(pen);
-    DeleteObject(br);
+    nk_draw_round_rect_argb(hdc, rc, radius, NK_ARGB(255, col), 0);
+}
+
+void nk_fill_round_grad_rect(HDC hdc, RECT rc, int radius, COLORREF top_col, COLORREF bot_col) {
+    void *g = nk_gp_begin(hdc);
+    if (!g) { nk_fill_rect(hdc, rc, top_col); return; }
+    void *path = nk_gp_round_path(rc, (float)radius);
+    if (path) {
+        nk_gp_pointf_t p1 = { (float)rc.left, (float)rc.top };
+        nk_gp_pointf_t p2 = { (float)rc.left, (float)rc.bottom };
+        void *br = NULL;
+        if (GdipCreateLineBrush(&p1, &p2, NK_ARGB(255, top_col), NK_ARGB(255, bot_col), 3 /* WrapModeTileFlipXY */, &br) == 0 && br) {
+            GdipFillPath(g, br, path);
+            GdipDeleteBrush(br);
+        }
+        GdipDeletePath(path);
+    }
+    GdipDeleteGraphics(g);
+}
+
+void nk_fill_circle(HDC hdc, int cx, int cy, int r, COLORREF col) {
+    void *g = nk_gp_begin(hdc);
+    if (!g) return;
+    void *br = NULL;
+    if (GdipCreateSolidFill(NK_ARGB(255, col), &br) == 0 && br) {
+        GdipFillEllipse(g, br, (float)(cx - r), (float)(cy - r), (float)(r * 2), (float)(r * 2));
+        GdipDeleteBrush(br);
+    }
+    GdipDeleteGraphics(g);
 }
 
 void nk_draw_hline(HDC hdc, int x1, int x2, int y, COLORREF col) {
@@ -50,50 +157,80 @@ void nk_draw_border_rect(HDC hdc, RECT rc, COLORREF fill, COLORREF border) {
     DeleteObject(pen);
 }
 
+void nk_draw_round_rect_argb(HDC hdc, RECT rc, int radius, DWORD fill_argb, DWORD border_argb) {
+    void *g = nk_gp_begin(hdc);
+    if (!g) return;
+    RECT rc_draw = rc;
+    if (border_argb != 0) {
+        rc_draw.right -= 1;
+        rc_draw.bottom -= 1;
+    }
+    void *path = nk_gp_round_path(rc_draw, (float)radius);
+    if (path) {
+        if ((fill_argb >> 24) != 0) {
+            void *br = NULL;
+            if (GdipCreateSolidFill(fill_argb, &br) == 0 && br) {
+                GdipFillPath(g, br, path);
+                GdipDeleteBrush(br);
+            }
+        }
+        if ((border_argb >> 24) != 0) {
+            void *pen = NULL;
+            if (GdipCreatePen1(border_argb, 1.0f, 2 /* UnitPixel */, &pen) == 0 && pen) {
+                GdipDrawPath(g, pen, path);
+                GdipDeletePen(pen);
+            }
+        }
+        GdipDeletePath(path);
+    }
+    GdipDeleteGraphics(g);
+}
+
 void nk_draw_round_rect(HDC hdc, RECT rc, int radius, COLORREF fill, COLORREF border) {
-    HBRUSH br = CreateSolidBrush(fill);
-    HPEN pen = CreatePen(PS_SOLID, 1, border);
-    HBRUSH old_br = (HBRUSH)SelectObject(hdc, br);
-    HPEN old_pen = (HPEN)SelectObject(hdc, pen);
-    RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, radius * 2, radius * 2);
-    SelectObject(hdc, old_pen);
-    SelectObject(hdc, old_br);
-    DeleteObject(pen);
-    DeleteObject(br);
+    nk_draw_round_rect_argb(hdc, rc, radius, NK_ARGB(255, fill), NK_ARGB(255, border));
 }
 
 void nk_draw_brand_emblem(HDC hdc, int x, int y, int size, COLORREF gold, COLORREF bg) {
-    int cx = x + size / 2;
-    int cy = y + size / 2;
-    int r = size / 2;
-    POINT hex[6] = {
-        { cx,         y },
-        { x + size,   cy - r / 2 },
-        { x + size,   cy + r / 2 },
-        { cx,         y + size },
-        { x,          cy + r / 2 },
-        { x,          cy - r / 2 }
-    };
-    HBRUSH br_bg = CreateSolidBrush(bg);
-    HPEN pen_gold = CreatePen(PS_SOLID, 2, gold);
-    HBRUSH old_br = (HBRUSH)SelectObject(hdc, br_bg);
-    HPEN old_pen = (HPEN)SelectObject(hdc, pen_gold);
-    Polygon(hdc, hex, 6);
+    void *g = nk_gp_begin(hdc);
+    if (!g) return;
+    float fx = (float)x, fy = (float)y, fs = (float)size;
+    float cx = fx + fs * 0.5f;
+    float cy = fy + fs * 0.5f;
+    float r  = fs * 0.5f;
 
-    // Inner crown / N-peak
-    POINT crown[5] = {
-        { x + size / 4,     y + (size * 2) / 3 },
-        { x + size / 4,     y + size / 3 },
-        { cx,               y + (size * 5) / 9 },
-        { x + (size * 3)/4, y + size / 3 },
-        { x + (size * 3)/4, y + (size * 2) / 3 }
+    nk_gp_pointf_t hex[6] = {
+        { cx,      fy },
+        { fx + fs, cy - r * 0.5f },
+        { fx + fs, cy + r * 0.5f },
+        { cx,      fy + fs },
+        { fx,      cy + r * 0.5f },
+        { fx,      cy - r * 0.5f }
     };
-    Polyline(hdc, crown, 5);
 
-    SelectObject(hdc, old_pen);
-    SelectObject(hdc, old_br);
-    DeleteObject(pen_gold);
-    DeleteObject(br_bg);
+    void *br = NULL;
+    if (GdipCreateSolidFill(NK_ARGB(255, bg), &br) == 0 && br) {
+        GdipFillPolygon2(g, br, hex, 6);
+        GdipDeleteBrush(br);
+    }
+
+    void *pen = NULL;
+    if (GdipCreatePen1(NK_ARGB(255, gold), 1.6f, 2, &pen) == 0 && pen) {
+        GdipSetPenLineJoin(pen, 2); /* LineJoinRound */
+        GdipSetPenStartCap(pen, 2); /* LineCapRound */
+        GdipSetPenEndCap(pen, 2);
+        GdipDrawPolygon(g, pen, hex, 6);
+
+        nk_gp_pointf_t crown[5] = {
+            { fx + fs * 0.27f, fy + fs * 0.65f },
+            { fx + fs * 0.27f, fy + fs * 0.35f },
+            { cx,              fy + fs * 0.55f },
+            { fx + fs * 0.73f, fy + fs * 0.35f },
+            { fx + fs * 0.73f, fy + fs * 0.65f }
+        };
+        GdipDrawLines(g, pen, crown, 5);
+        GdipDeletePen(pen);
+    }
+    GdipDeleteGraphics(g);
 }
 
 void nk_draw_text(HDC hdc, const wchar_t *text, RECT rc, COLORREF col, HFONT font, UINT fmt) {

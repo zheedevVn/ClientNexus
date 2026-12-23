@@ -74,17 +74,8 @@ static void nk_draw_titlebar(nk_ui_state_t *ui, HDC hdc, int w) {
         dot_col = NK_COL_STATUS_READY;
         swprintf(status_buf, 64, L"Attached (PID %lu)", ui->session.pid);
     }
-    nk_draw_round_rect(hdc, rc_status, 11, NK_COL_BG_SURFACE, NK_COL_BORDER);
-
-    HBRUSH dot_br = CreateSolidBrush(dot_col);
-    HPEN dot_pen = CreatePen(PS_SOLID, 1, dot_col);
-    HBRUSH old_br = (HBRUSH)SelectObject(hdc, dot_br);
-    HPEN old_pen = (HPEN)SelectObject(hdc, dot_pen);
-    Ellipse(hdc, rc_status.left + 11, rc_status.top + 8, rc_status.left + 19, rc_status.top + 16);
-    SelectObject(hdc, old_br);
-    SelectObject(hdc, old_pen);
-    DeleteObject(dot_br);
-    DeleteObject(dot_pen);
+    nk_draw_round_rect_argb(hdc, rc_status, 11, NK_ARGB(255, NK_COL_BG_SURFACE), NK_ARGB(26, NK_COL_TEXT_PRIMARY));
+    nk_fill_circle(hdc, rc_status.left + 15, rc_status.top + 12, 4, dot_col);
 
     RECT rc_st_txt = { rc_status.left + 25, rc_status.top, rc_status.right - 8, rc_status.bottom };
     nk_draw_text(hdc, status_buf, rc_st_txt, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
@@ -321,13 +312,13 @@ static void nk_draw_license_gate(nk_ui_state_t *ui, HDC hdc, int w, int h) {
     nk_draw_text(hdc, NK_AUTH_HOST, rc_s, NK_COL_TEXT_SECONDARY, ui->font_ui_sm, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
     RECT rc_on = { cx + card_w - 88, cy + 28, cx + card_w - 28, cy + 50 };
-    nk_draw_round_rect(hdc, rc_on, 10, NK_COL_BG_ELEVATED, NK_COL_STATUS_READY);
+    nk_draw_round_rect_argb(hdc, rc_on, 11, NK_ARGB(24, NK_COL_STATUS_READY), NK_ARGB(110, NK_COL_STATUS_READY));
     nk_draw_text(hdc, L"Online", rc_on, NK_COL_STATUS_READY, ui->font_ui_sm, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
     RECT rc_key_lbl = { cx + 28, cy + 84, cx + card_w - 28, cy + 102 };
     nk_draw_text(hdc, L"LICENSE KEY", rc_key_lbl, NK_COL_TEXT_MUTED, ui->font_ui_bold, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     RECT rc_key_box = { cx + 28, cy + 106, cx + card_w - 28, cy + 142 };
-    nk_draw_round_rect(hdc, rc_key_box, 8, NK_COL_BG_EDITOR, NK_COL_BORDER);
+    nk_draw_round_rect_argb(hdc, rc_key_box, 8, NK_ARGB(255, NK_COL_BG_EDITOR), NK_ARGB(32, NK_COL_TEXT_PRIMARY));
 
     if (ui->license_error[0] != L'\0') {
         RECT rc_err = { cx + 28, cy + 148, cx + card_w - 28, cy + 166 };
@@ -336,7 +327,11 @@ static void nk_draw_license_gate(nk_ui_state_t *ui, HDC hdc, int w, int h) {
 
     RECT rc_act = { cx + 28, cy + 176, cx + card_w - 28, cy + 216 };
     nk_push_hit(ui, NK_HIT_BTN_ACTIVATE, rc_act);
-    nk_fill_round_rect(hdc, rc_act, 8, (ui->hovered_id == NK_HIT_BTN_ACTIVATE) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
+    if (ui->hovered_id == NK_HIT_BTN_ACTIVATE) {
+        nk_fill_round_grad_rect(hdc, rc_act, 8, RGB(0xE6, 0xC8, 0x84), RGB(0xC6, 0x9E, 0x52));
+    } else {
+        nk_fill_round_grad_rect(hdc, rc_act, 8, RGB(0xDC, 0xBB, 0x74), RGB(0xB6, 0x8F, 0x43));
+    }
     nk_draw_text(hdc, L"Activate License", rc_act, NK_COL_BG_PRIMARY, ui->font_ui_bold, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 }
 
@@ -646,7 +641,11 @@ static void nk_draw_actionbar(nk_ui_state_t *ui, HDC hdc, int w, int h) {
     nk_push_hit(ui, NK_HIT_BTN_SAVE, rc_save);
     nk_push_hit(ui, NK_HIT_BTN_PACKAGE, rc_pkg);
 
-    nk_fill_round_rect(hdc, rc_exec, 8, (ui->hovered_id == NK_HIT_BTN_EXECUTE) ? NK_COL_ACCENT_GOLD_HOV : NK_COL_ACCENT_GOLD);
+    if (ui->hovered_id == NK_HIT_BTN_EXECUTE) {
+        nk_fill_round_grad_rect(hdc, rc_exec, 8, RGB(0xE6, 0xC8, 0x84), RGB(0xC6, 0x9E, 0x52));
+    } else {
+        nk_fill_round_grad_rect(hdc, rc_exec, 8, RGB(0xDC, 0xBB, 0x74), RGB(0xB6, 0x8F, 0x43));
+    }
     nk_draw_icon_label_btn(hdc, rc_exec, L"\xE768", L"Execute", NK_COL_BG_PRIMARY, ui->font_icon, ui->font_ui_bold);
 
     nk_draw_round_rect(hdc, rc_clr,  8, (ui->hovered_id == NK_HIT_BTN_CLEAR)   ? NK_COL_BG_HOVER : NK_COL_BG_SURFACE, NK_COL_BORDER);
@@ -698,7 +697,7 @@ bool nk_ui_init(nk_ui_state_t *ui, HWND hwnd) {
     );
     if (ui->h_license_edit) {
         SendMessageW(ui->h_license_edit, WM_SETFONT, (WPARAM)ui->font_mono, TRUE);
-        SendMessageW(ui->h_license_edit, EM_SETCUEBANNER, FALSE, (LPARAM)L"NK-XXXX-XXXX-XXXX");
+        SendMessageW(ui->h_license_edit, EM_SETCUEBANNER, TRUE, (LPARAM)L"NK-XXXX-XXXX-XXXX");
         nk_editor_attach_nocopy(ui->h_license_edit, true);
     }
 
