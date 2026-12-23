@@ -30,7 +30,7 @@ async fn security_headers(req: Request<axum::body::Body>, next: Next) -> Respons
     );
     h.insert(
         header::HeaderName::from_static("content-security-policy"),
-        HeaderValue::from_static("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"),
+        HeaderValue::from_static("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://img.vietqr.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"),
     );
     h.insert(
         header::HeaderName::from_static("x-permitted-cross-domain-policies"),

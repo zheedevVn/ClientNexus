@@ -88,10 +88,10 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
 
   <div class="card price-card featured">
     <div>
-      <span class="pill pill-gold">Pro</span>
-      <div class="price-num">$9 <span>/ month</span></div>
+      <span class="pill pill-gold">Pro &middot; Full Features</span>
+      <div class="price-num">$9 <span>/ 1 month</span></div>
       <ul class="feat-list">
-        <li>Full Lua reconstruction pipeline</li>
+        <li>Full access to all features &amp; payloads</li>
         <li>Encrypted AES-256-GCM bundles</li>
         <li>Multi-tab instance presets</li>
         <li>30-day audit telemetry retention</li>
@@ -102,25 +102,25 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
     <?php elseif (nk_tier_rank_web($current_user['tier']) > 2): ?>
       <span class="btn btn-outline" style="opacity:0.55;cursor:default;">Included in <?= htmlspecialchars($current_user['tier']) ?></span>
     <?php else: ?>
-      <button type="button" class="btn" onclick="nkSelectPlan('Pro')">Select Pro Plan</button>
+      <button type="button" class="btn" onclick="nkSelectPlan('Pro')">Select Pro (1 Month)</button>
     <?php endif; ?>
   </div>
 
   <div class="card price-card">
     <div>
-      <span class="pill pill-ok">Ultimate</span>
-      <div class="price-num">$20 <span>/ month</span></div>
+      <span class="pill pill-ok">Ultimate &middot; +2 Bonus Months</span>
+      <div class="price-num">$20 <span>/ 3 months</span></div>
       <ul class="feat-list">
-        <li>All Pro &amp; Standard payloads unlocked</li>
+        <li>Everything in Pro (Full Features)</li>
+        <li>Includes +2 bonus months (3 months total)</li>
         <li>Priority zero-queue cloud sync</li>
-        <li>Full session &amp; tamper audit history</li>
         <li>Priority support &amp; fast HWID recovery</li>
       </ul>
     </div>
     <?php if (nk_tier_rank_web($current_user['tier']) >= 3): ?>
       <span class="btn btn-outline" style="opacity:0.75;cursor:default;">Current Plan</span>
     <?php else: ?>
-      <button type="button" class="btn btn-outline" onclick="nkSelectPlan('Ultimate')">Select Ultimate Plan</button>
+      <button type="button" class="btn btn-outline" onclick="nkSelectPlan('Ultimate')">Select Ultimate (3 Months)</button>
     <?php endif; ?>
   </div>
 </div>
@@ -128,21 +128,33 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
 <div class="grid-2">
   <div class="card" id="orderFormCard">
     <h3>Submit Upgrade Order</h3>
-    <p style="margin-bottom:12px;">Choose your target tier and payment method. Once verified, your existing license key upgrades automatically.</p>
+    <p style="margin-bottom:12px;">Choose your target tier and scan the MB Bank VietQR below. Once verified, your existing license key upgrades automatically.</p>
     <form method="post" action="/client/user/plans/order">
       <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
       <input type="hidden" name="form_action" value="create_order">
       <label for="nkReqTier">Target Plan</label>
-      <select id="nkReqTier" name="requested_tier">
-        <option value="Pro">Pro ($9 / month)</option>
-        <option value="Ultimate">Ultimate ($20 / month)</option>
+      <select id="nkReqTier" name="requested_tier" onchange="nkUpdateQr()">
+        <option value="Pro">Pro — $9 (1 Month · Full Features)</option>
+        <option value="Ultimate">Ultimate — $20 (3 Months · Full + 2 Bonus Months)</option>
       </select>
       <label for="nkPayMethod">Payment Method</label>
-      <select id="nkPayMethod" name="payment_method">
-        <option value="Bank Transfer / VietQR">Bank Transfer / VietQR</option>
+      <select id="nkPayMethod" name="payment_method" onchange="nkUpdateQr()">
+        <option value="Bank Transfer / VietQR">Bank Transfer / VietQR (MB Bank)</option>
         <option value="Crypto (USDT)">Crypto (USDT)</option>
         <option value="Card / PayPal">Card / PayPal</option>
       </select>
+
+      <div id="nkQrBox" style="margin-top:16px;padding:14px;border-radius:10px;background:var(--editor);border:1px solid var(--border);display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        <img id="nkQrImg" src="https://img.vietqr.io/image/MB-0899256226-compact2.png?amount=230000&addInfo=NK-<?= urlencode($current_user['username']) ?>&accountName=HO%20DUC%20MINH" alt="MB Bank VietQR" style="width:136px;height:136px;border-radius:8px;background:#fff;padding:4px;flex-shrink:0;">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);font-weight:700;margin-bottom:4px;">MB Bank Transfer</div>
+          <div class="kv" style="padding:5px 0;"><span class="k">Bank</span><span class="v">MB Bank</span></div>
+          <div class="kv" style="padding:5px 0;"><span class="k">Account Name</span><span class="v">HO DUC MINH</span></div>
+          <div class="kv" style="padding:5px 0;"><span class="k">Account No.</span><span class="v" style="color:var(--gold);">0899256226</span></div>
+          <div class="kv" style="padding:5px 0;border-bottom:none;"><span class="k">Amount / Memo</span><span class="v" id="nkQrMeta">230,000 VND &middot; NK-<?= htmlspecialchars($current_user['username']) ?></span></div>
+        </div>
+      </div>
+
       <label for="nkOrderNote">Transaction ID / Contact Note (optional)</label>
       <input id="nkOrderNote" type="text" name="note" maxlength="200" placeholder="e.g. TXN-12345 or your Discord handle">
       <button type="submit" class="btn" style="margin-top:18px;width:100%;">Submit Upgrade Request</button>
@@ -180,12 +192,29 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
 </div>
 
 <script>
+function nkUpdateQr(){
+  var tier=document.getElementById('nkReqTier');
+  var pm=document.getElementById('nkPayMethod');
+  var box=document.getElementById('nkQrBox');
+  var img=document.getElementById('nkQrImg');
+  var meta=document.getElementById('nkQrMeta');
+  if(!tier||!box)return;
+  var isBank=!pm||pm.value.indexOf('VietQR')!==-1;
+  box.style.display=isBank?'flex':'none';
+  if(!isBank)return;
+  var amt=tier.value==='Ultimate'?510000:230000;
+  var amtFmt=tier.value==='Ultimate'?'510,000 VND':'230,000 VND';
+  var memo='NK-<?= rawurlencode($current_user['username']) ?>';
+  if(img)img.src='https://img.vietqr.io/image/MB-0899256226-compact2.png?amount='+amt+'&addInfo='+memo+'&accountName=HO%20DUC%20MINH';
+  if(meta)meta.textContent=amtFmt+' \u00b7 NK-<?= htmlspecialchars($current_user['username'], ENT_QUOTES) ?>';
+}
 function nkSelectPlan(tier){
   var sel=document.getElementById('nkReqTier');
   var card=document.getElementById('orderFormCard');
-  if(sel)sel.value=tier;
+  if(sel){sel.value=tier;nkUpdateQr();}
   if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
 }
+nkUpdateQr();
 </script>
 <?php
 nk_render_app_shell_end();

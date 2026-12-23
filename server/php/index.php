@@ -224,29 +224,29 @@ nk_render_public_nav();
         </div>
         <div class="card price-card featured">
           <div>
-            <span class="pill pill-gold">Pro</span>
-            <div class="price-num">$9 <span>/ month</span></div>
+            <span class="pill pill-gold">Pro &middot; Full Features</span>
+            <div class="price-num">$9 <span>/ 1 month</span></div>
             <ul class="feat-list">
-              <li>Full Lua reconstruction pipeline</li>
+              <li>Full access to all features &amp; payloads</li>
               <li>Encrypted AES-256-GCM bundles</li>
               <li>Multi-tab instance presets</li>
               <li>30-day audit telemetry retention</li>
             </ul>
           </div>
-          <a href="/client/auth/login" class="btn">Get Pro Plan</a>
+          <a href="/client/auth/login" class="btn">Get Pro (1 Month)</a>
         </div>
         <div class="card price-card">
           <div>
-            <span class="pill pill-ok">Ultimate</span>
-            <div class="price-num">$20 <span>/ month</span></div>
+            <span class="pill pill-ok">Ultimate &middot; +2 Bonus Months</span>
+            <div class="price-num">$20 <span>/ 3 months</span></div>
             <ul class="feat-list">
-              <li>All Pro &amp; Standard payloads unlocked</li>
+              <li>Everything in Pro (Full Features)</li>
+              <li>Includes +2 bonus months (3 months total)</li>
               <li>Priority zero-queue cloud sync</li>
-              <li>Full session &amp; tamper audit history</li>
               <li>Priority support &amp; fast HWID recovery</li>
             </ul>
           </div>
-          <a href="/client/auth/login" class="btn btn-outline">Get Ultimate Plan</a>
+          <a href="/client/auth/login" class="btn btn-outline">Get Ultimate (3 Months)</a>
         </div>
       </div>
     </section>

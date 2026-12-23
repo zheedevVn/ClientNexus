@@ -691,12 +691,12 @@ pub fn render_landing(user: Option<&UserRow>) -> String {
         <a href="/client/auth/register" class="btn btn-outline">Create Free Account</a>
       </div>
       <div class="card price-card featured">
-        <div><span class="pill pill-gold">Pro</span><div class="price-num">$9 <span>/ month</span></div><ul class="feat-list"><li>Full Lua reconstruction pipeline</li><li>Multi-tab instance presets</li><li>30-day audit telemetry</li></ul></div>
-        <a href="/client/auth/login" class="btn">Get Pro Plan</a>
+        <div><span class="pill pill-gold">Pro &middot; Full Features</span><div class="price-num">$9 <span>/ 1 month</span></div><ul class="feat-list"><li>Full access to all features &amp; payloads</li><li>Multi-tab instance presets</li><li>30-day audit telemetry</li></ul></div>
+        <a href="/client/auth/login" class="btn">Get Pro (1 Month)</a>
       </div>
       <div class="card price-card">
-        <div><span class="pill pill-ok">Ultimate</span><div class="price-num">$20 <span>/ month</span></div><ul class="feat-list"><li>All Pro &amp; Standard payloads unlocked</li><li>Priority zero-queue cloud sync</li><li>Full session &amp; tamper audit history</li></ul></div>
-        <a href="/client/auth/login" class="btn btn-outline">Get Ultimate Plan</a>
+        <div><span class="pill pill-ok">Ultimate &middot; +2 Bonus Months</span><div class="price-num">$20 <span>/ 3 months</span></div><ul class="feat-list"><li>Everything in Pro (Full Features)</li><li>Includes +2 bonus months (3 months total)</li><li>Priority zero-queue cloud sync</li></ul></div>
+        <a href="/client/auth/login" class="btn btn-outline">Get Ultimate (3 Months)</a>
       </div>
     </div>
   </section>
@@ -1040,17 +1040,29 @@ pub fn render_plans(user: &UserRow, payload_count: i64, orders: &[OrderRow], err
             ));
         }
     }
+    let u_esc = esc(&user.username);
+    let u_url = urlencoding::encode(&user.username);
     out.push_str(&format!(
         r#"<div class="grid-2">
   <div class="card">
     <h3>Submit Upgrade Order</h3>
-    <p>Choose your target tier and payment method. Once verified, your license key upgrades automatically.</p>
+    <p>Choose your target tier and scan the MB Bank VietQR below. Once verified, your license key upgrades automatically.</p>
     <form method="post" action="/client/user/plans/order">
       <input type="hidden" name="csrf" value="{csrf_esc}">
       <label for="nkReqTier">Target Plan</label>
-      <select id="nkReqTier" name="requested_tier"><option value="Pro">Pro ($9 / month)</option><option value="Ultimate">Ultimate ($20 / month)</option></select>
+      <select id="nkReqTier" name="requested_tier" onchange="nkUpdateQr()"><option value="Pro">Pro — $9 (1 Month · Full Features)</option><option value="Ultimate">Ultimate — $20 (3 Months · Full + 2 Bonus Months)</option></select>
       <label for="nkPayMethod">Payment Method</label>
-      <select id="nkPayMethod" name="payment_method"><option value="Bank Transfer">Bank Transfer (VietQR)</option><option value="Crypto USDT">Crypto (USDT TRC20)</option><option value="Momo / ZaloPay">Momo / ZaloPay</option></select>
+      <select id="nkPayMethod" name="payment_method" onchange="nkUpdateQr()"><option value="Bank Transfer / VietQR">Bank Transfer / VietQR (MB Bank)</option><option value="Crypto USDT">Crypto (USDT TRC20)</option><option value="Card / PayPal">Card / PayPal</option></select>
+      <div id="nkQrBox" style="margin-top:16px;padding:14px;border-radius:10px;background:var(--editor);border:1px solid var(--border);display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        <img id="nkQrImg" src="https://img.vietqr.io/image/MB-0899256226-compact2.png?amount=230000&addInfo=NK-{u_url}&accountName=HO%20DUC%20MINH" alt="MB Bank VietQR" style="width:136px;height:136px;border-radius:8px;background:#fff;padding:4px;flex-shrink:0;">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);font-weight:700;margin-bottom:4px;">MB Bank Transfer</div>
+          <div class="kv" style="padding:5px 0;"><span class="k">Bank</span><span class="v">MB Bank</span></div>
+          <div class="kv" style="padding:5px 0;"><span class="k">Account Name</span><span class="v">HO DUC MINH</span></div>
+          <div class="kv" style="padding:5px 0;"><span class="k">Account No.</span><span class="v" style="color:var(--gold);">0899256226</span></div>
+          <div class="kv" style="padding:5px 0;border-bottom:none;"><span class="k">Amount / Memo</span><span class="v" id="nkQrMeta">230,000 VND &middot; NK-{u_esc}</span></div>
+        </div>
+      </div>
       <label for="nkOrderNote">Transaction Reference / Note</label>
       <input id="nkOrderNote" type="text" name="order_note" maxlength="160" placeholder="Optional transfer memo">
       <button type="submit" class="btn" style="margin-top:16px;">Submit Upgrade Request</button>
@@ -1060,7 +1072,21 @@ pub fn render_plans(user: &UserRow, payload_count: i64, orders: &[OrderRow], err
     <h3>Recent Orders</h3>
     <div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>Tier</th><th>Method</th><th>Status</th><th>Date (UTC)</th></tr></thead><tbody>{rows}</tbody></table></div>
   </div>
-</div>"#,
+</div>
+<script>
+function nkUpdateQr(){{
+  var t=document.getElementById('nkReqTier'),pm=document.getElementById('nkPayMethod'),b=document.getElementById('nkQrBox'),im=document.getElementById('nkQrImg'),mt=document.getElementById('nkQrMeta');
+  if(!t||!b)return;
+  var isB=!pm||pm.value.indexOf('VietQR')!==-1;
+  b.style.display=isB?'flex':'none';
+  if(!isB)return;
+  var amt=t.value==='Ultimate'?510000:230000;
+  var af=t.value==='Ultimate'?'510,000 VND':'230,000 VND';
+  if(im)im.src='https://img.vietqr.io/image/MB-0899256226-compact2.png?amount='+amt+'&addInfo=NK-{u_url}&accountName=HO%20DUC%20MINH';
+  if(mt)mt.textContent=af+' \u00b7 NK-{u_esc}';
+}}
+nkUpdateQr();
+</script>"#,
         csrf_esc = esc(csrf)
     ));
     out.push_str(&render_shell_end());
