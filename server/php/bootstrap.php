@@ -381,7 +381,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
 <html lang="en">
 <head><meta charset="utf-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <meta name="description" content="<?= htmlspecialchars($description) ?>">
 <title><?= htmlspecialchars($title) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -398,7 +398,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     --radius: 10px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; overflow-x: clip; color-scheme: dark; background: #080C18; }
+  html { scroll-behavior: smooth; overflow-x: clip; overscroll-behavior-x: none; max-width: 100%; color-scheme: dark; background: #080C18; }
   @supports not selector(::-webkit-scrollbar) {
     * { scrollbar-width: thin; scrollbar-color: rgba(200,164,93,0.38) rgba(11,14,21,0.5); }
   }
