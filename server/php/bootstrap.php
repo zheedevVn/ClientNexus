@@ -94,17 +94,130 @@ function nk_ddos_guard(PDO $pdo): void {
 
 nk_ddos_guard($pdo);
 
+function nk_get_all_settings(): array {
+    global $pdo;
+    static $cache = null;
+    if ($cache !== null) return $cache;
+    $cache = [];
+    try {
+        foreach ($pdo->query('SELECT k, v FROM site_settings')->fetchAll() as $row) {
+            $cache[(string)$row['k']] = (string)$row['v'];
+        }
+    } catch (Throwable $e) {}
+    return $cache;
+}
+
+function nk_get_setting(string $key, string $default = ''): string {
+    $all = nk_get_all_settings();
+    return array_key_exists($key, $all) ? $all[$key] : $default;
+}
+
+function nk_set_setting(string $key, string $val): void {
+    global $pdo;
+    $pdo->prepare('INSERT OR REPLACE INTO site_settings (k, v, updated_at) VALUES (?, ?, ?)')
+        ->execute([$key, $val, time()]);
+}
+
+function nk_send_telegram(string $text): bool {
+    $token = trim(nk_get_setting('tg_bot_token'));
+    $chat  = trim(nk_get_setting('tg_chat_id'));
+    if ($token === '' || $chat === '' || !function_exists('curl_init')) return false;
+    $ch = curl_init('https://api.telegram.org/bot' . rawurlencode($token) . '/sendMessage');
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 4,
+        CURLOPT_POSTFIELDS     => http_build_query([
+            'chat_id'    => $chat,
+            'text'       => $text,
+            'parse_mode' => 'HTML',
+        ]),
+    ]);
+    $res = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return $res !== false && $code >= 200 && $code < 300;
+}
+
+function nk_base32_decode(string $b32): string {
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    $b32 = strtoupper(preg_replace('/[^A-Z2-7]/', '', $b32));
+    $bits = '';
+    for ($i = 0, $len = strlen($b32); $i < $len; $i++) {
+        $pos = strpos($alphabet, $b32[$i]);
+        if ($pos === false) continue;
+        $bits .= str_pad(decbin($pos), 5, '0', STR_PAD_LEFT);
+    }
+    $out = '';
+    for ($i = 0; $i + 8 <= strlen($bits); $i += 8) {
+        $out .= chr(bindec(substr($bits, $i, 8)));
+    }
+    return $out;
+}
+
+function nk_totp_generate_secret(int $len = 16): string {
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    $s = '';
+    for ($i = 0; $i < $len; $i++) {
+        $s .= $alphabet[random_int(0, 31)];
+    }
+    return $s;
+}
+
+function nk_totp_code(string $secret, int $time_slice): string {
+    $key = nk_base32_decode($secret);
+    if ($key === '') return '';
+    $time = pack('N*', 0) . pack('N*', $time_slice);
+    $hm = hash_hmac('sha1', $time, $key, true);
+    $offset = ord(substr($hm, -1)) & 0x0F;
+    $part = substr($hm, $offset, 4);
+    $val = unpack('N', $part)[1] & 0x7FFFFFFF;
+    return str_pad((string)($val % 1000000), 6, '0', STR_PAD_LEFT);
+}
+
+function nk_totp_verify(string $secret, string $code, int $window = 1): bool {
+    $code = preg_replace('/\D/', '', $code);
+    if (strlen($code) !== 6 || $secret === '') return false;
+    $slice = (int)floor(time() / 30);
+    for ($i = -$window; $i <= $window; $i++) {
+        if (hash_equals(nk_totp_code($secret, $slice + $i), $code)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 $current_user = null;
 if (!empty($_SESSION['nk_uid'])) {
-    $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, hwid, status, client_hash, last_login, created_at FROM users WHERE id = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, hwid, status, client_hash, last_login, created_at, totp_enabled, totp_secret, recovery_codes, notify_email_login, notify_telegram, api_token, session_version FROM users WHERE id = ? LIMIT 1');
     $stmt->execute([(int)$_SESSION['nk_uid']]);
     $current_user = $stmt->fetch() ?: null;
-    if (!$current_user || $current_user['status'] !== 'active') {
-        unset($_SESSION['nk_uid']);
+    $sv_ok = !$current_user || !isset($_SESSION['nk_sv']) || (int)$_SESSION['nk_sv'] === (int)($current_user['session_version'] ?? 1);
+    if (!$current_user || $current_user['status'] !== 'active' || !$sv_ok) {
+        unset($_SESSION['nk_uid'], $_SESSION['nk_sv']);
         $current_user = null;
     }
 }
 $is_admin = $current_user && in_array($current_user['username'], ['mmovn1', 'hoducminh'], true);
+
+if (nk_get_setting('maintenance_mode', '0') === '1' && !$is_admin) {
+    $script = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    if (!in_array($script, ['login.php', 'logout.php', 'api.php'], true)) {
+        http_response_code(503);
+        header('Retry-After: 300');
+        $mmsg = nk_get_setting('maintenance_message', 'System is undergoing scheduled maintenance. Please check back shortly.');
+        $sname = nk_get_setting('site_name', 'NexusKing');
+        echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maintenance — ' . htmlspecialchars($sname) . '</title></head>'
+           . '<body style="margin:0;min-height:100vh;background:#070A15;color:#EEF1F7;font-family:Inter,system-ui,sans-serif;display:grid;place-items:center;padding:24px;">'
+           . '<div style="max-width:460px;width:100%;background:rgba(15,21,38,0.92);border:1px solid rgba(200,164,93,0.35);border-radius:14px;padding:32px;text-align:center;">'
+           . '<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(200,164,93,0.12);color:#E2C078;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:14px;">Scheduled Maintenance</div>'
+           . '<h1 style="margin:0 0 10px;font-size:24px;">' . htmlspecialchars($sname) . '</h1>'
+           . '<p style="margin:0 0 22px;color:#9BA7BD;font-size:14px;line-height:1.6;">' . htmlspecialchars($mmsg) . '</p>'
+           . '<a href="/client/auth/login" style="display:inline-block;padding:9px 18px;border-radius:8px;border:1px solid rgba(200,164,93,0.4);color:#E2C078;text-decoration:none;font-size:13px;font-weight:600;">Admin Sign In</a>'
+           . '</div></body></html>';
+        exit;
+    }
+}
 
 function nk_tier_rank_web(string $tier): int {
     return match ($tier) {
@@ -1426,7 +1539,7 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
           </button>
         </div>
         <div class="side-body">
-          <div class="side-lbl">Personal Account</div>
+          <div class="side-lbl">Workspace</div>
           <nav class="side-nav">
             <a class="side-link <?= $active === 'dashboard' ? 'active' : '' ?>" href="/client/user/dashboard" title="Overview">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></span>
@@ -1438,24 +1551,45 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
             <a class="side-link <?= $active === 'downloads' ? 'active' : '' ?>" href="/client/user/downloads" title="Client Downloads">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Client Downloads</span></span>
             </a>
+          </nav>
+
+          <div class="side-lbl">Billing &amp; Activity</div>
+          <nav class="side-nav">
             <a class="side-link <?= $active === 'plans' ? 'active' : '' ?>" href="/client/user/plans" title="Plans &amp; Billing">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Plans &amp; Billing</span></span>
             </a>
-            <a class="side-link <?= $active === 'security' ? 'active' : '' ?>" href="/client/user/security" title="Security &amp; Audit">
-              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Security &amp; Audit</span></span>
-            </a>
-            <a class="side-link <?= $active === 'settings' ? 'active' : '' ?>" href="/client/user/settings" title="Account Settings">
-              <span class="side-link-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Account Settings</span></span>
+            <a class="side-link <?= $active === 'security' ? 'active' : '' ?>" href="/client/user/security" title="Security Logs">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Security Logs</span></span>
             </a>
           </nav>
+
+          <div class="side-lbl">Account &amp; Security</div>
+          <nav class="side-nav">
+            <a class="side-link <?= ($active === 'settings' || $active === 'settings:profile') ? 'active' : '' ?>" href="/client/user/settings" title="Profile &amp; Contact">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile &amp; Contact</span></span>
+            </a>
+            <a class="side-link <?= $active === 'settings:security' ? 'active' : '' ?>" href="/client/user/settings/security" title="Password &amp; 2FA">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Password &amp; 2FA</span></span>
+            </a>
+            <a class="side-link <?= $active === 'settings:devices' ? 'active' : '' ?>" href="/client/user/settings/devices" title="Devices &amp; Sessions">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Devices &amp; Sessions</span></span>
+            </a>
+            <a class="side-link <?= $active === 'settings:notifications' ? 'active' : '' ?>" href="/client/user/settings/notifications" title="Notifications">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notifications</span></span>
+            </a>
+            <a class="side-link <?= $active === 'settings:api' ? 'active' : '' ?>" href="/client/user/settings/api" title="Personal API &amp; Key">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span>Personal API &amp; Key</span></span>
+            </a>
+          </nav>
+
           <?php if ($is_admin): ?>
           <div class="side-lbl">Administration</div>
           <nav class="side-nav">
             <a class="side-link" href="/client/admin/overview" title="Admin Console">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span>Admin Console</span></span>
             </a>
-            <a class="side-link" href="/client/admin/users" title="Users &amp; Keys">
-              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Users &amp; Keys</span></span>
+            <a class="side-link" href="/client/admin/site" title="Site &amp; Maintenance">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Site &amp; Config</span></span>
             </a>
           </nav>
           <?php endif; ?>
@@ -1487,7 +1621,7 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
         <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);">
           <?= nk_lang_switcher_html() ?>
           <span class="dot" style="width:6px;height:6px;color:var(--ok);"></span>
-          <span class="mono"><?= htmlspecialchars(NK_CLIENT_VERSION) ?></span>
+          <span class="mono"><?= htmlspecialchars(nk_get_setting('client_version', NK_CLIENT_VERSION)) ?></span>
         </div>
       </header>
       <main class="content">
@@ -1511,7 +1645,7 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
           </button>
         </div>
         <div class="side-body">
-          <div class="side-lbl">Administration</div>
+          <div class="side-lbl">Core Management</div>
           <nav class="side-nav">
             <a class="side-link <?= $active_tab === 'overview' ? 'active' : '' ?>" href="/client/admin/overview" data-admin-tab="overview" title="Admin Overview">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span>Admin Overview</span></span>
@@ -1524,10 +1658,37 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>Server Payloads</span></span>
               <span class="mono" style="font-size:11px;opacity:0.85;"><?= $payload_count ?></span>
             </a>
+            <a class="side-link <?= $active_tab === 'files' ? 'active' : '' ?>" href="/client/admin/files" data-admin-tab="files" title="File Manager">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>File Manager</span></span>
+            </a>
+          </nav>
+
+          <div class="side-lbl">System &amp; Config</div>
+          <nav class="side-nav">
+            <a class="side-link <?= $active_tab === 'site' ? 'active' : '' ?>" href="/client/admin/site" data-admin-tab="site" title="Site &amp; Maintenance">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Site &amp; Maintenance</span></span>
+            </a>
+            <a class="side-link <?= $active_tab === 'contact' ? 'active' : '' ?>" href="/client/admin/contact" data-admin-tab="contact" title="Contact &amp; Payment">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Contact &amp; Payment</span></span>
+            </a>
+            <a class="side-link <?= $active_tab === 'api' ? 'active' : '' ?>" href="/client/admin/api" data-admin-tab="api" title="API &amp; Security">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>API &amp; Security</span></span>
+            </a>
+            <a class="side-link <?= $active_tab === 'bot' ? 'active' : '' ?>" href="/client/admin/bot" data-admin-tab="bot" title="Telegram Bot">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Telegram Bot</span></span>
+            </a>
+            <a class="side-link <?= $active_tab === 'cron' ? 'active' : '' ?>" href="/client/admin/cron" data-admin-tab="cron" title="Cron &amp; Tasks">
+              <span class="side-link-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Cron &amp; Tasks</span></span>
+            </a>
+          </nav>
+
+          <div class="side-lbl">Monitoring</div>
+          <nav class="side-nav">
             <a class="side-link <?= $active_tab === 'audit' ? 'active' : '' ?>" href="/client/admin/audit" data-admin-tab="audit" title="Global Audit">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Global Audit</span></span>
             </a>
           </nav>
+
           <div class="side-lbl">User Portal</div>
           <nav class="side-nav">
             <a class="side-link" href="/client/user/dashboard" title="Client Dashboard">

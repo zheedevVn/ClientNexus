@@ -15,7 +15,9 @@ $err = '';
 $msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ip = nk_client_ip_web();
-    if (!nk_verify_csrf()) {
+    if (nk_get_setting('allow_register', '1') !== '1') {
+        $err = 'Public registration is currently paused by administrator.';
+    } elseif (!nk_verify_csrf()) {
         $err = 'Invalid security token. Please refresh and try again.';
     } elseif (!nk_web_rate_limit($pdo, 'reg:' . $ip, 5, 600)) {
         http_response_code(429);

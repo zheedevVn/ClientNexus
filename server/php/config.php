@@ -91,6 +91,27 @@ function nk_ensure_extended_schema(PDO $pdo): void {
     if (!isset($cols['discord'])) {
         $pdo->exec('ALTER TABLE users ADD COLUMN discord TEXT DEFAULT NULL');
     }
+    if (!isset($cols['totp_secret'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN totp_secret TEXT DEFAULT NULL');
+    }
+    if (!isset($cols['totp_enabled'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN totp_enabled INTEGER NOT NULL DEFAULT 0');
+    }
+    if (!isset($cols['recovery_codes'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN recovery_codes TEXT DEFAULT NULL');
+    }
+    if (!isset($cols['notify_email_login'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN notify_email_login INTEGER NOT NULL DEFAULT 1');
+    }
+    if (!isset($cols['notify_telegram'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN notify_telegram INTEGER NOT NULL DEFAULT 0');
+    }
+    if (!isset($cols['api_token'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN api_token TEXT DEFAULT NULL');
+    }
+    if (!isset($cols['session_version'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 1');
+    }
     $pdo->exec('
         CREATE TABLE IF NOT EXISTS plan_orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -115,6 +136,44 @@ function nk_ensure_extended_schema(PDO $pdo): void {
             created_at INTEGER NOT NULL
         );
     ');
+    $pdo->exec('
+        CREATE TABLE IF NOT EXISTS site_settings (
+            k TEXT PRIMARY KEY,
+            v TEXT NOT NULL DEFAULT "",
+            updated_at INTEGER NOT NULL
+        );
+    ');
+    $defaults = [
+        'site_name'           => 'NexusKing',
+        'site_tagline'        => 'Windows x64 Execution & Multi-Tab Control',
+        'announcement_text'   => '',
+        'maintenance_mode'    => '0',
+        'maintenance_message' => 'System is undergoing scheduled maintenance. Please check back shortly.',
+        'allow_register'      => '1',
+        'contact_email'       => 'support@mmovn.space',
+        'contact_discord'     => '',
+        'contact_telegram'    => '@zheevipv1',
+        'bank_name'           => 'MB Bank',
+        'bank_code'           => 'MB',
+        'bank_account_no'     => '0899256226',
+        'bank_account_name'   => 'HO DUC MINH',
+        'client_version'      => 'v1.0.0',
+        'turnstile_site_key'  => '',
+        'turnstile_secret_key'=> '',
+        'mail_api_key'        => '',
+        'tg_bot_token'        => '',
+        'tg_chat_id'          => '',
+        'tg_notify_register'  => '1',
+        'tg_notify_order'     => '1',
+        'tg_notify_login'     => '0',
+        'cron_audit_days'     => '30',
+        'cron_last_run'       => '0',
+    ];
+    $ins = $pdo->prepare('INSERT OR IGNORE INTO site_settings (k, v, updated_at) VALUES (?, ?, ?)');
+    $now = time();
+    foreach ($defaults as $dk => $dv) {
+        $ins->execute([$dk, $dv, $now]);
+    }
 }
 
 function nk_ensure_admin_accounts(PDO $pdo): void {

@@ -7,9 +7,27 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 $current_user = nk_require_admin();
 
+$valid_tabs = ['overview', 'users', 'payloads', 'files', 'site', 'contact', 'api', 'bot', 'cron', 'audit'];
 $tab = (string)($_GET['tab'] ?? $_POST['return_tab'] ?? 'overview');
-if (!in_array($tab, ['overview', 'users', 'payloads', 'audit'], true)) {
+if (!in_array($tab, $valid_tabs, true)) {
     $tab = 'overview';
+}
+
+$fm_root = realpath(__DIR__) ?: __DIR__;
+$fm_protected = ['config.php', 'secrets.php', '.htaccess', 'bootstrap.php', 'nk_vault.sqlite'];
+$fm_dir_rel = trim(str_replace('\\', '/', (string)($_GET['dir'] ?? $_POST['fm_dir'] ?? '')), '/');
+$fm_dir_rel = preg_replace('/\.\.+/', '', $fm_dir_rel);
+$fm_cur_dir = realpath($fm_root . ($fm_dir_rel !== '' ? '/' . $fm_dir_rel : ''));
+if (!$fm_cur_dir || strpos($fm_cur_dir, $fm_root) !== 0 || !is_dir($fm_cur_dir)) {
+    $fm_cur_dir = $fm_root;
+    $fm_dir_rel = '';
+}
+$fm_edit_rel = trim(str_replace('\\', '/', (string)($_GET['edit'] ?? '')), '/');
+$fm_edit_rel = preg_replace('/\.\.+/', '', $fm_edit_rel);
+$fm_edit_abs = $fm_edit_rel !== '' ? realpath($fm_root . '/' . $fm_edit_rel) : false;
+if (!$fm_edit_abs || strpos($fm_edit_abs, $fm_root) !== 0 || !is_file($fm_edit_abs) || in_array(basename($fm_edit_abs), $fm_protected, true)) {
+    $fm_edit_abs = false;
+    $fm_edit_rel = '';
 }
 
 $err = '';
@@ -19,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $err = 'Invalid security token.';
     } else {
         $act = (string)($_GET['act'] ?? $_POST['form_action'] ?? '');
+        $ip  = nk_client_ip_web();
         if ($act === 'create_user' || $act === 'admin_create_user') {
             $tab = 'users';
             $au = trim((string)($_POST['a_username'] ?? ''));
@@ -48,6 +67,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ($op === 'reset_hwid') {
                     $pdo->prepare('UPDATE users SET hwid = NULL WHERE id = ?')->execute([$target_id]);
                     $msg = 'Target user HWID cleared.';
+                } elseif ($op === 'reset_2fa') {
+                    $pdo->prepare('UPDATE users SET totp_enabled = 0, totp_secret = NULL, recovery_codes = NULL WHERE id = ?')->execute([$target_id]);
+                    $msg = 'Target user 2FA cleared.';
                 } elseif ($op === 'regen_key') {
                     $key = 'NK-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2)));
                     $pdo->prepare('UPDATE users SET license_key = ? WHERE id = ?')->execute([$key, $target_id]);
@@ -56,6 +78,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $nt = in_array($_POST['new_tier'] ?? '', ['Standard', 'Pro', 'Ultimate', 'Enterprise'], true) ? $_POST['new_tier'] : 'Standard';
                     $pdo->prepare('UPDATE users SET tier = ? WHERE id = ?')->execute([$nt, $target_id]);
                     $msg = "Updated tier to {$nt}.";
+                } elseif ($op === 'delete_user' && $target_id !== (int)$current_user['id']) {
+                    $pdo->prepare('DELETE FROM users WHERE id = ? AND id != ?')->execute([$target_id, (int)$current_user['id']]);
+                    $msg = 'User account deleted.';
                 }
             }
         } elseif ($act === 'save_payload' || $act === 'admin_save_payload') {
@@ -98,11 +123,114 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
             }
+        } elseif ($act === 'save_site_settings') {
+            $tab = (string)($_POST['return_tab'] ?? 'site');
+            if (!in_array($tab, $valid_tabs, true)) $tab = 'site';
+            $allowed_map = [
+                'site'    => ['site_name', 'site_tagline', 'announcement_text', 'maintenance_mode', 'maintenance_message', 'allow_register'],
+                'contact' => ['contact_email', 'contact_discord', 'contact_telegram', 'bank_name', 'bank_code', 'bank_account_no', 'bank_account_name'],
+                'api'     => ['client_version', 'mail_api_key', 'turnstile_site_key', 'turnstile_secret_key'],
+                'bot'     => ['tg_bot_token', 'tg_chat_id', 'tg_notify_register', 'tg_notify_order', 'tg_notify_login'],
+                'cron'    => ['cron_audit_days'],
+            ];
+            $keys = $allowed_map[$tab] ?? [];
+            foreach ($keys as $k) {
+                if (in_array($k, ['maintenance_mode', 'allow_register', 'tg_notify_register', 'tg_notify_order', 'tg_notify_login'], true)) {
+                    nk_set_setting($k, !empty($_POST[$k]) ? '1' : '0');
+                } else {
+                    nk_set_setting($k, trim((string)($_POST[$k] ?? '')));
+                }
+            }
+            $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                ->execute([$current_user['username'], $ip, 'admin_settings_save', $tab, time()]);
+            $msg = 'Settings saved and applied.';
+        } elseif ($act === 'test_bot') {
+            $tab = 'bot';
+            if (isset($_POST['tg_bot_token'])) nk_set_setting('tg_bot_token', trim((string)$_POST['tg_bot_token']));
+            if (isset($_POST['tg_chat_id'])) nk_set_setting('tg_chat_id', trim((string)$_POST['tg_chat_id']));
+            $ok = nk_send_telegram("<b>[NexusKing Bot Test]</b>\nAdmin: <code>" . htmlspecialchars($current_user['username']) . "</code>\nTime: " . gmdate('Y-m-d H:i:s') . " UTC");
+            if ($ok) {
+                $msg = 'Test message sent to Telegram successfully.';
+            } else {
+                $err = 'Failed to send Telegram message. Check Bot Token and Chat ID.';
+            }
+        } elseif ($act === 'run_cron') {
+            $tab = 'cron';
+            $task = (string)($_POST['cron_task'] ?? 'all');
+            $days_keep = max(1, min(365, (int)nk_get_setting('cron_audit_days', '30')));
+            $now = time();
+            $summary = [];
+            if ($task === 'all' || $task === 'purge_expired') {
+                $c1 = $pdo->prepare('DELETE FROM nonces WHERE expires_at < ?'); $c1->execute([$now]);
+                $c2 = $pdo->prepare('DELETE FROM password_resets WHERE expires_at < ?'); $c2->execute([$now - 3600]);
+                $c3 = $pdo->prepare('DELETE FROM rate_limits WHERE window_start < ?'); $c3->execute([$now - 3600]);
+                $summary[] = 'Expired nonces/resets/rate-limits purged (' . ($c1->rowCount() + $c2->rowCount() + $c3->rowCount()) . ')';
+            }
+            if ($task === 'all' || $task === 'prune_audit') {
+                $ca = $pdo->prepare('DELETE FROM audit_logs WHERE created_at < ?');
+                $ca->execute([$now - ($days_keep * 86400)]);
+                $summary[] = 'Old audit logs pruned (' . $ca->rowCount() . ')';
+            }
+            if ($task === 'all' || $task === 'vacuum_db') {
+                $pdo->exec('PRAGMA optimize;');
+                $pdo->exec('VACUUM;');
+                $summary[] = 'SQLite vault optimized';
+            }
+            nk_set_setting('cron_last_run', (string)$now);
+            $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                ->execute([$current_user['username'], $ip, 'cron_run', $task, $now]);
+            $msg = 'Cron completed: ' . implode(' · ', $summary);
+        } elseif ($act === 'file_action') {
+            $tab = 'files';
+            $fop = (string)($_POST['fop'] ?? '');
+            if ($fop === 'save_file') {
+                $frel = trim(str_replace('\\', '/', (string)($_POST['file_path'] ?? '')), '/');
+                $frel = preg_replace('/\.\.+/', '', $frel);
+                $fabs = realpath($fm_root . '/' . $frel);
+                if (!$fabs || strpos($fabs, $fm_root) !== 0 || !is_file($fabs) || in_array(basename($fabs), $fm_protected, true)) {
+                    $err = 'Cannot edit protected or invalid file.';
+                } else {
+                    file_put_contents($fabs, (string)($_POST['file_content'] ?? ''));
+                    $fm_edit_abs = $fabs;
+                    $fm_edit_rel = $frel;
+                    $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                        ->execute([$current_user['username'], $ip, 'file_edit', $frel, time()]);
+                    $msg = "Saved {$frel}.";
+                }
+            } elseif ($fop === 'create_dir') {
+                $dname = preg_replace('/[^a-zA-Z0-9_\-]/', '', trim((string)($_POST['dir_name'] ?? '')));
+                if ($dname === '') {
+                    $err = 'Invalid folder name.';
+                } else {
+                    @mkdir($fm_cur_dir . '/' . $dname, 0755);
+                    $msg = "Created folder '{$dname}'.";
+                }
+            } elseif ($fop === 'upload_file' && !empty($_FILES['up_file']['tmp_name'])) {
+                $uname = preg_replace('/[^a-zA-Z0-9._\-]/', '_', basename((string)$_FILES['up_file']['name']));
+                if (in_array($uname, $fm_protected, true) || preg_match('/\.(php|phtml|phar|sh)$/i', $uname)) {
+                    $err = 'Uploading executable/protected script files is blocked.';
+                } elseif (move_uploaded_file($_FILES['up_file']['tmp_name'], $fm_cur_dir . '/' . $uname)) {
+                    $msg = "Uploaded '{$uname}'.";
+                } else {
+                    $err = 'Upload failed.';
+                }
+            } elseif ($fop === 'delete_file') {
+                $frel = trim(str_replace('\\', '/', (string)($_POST['file_path'] ?? '')), '/');
+                $frel = preg_replace('/\.\.+/', '', $frel);
+                $fabs = realpath($fm_root . '/' . $frel);
+                if (!$fabs || strpos($fabs, $fm_root) !== 0 || in_array(basename($fabs), $fm_protected, true) || preg_match('/\.php$/i', basename($fabs))) {
+                    $err = 'Cannot delete protected or core PHP file.';
+                } elseif (is_file($fabs) && @unlink($fabs)) {
+                    $msg = "Deleted {$frel}.";
+                } else {
+                    $err = 'Delete failed.';
+                }
+            }
         }
     }
 }
 
-$all_users    = $pdo->query('SELECT id, username, license_key, tier, hwid, status, client_hash, last_login, created_at FROM users ORDER BY id DESC')->fetchAll();
+$all_users    = $pdo->query('SELECT id, username, license_key, tier, hwid, status, client_hash, last_login, created_at, totp_enabled FROM users ORDER BY id DESC')->fetchAll();
 $all_orders   = $pdo->query('SELECT id, user_id, username, requested_tier, payment_method, note, status, created_at FROM plan_orders ORDER BY id DESC LIMIT 40')->fetchAll();
 $all_payloads = $pdo->query('SELECT id, title, version, min_tier, updated_at FROM payloads ORDER BY updated_at DESC')->fetchAll();
 $all_audits   = $pdo->query('SELECT username, action, detail, ip, created_at FROM audit_logs ORDER BY id DESC LIMIT 80')->fetchAll();
@@ -140,6 +268,12 @@ $headings = [
     'overview' => 'Enterprise Admin Overview',
     'users'    => 'Users & License Keys',
     'payloads' => 'Server Payloads',
+    'files'    => 'File Manager',
+    'site'     => 'Site & Maintenance',
+    'contact'  => 'Contact & Payment',
+    'api'      => 'API & Security',
+    'bot'      => 'Telegram Bot',
+    'cron'     => 'Cron & Tasks',
     'audit'    => 'Global Audit Stream',
 ];
 
@@ -413,6 +547,16 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
                   <input type="hidden" name="op" value="regen_key">
                   <button type="submit" class="btn btn-outline btn-sm">New Key</button>
                 </form>
+                <?php if (!empty($u['totp_enabled'])): ?>
+                <form method="post" action="/client/admin/users/update" style="display:inline;">
+                  <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+                  <input type="hidden" name="form_action" value="admin_user_action">
+                  <input type="hidden" name="return_tab" value="users">
+                  <input type="hidden" name="target_uid" value="<?= (int)$u['id'] ?>">
+                  <input type="hidden" name="op" value="reset_2fa">
+                  <button type="submit" class="btn btn-outline btn-sm">Reset 2FA</button>
+                </form>
+                <?php endif; ?>
                 <?php if ((int)$u['id'] !== (int)$current_user['id']): ?>
                 <form method="post" action="/client/admin/users/update" style="display:inline;">
                   <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
@@ -421,6 +565,14 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
                   <input type="hidden" name="target_uid" value="<?= (int)$u['id'] ?>">
                   <input type="hidden" name="op" value="toggle_status">
                   <button type="submit" class="btn btn-danger btn-sm"><?= $u['status'] === 'active' ? 'Suspend' : 'Activate' ?></button>
+                </form>
+                <form method="post" action="/client/admin/users/update" style="display:inline;">
+                  <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+                  <input type="hidden" name="form_action" value="admin_user_action">
+                  <input type="hidden" name="return_tab" value="users">
+                  <input type="hidden" name="target_uid" value="<?= (int)$u['id'] ?>">
+                  <input type="hidden" name="op" value="delete_user">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                 </form>
                 <?php endif; ?>
               </div>
@@ -570,10 +722,322 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
   </div>
 </section>
 
+<section id="tab-files" class="admin-panel <?= $tab === 'files' ? 'active' : '' ?>">
+  <div class="grid-2" style="margin-bottom:22px;">
+    <div class="card">
+      <h3>File Manager</h3>
+      <p style="margin-bottom:12px;">Current path: <span class="mono" style="color:var(--gold);">/<?= htmlspecialchars($fm_dir_rel) ?></span></p>
+      <?php if ($fm_dir_rel !== ''):
+        $parent_rel = dirname($fm_dir_rel);
+        $parent_rel = ($parent_rel === '.' || $parent_rel === '/') ? '' : $parent_rel;
+      ?>
+        <a href="/client/admin/files?dir=<?= urlencode($parent_rel) ?>" class="btn btn-outline btn-sm" style="margin-bottom:12px;">&larr; Up One Level</a>
+      <?php endif; ?>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Size</th><th>Action</th></tr></thead>
+          <tbody>
+            <?php
+            $entries = @scandir($fm_cur_dir) ?: [];
+            foreach ($entries as $ent):
+              if ($ent === '.' || $ent === '..' || $ent[0] === '.') continue;
+              $full = $fm_cur_dir . '/' . $ent;
+              $rel  = ltrim(($fm_dir_rel !== '' ? $fm_dir_rel . '/' : '') . $ent, '/');
+              $is_d = is_dir($full);
+              $is_prot = in_array($ent, $fm_protected, true);
+            ?>
+            <tr>
+              <td class="mono">
+                <?php if ($is_d): ?>
+                  <a href="/client/admin/files?dir=<?= urlencode($rel) ?>" style="color:var(--gold);">[DIR] <?= htmlspecialchars($ent) ?></a>
+                <?php else: ?>
+                  <?= htmlspecialchars($ent) ?>
+                <?php endif; ?>
+              </td>
+              <td class="mono"><?= $is_d ? '-' : number_format((int)@filesize($full)) . ' B' ?></td>
+              <td>
+                <?php if (!$is_d && !$is_prot): ?>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <?php if (preg_match('/\.(php|css|js|txt|svg|json|html|md)$/i', $ent)): ?>
+                      <a href="/client/admin/files?dir=<?= urlencode($fm_dir_rel) ?>&edit=<?= urlencode($rel) ?>" class="btn btn-outline btn-sm">Edit</a>
+                    <?php endif; ?>
+                    <?php if (!preg_match('/\.php$/i', $ent)): ?>
+                    <form method="post" action="/client/admin/files/action" style="display:inline;">
+                      <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+                      <input type="hidden" name="form_action" value="file_action">
+                      <input type="hidden" name="fop" value="delete_file">
+                      <input type="hidden" name="fm_dir" value="<?= htmlspecialchars($fm_dir_rel) ?>">
+                      <input type="hidden" name="file_path" value="<?= htmlspecialchars($rel) ?>">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                    <?php endif; ?>
+                  </div>
+                <?php elseif ($is_prot): ?>
+                  <span style="font-size:11px;color:var(--dim);">Protected</span>
+                <?php endif; ?>
+              </td>
+            </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <?php if ($fm_edit_abs): ?>
+        <h3>Editing: <span class="mono" style="color:var(--gold);"><?= htmlspecialchars($fm_edit_rel) ?></span></h3>
+        <form method="post" action="/client/admin/files/action" style="margin-top:12px;">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+          <input type="hidden" name="form_action" value="file_action">
+          <input type="hidden" name="fop" value="save_file">
+          <input type="hidden" name="fm_dir" value="<?= htmlspecialchars($fm_dir_rel) ?>">
+          <input type="hidden" name="file_path" value="<?= htmlspecialchars($fm_edit_rel) ?>">
+          <textarea name="file_content" style="min-height:280px;font-size:12.5px;"><?= htmlspecialchars((string)@file_get_contents($fm_edit_abs)) ?></textarea>
+          <div style="display:flex;gap:10px;margin-top:12px;">
+            <button type="submit" class="btn">Save File</button>
+            <a href="/client/admin/files?dir=<?= urlencode($fm_dir_rel) ?>" class="btn btn-outline">Close</a>
+          </div>
+        </form>
+      <?php else: ?>
+        <h3>Upload &amp; Folder Tools</h3>
+        <p style="margin-bottom:14px;">Upload static assets (images, archives, JSON) or create folders inside <span class="mono">/<?= htmlspecialchars($fm_dir_rel) ?></span>.</p>
+        <form method="post" action="/client/admin/files/action" enctype="multipart/form-data">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+          <input type="hidden" name="form_action" value="file_action">
+          <input type="hidden" name="fop" value="upload_file">
+          <input type="hidden" name="fm_dir" value="<?= htmlspecialchars($fm_dir_rel) ?>">
+          <label style="margin-top:0;">Upload File</label>
+          <input type="file" name="up_file" required>
+          <button type="submit" class="btn btn-sm" style="margin-top:12px;">Upload to Current Folder</button>
+        </form>
+        <form method="post" action="/client/admin/files/action" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-soft);">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+          <input type="hidden" name="form_action" value="file_action">
+          <input type="hidden" name="fop" value="create_dir">
+          <input type="hidden" name="fm_dir" value="<?= htmlspecialchars($fm_dir_rel) ?>">
+          <label style="margin-top:0;">New Folder Name</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" name="dir_name" maxlength="32" placeholder="e.g. releases" required>
+            <button type="submit" class="btn btn-outline btn-sm">Create</button>
+          </div>
+        </form>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
+
+<section id="tab-site" class="admin-panel <?= $tab === 'site' ? 'active' : '' ?>">
+  <div class="card" style="max-width:760px;">
+    <h3>Site Identity &amp; Maintenance Mode</h3>
+    <p style="margin-bottom:14px;">Control global branding, announcements, registration access, and scheduled maintenance mode.</p>
+    <form method="post" action="/client/admin/settings/save">
+      <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+      <input type="hidden" name="form_action" value="save_site_settings">
+      <input type="hidden" name="return_tab" value="site">
+      <div class="grid-2" style="gap:12px;">
+        <div>
+          <label>Site Name</label>
+          <input type="text" name="site_name" value="<?= htmlspecialchars(nk_get_setting('site_name', 'NexusKing')) ?>">
+        </div>
+        <div>
+          <label>Site Tagline</label>
+          <input type="text" name="site_tagline" value="<?= htmlspecialchars(nk_get_setting('site_tagline')) ?>">
+        </div>
+      </div>
+      <label>Global Announcement Banner (leave empty to hide)</label>
+      <input type="text" name="announcement_text" placeholder="e.g. v1.0.1 is now live with improved multi-tab stability!" value="<?= htmlspecialchars(nk_get_setting('announcement_text')) ?>">
+      <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--editor);border:1px solid var(--border);border-radius:10px;cursor:pointer;margin-top:16px;">
+        <div>
+          <div style="font-size:13.5px;color:var(--text);font-weight:600;">Allow New Account Registration</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:400;">Disable to pause new public signups while keeping existing users active.</div>
+        </div>
+        <input type="checkbox" name="allow_register" value="1" <?= nk_get_setting('allow_register', '1') === '1' ? 'checked' : '' ?> style="width:18px;height:18px;">
+      </label>
+      <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--editor);border:1px solid rgba(196,91,91,0.4);border-radius:10px;cursor:pointer;margin-top:12px;">
+        <div>
+          <div style="font-size:13.5px;color:#F1A6A6;font-weight:600;">Maintenance Mode (503 Lock)</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:400;">Shows maintenance screen to all non-admin visitors. Admins can still access everything.</div>
+        </div>
+        <input type="checkbox" name="maintenance_mode" value="1" <?= nk_get_setting('maintenance_mode', '0') === '1' ? 'checked' : '' ?> style="width:18px;height:18px;">
+      </label>
+      <label>Maintenance Message</label>
+      <textarea name="maintenance_message" style="min-height:80px;"><?= htmlspecialchars(nk_get_setting('maintenance_message')) ?></textarea>
+      <button type="submit" class="btn" style="margin-top:16px;">Save Site Settings</button>
+    </form>
+  </div>
+</section>
+
+<section id="tab-contact" class="admin-panel <?= $tab === 'contact' ? 'active' : '' ?>">
+  <div class="card" style="max-width:760px;">
+    <h3>Contact Channels &amp; Payment Info</h3>
+    <p style="margin-bottom:14px;">Update support links and bank transfer details used on Plans &amp; Billing.</p>
+    <form method="post" action="/client/admin/settings/save">
+      <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+      <input type="hidden" name="form_action" value="save_site_settings">
+      <input type="hidden" name="return_tab" value="contact">
+      <div class="grid-3" style="gap:12px;">
+        <div>
+          <label>Support Email</label>
+          <input type="email" name="contact_email" value="<?= htmlspecialchars(nk_get_setting('contact_email')) ?>">
+        </div>
+        <div>
+          <label>Telegram Support</label>
+          <input type="text" name="contact_telegram" value="<?= htmlspecialchars(nk_get_setting('contact_telegram')) ?>">
+        </div>
+        <div>
+          <label>Discord Invite / Handle</label>
+          <input type="text" name="contact_discord" value="<?= htmlspecialchars(nk_get_setting('contact_discord')) ?>">
+        </div>
+      </div>
+      <div class="grid-2" style="gap:12px;margin-top:8px;">
+        <div>
+          <label>Bank Name</label>
+          <input type="text" name="bank_name" value="<?= htmlspecialchars(nk_get_setting('bank_name', 'MB Bank')) ?>">
+        </div>
+        <div>
+          <label>VietQR Bank Code</label>
+          <input type="text" name="bank_code" value="<?= htmlspecialchars(nk_get_setting('bank_code', 'MB')) ?>">
+        </div>
+        <div>
+          <label>Account Number</label>
+          <input type="text" name="bank_account_no" value="<?= htmlspecialchars(nk_get_setting('bank_account_no', '0899256226')) ?>">
+        </div>
+        <div>
+          <label>Account Holder Name</label>
+          <input type="text" name="bank_account_name" value="<?= htmlspecialchars(nk_get_setting('bank_account_name', 'HO DUC MINH')) ?>">
+        </div>
+      </div>
+      <button type="submit" class="btn" style="margin-top:16px;">Save Contact &amp; Payment</button>
+    </form>
+  </div>
+</section>
+
+<section id="tab-api" class="admin-panel <?= $tab === 'api' ? 'active' : '' ?>">
+  <div class="card" style="max-width:760px;">
+    <h3>API, Client Version &amp; Anti-DDoS Keys</h3>
+    <p style="margin-bottom:14px;">Manage desktop client version tag, Mail OTP API key, and Cloudflare Turnstile keys.</p>
+    <form method="post" action="/client/admin/settings/save">
+      <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+      <input type="hidden" name="form_action" value="save_site_settings">
+      <input type="hidden" name="return_tab" value="api">
+      <label>Desktop Client Version Label</label>
+      <input type="text" name="client_version" value="<?= htmlspecialchars(nk_get_setting('client_version', NK_CLIENT_VERSION)) ?>">
+      <label>Mail OTP API Key (optional override)</label>
+      <input type="text" name="mail_api_key" placeholder="Uses config.php secret if blank" value="<?= htmlspecialchars(nk_get_setting('mail_api_key')) ?>">
+      <div class="grid-2" style="gap:12px;">
+        <div>
+          <label>Cloudflare Turnstile Site Key</label>
+          <input type="text" name="turnstile_site_key" placeholder="Leave blank for SVG Captcha" value="<?= htmlspecialchars(nk_get_setting('turnstile_site_key')) ?>">
+        </div>
+        <div>
+          <label>Cloudflare Turnstile Secret Key</label>
+          <input type="text" name="turnstile_secret_key" placeholder="Leave blank for SVG Captcha" value="<?= htmlspecialchars(nk_get_setting('turnstile_secret_key')) ?>">
+        </div>
+      </div>
+      <button type="submit" class="btn" style="margin-top:16px;">Save API Settings</button>
+    </form>
+  </div>
+</section>
+
+<section id="tab-bot" class="admin-panel <?= $tab === 'bot' ? 'active' : '' ?>">
+  <div class="grid-2">
+    <div class="card">
+      <h3>Telegram Admin Bot</h3>
+      <p style="margin-bottom:14px;">Receive instant Telegram alerts for signups, upgrade orders, and logins.</p>
+      <form method="post" action="/client/admin/settings/save">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+        <input type="hidden" name="form_action" value="save_site_settings">
+        <input type="hidden" name="return_tab" value="bot">
+        <label>Bot Token</label>
+        <input type="text" name="tg_bot_token" placeholder="123456:ABC-DEF..." value="<?= htmlspecialchars(nk_get_setting('tg_bot_token')) ?>">
+        <label>Admin Chat ID</label>
+        <input type="text" name="tg_chat_id" placeholder="e.g. 7055636268" value="<?= htmlspecialchars(nk_get_setting('tg_chat_id')) ?>">
+        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--editor);border:1px solid var(--border);border-radius:8px;margin-top:14px;">
+          <span style="font-size:13px;color:var(--text);">Notify on New Registration</span>
+          <input type="checkbox" name="tg_notify_register" value="1" <?= nk_get_setting('tg_notify_register', '1') === '1' ? 'checked' : '' ?> style="width:18px;height:18px;">
+        </label>
+        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--editor);border:1px solid var(--border);border-radius:8px;margin-top:10px;">
+          <span style="font-size:13px;color:var(--text);">Notify on Upgrade Orders</span>
+          <input type="checkbox" name="tg_notify_order" value="1" <?= nk_get_setting('tg_notify_order', '1') === '1' ? 'checked' : '' ?> style="width:18px;height:18px;">
+        </label>
+        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--editor);border:1px solid var(--border);border-radius:8px;margin-top:10px;">
+          <span style="font-size:13px;color:var(--text);">Notify on Admin / Portal Logins</span>
+          <input type="checkbox" name="tg_notify_login" value="1" <?= nk_get_setting('tg_notify_login', '0') === '1' ? 'checked' : '' ?> style="width:18px;height:18px;">
+        </label>
+        <button type="submit" class="btn" style="margin-top:16px;width:100%;">Save Bot Configuration</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Test Bot Connection</h3>
+      <p style="margin-bottom:14px;">Send a live test message using the saved Bot Token &amp; Chat ID to verify delivery.</p>
+      <div class="kv"><span class="k">Bot Status</span><span class="v"><?= nk_get_setting('tg_bot_token') !== '' ? 'Configured' : 'Not Configured' ?></span></div>
+      <div class="kv"><span class="k">Target Chat</span><span class="v"><?= nk_get_setting('tg_chat_id') !== '' ? htmlspecialchars(nk_get_setting('tg_chat_id')) : '-' ?></span></div>
+      <form method="post" action="/client/admin/bot/test" style="margin-top:16px;">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+        <input type="hidden" name="form_action" value="test_bot">
+        <button type="submit" class="btn btn-outline" style="width:100%;">Send Test Telegram Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="tab-cron" class="admin-panel <?= $tab === 'cron' ? 'active' : '' ?>">
+  <div class="grid-2">
+    <div class="card">
+      <h3>Automated Maintenance &amp; Cron</h3>
+      <p style="margin-bottom:14px;">Configure log retention and trigger database cleanup tasks on demand.</p>
+      <?php $last_cron = (int)nk_get_setting('cron_last_run', '0'); ?>
+      <div class="kv"><span class="k">Last Run (UTC)</span><span class="v"><?= $last_cron > 0 ? gmdate('Y-m-d H:i:s', $last_cron) : 'Never' ?></span></div>
+      <div class="kv"><span class="k">SQLite Vault Size</span><span class="v"><?= number_format((int)@filesize(NK_DB_PATH)) ?> bytes</span></div>
+      <form method="post" action="/client/admin/settings/save" style="margin-top:14px;">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+        <input type="hidden" name="form_action" value="save_site_settings">
+        <input type="hidden" name="return_tab" value="cron">
+        <label style="margin-top:0;">Audit Log Retention (Days)</label>
+        <input type="text" name="cron_audit_days" value="<?= htmlspecialchars(nk_get_setting('cron_audit_days', '30')) ?>">
+        <button type="submit" class="btn btn-outline btn-sm" style="margin-top:12px;">Save Retention Policy</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Run Tasks Now</h3>
+      <p style="margin-bottom:14px;">Execute maintenance routines immediately without waiting for server cron.</p>
+      <div style="display:grid;gap:10px;">
+        <form method="post" action="/client/admin/cron/run">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+          <input type="hidden" name="form_action" value="run_cron">
+          <input type="hidden" name="cron_task" value="all">
+          <button type="submit" class="btn" style="width:100%;">Run All Maintenance Tasks</button>
+        </form>
+        <form method="post" action="/client/admin/cron/run">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+          <input type="hidden" name="form_action" value="run_cron">
+          <input type="hidden" name="cron_task" value="purge_expired">
+          <button type="submit" class="btn btn-outline btn-sm" style="width:100%;">Purge Expired Nonces, OTPs &amp; Rate Limits</button>
+        </form>
+        <form method="post" action="/client/admin/cron/run">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+          <input type="hidden" name="form_action" value="run_cron">
+          <input type="hidden" name="cron_task" value="prune_audit">
+          <button type="submit" class="btn btn-outline btn-sm" style="width:100%;">Prune Old Audit Logs</button>
+        </form>
+        <form method="post" action="/client/admin/cron/run">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+          <input type="hidden" name="form_action" value="run_cron">
+          <input type="hidden" name="cron_task" value="vacuum_db">
+          <button type="submit" class="btn btn-outline btn-sm" style="width:100%;">Optimize &amp; Vacuum SQLite Vault</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
 <script>
 (function(){
   var titles=<?= json_encode($headings) ?>;
   var headEl=document.getElementById('nkAdminHeading');
+  var shell=document.querySelector('.app-shell');
   function switchTab(name,push){
     if(!titles[name])name='overview';
     document.querySelectorAll('.admin-panel').forEach(function(p){
@@ -587,12 +1051,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     if(push&&window.history&&history.pushState){
       history.pushState({tab:name},'','/client/admin/'+name);
     }
-    var sb=document.querySelector('.sidebar.open');
-    if(sb){
-      sb.classList.remove('open');
-      var t=sb.querySelector('.side-toggle');
-      if(t)t.setAttribute('aria-expanded','false');
-    }
+    if(shell)shell.classList.remove('mob-open');
   }
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[data-admin-tab]');
@@ -602,7 +1061,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
   });
   window.addEventListener('popstate',function(e){
     var p=new URLSearchParams(window.location.search);
-    var m=window.location.pathname.match(/\/client\/admin\/(overview|users|payloads|audit)/);
+    var m=window.location.pathname.match(/\/client\/admin\/(overview|users|payloads|files|site|contact|api|bot|cron|audit)/);
     switchTab((e.state&&e.state.tab)||(m&&m[1])||p.get('tab')||'overview',false);
   });
 })();
