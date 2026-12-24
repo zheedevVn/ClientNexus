@@ -309,15 +309,17 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   h1, h2, h3, .brand, .sec-title, .metric-val, .price-num {
     font-family: "Space Grotesk", "Inter", -apple-system, sans-serif;
   }
-  @keyframes nkCosmosDrift {
-    0%   { transform: translate3d(-1.5%, -1.5%, 0) scale(1.08) rotate(-0.8deg); }
-    33%  { transform: translate3d(1.8%, -0.8%, 0) scale(1.13) rotate(0.6deg); }
-    66%  { transform: translate3d(-0.8%, 1.6%, 0) scale(1.11) rotate(1.1deg); }
-    100% { transform: translate3d(-1.5%, -1.5%, 0) scale(1.08) rotate(-0.8deg); }
+  #nkNebula, #nkCosmos {
+    position: fixed;
+    top: -80px;
+    left: 0;
+    width: 100%;
+    height: calc(100lvh + 160px);
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+    transform: translateZ(0);
   }
-  #nkCosmosBg { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 0; pointer-events: none; background: #070A15 url('/assets/cosmos-bg.webp') center center / cover no-repeat; transform-origin: center center; will-change: transform; animation: nkCosmosDrift 32s ease-in-out infinite; }
-  #nkCosmos { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 0; pointer-events: none; display: block; transform: translateZ(0); }
-  @media (prefers-reduced-motion: reduce) { #nkCosmosBg { animation: none; transform: translateZ(0); } }
   main, footer, .app-shell { position: relative; z-index: 1; }
   a { color: inherit; text-decoration: none; }
   code, .mono { font-family: "JetBrains Mono", Consolas, "Cascadia Code", monospace; }
@@ -567,32 +569,118 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
 </style>
 </head>
 <body>
-<div id="nkCosmosBg" aria-hidden="true"></div>
+<canvas id="nkNebula" aria-hidden="true"></canvas>
 <canvas id="nkCosmos" aria-hidden="true"></canvas>
 <script>
 (function(){
-  var c=document.getElementById('nkCosmos');
+  var nc=document.getElementById('nkNebula'), c=document.getElementById('nkCosmos');
   if(!c||!c.getContext)return;
   var ctx=c.getContext('2d');
+  var gl=null, glProg=null, uTime=null, uRes=null;
   var w=0,h=0,dpr=1,stars=[],flares=[],meteors=[],nebulas=[],raf=0,lastT=0;
   var reduced=false;
   try{reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 
+  // Real-time procedural WebGL cosmic nebula & spiral galaxy shader
+  if(nc){
+    try{
+      gl=nc.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'})||nc.getContext('experimental-webgl');
+    }catch(e){gl=null;}
+    if(gl){
+      var vsSrc='attribute vec2 aPos;void main(){gl_Position=vec4(aPos,0.0,1.0);}';
+      var fsSrc=[
+        'precision mediump float;',
+        'uniform float u_time;',
+        'uniform vec2 u_res;',
+        'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}',
+        'float noise(vec2 p){',
+        '  vec2 i=floor(p),f=fract(p);',
+        '  vec2 u=f*f*(3.0-2.0*f);',
+        '  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),u.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),u.x),u.y);',
+        '}',
+        'float fbm(vec2 p){',
+        '  float v=0.0,a=0.5;',
+        '  mat2 m=mat2(0.8,-0.6,0.6,0.8);',
+        '  for(int i=0;i<4;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}',
+        '  return v;',
+        '}',
+        'void main(){',
+        '  vec2 uv=(gl_FragCoord.xy-0.5*u_res)/min(u_res.x,u_res.y);',
+        '  float t=u_time*0.085;',
+        '  // Gentle orbital swirl around cosmic core',
+        '  vec2 center=vec2(0.18*sin(t*0.7),-0.08*cos(t*0.5));',
+        '  vec2 d=uv-center;',
+        '  float r=length(d);',
+        '  float ang=atan(d.y,d.x)+0.45/(r+0.55)-t*0.25;',
+        '  vec2 swirl=vec2(cos(ang),sin(ang))*r;',
+        '  vec2 q=vec2(fbm(swirl*1.8+vec2(t*0.6,-t*0.4)),fbm(swirl*1.8+vec2(-t*0.5,t*0.7)+3.2));',
+        '  vec2 p2=swirl*2.1+1.35*q+vec2(t*0.35,t*0.2);',
+        '  float f=fbm(p2);',
+        '  float ridge=1.0-abs(fbm(p2*1.4-t*0.4)*2.0-1.0);',
+        '  ridge=pow(clamp(ridge,0.0,1.0),2.4);',
+        '  // Deep space palette: midnight indigo, cosmic violet, electric cyan, NexusGold core',
+        '  vec3 col=vec3(0.024,0.031,0.075);',
+        '  col=mix(col,vec3(0.08,0.11,0.28),smoothstep(0.22,0.75,f));',
+        '  col+=vec3(0.27,0.13,0.52)*smoothstep(0.35,0.88,q.x)*0.58;',
+        '  col+=vec3(0.06,0.48,0.68)*smoothstep(0.42,0.92,q.y)*0.44;',
+        '  col+=vec3(0.22,0.74,0.97)*ridge*0.24;',
+        '  float core=exp(-r*2.4)*smoothstep(0.25,0.85,f);',
+        '  col+=vec3(0.96,0.77,0.32)*core*0.34;',
+        '  // Subtle cosmic dust lanes',
+        '  float dust=smoothstep(0.55,0.85,fbm(uv*3.2-vec2(t*0.2)));',
+        '  col*=1.0-dust*0.22;',
+        '  gl_FragColor=vec4(col,1.0);',
+        '}'
+      ].join('\n');
+      function compile(type,src){
+        var s=gl.createShader(type);
+        gl.shaderSource(s,src);
+        gl.compileShader(s);
+        if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))return null;
+        return s;
+      }
+      var vs=compile(gl.VERTEX_SHADER,vsSrc), fs=compile(gl.FRAGMENT_SHADER,fsSrc);
+      if(vs&&fs){
+        glProg=gl.createProgram();
+        gl.attachShader(glProg,vs);
+        gl.attachShader(glProg,fs);
+        gl.linkProgram(glProg);
+        if(gl.getProgramParameter(glProg,gl.LINK_STATUS)){
+          gl.useProgram(glProg);
+          var buf=gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+          gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+          var loc=gl.getAttribLocation(glProg,'aPos');
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+          uTime=gl.getUniformLocation(glProg,'u_time');
+          uRes=gl.getUniformLocation(glProg,'u_res');
+        }else{gl=null;}
+      }else{gl=null;}
+    }
+  }
+
   function resize(force){
     var nw=window.innerWidth||document.documentElement.clientWidth||1280;
-    var nh=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0,720);
+    var baseH=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0,720);
     // Ignore minor vertical height changes from mobile browser address bar show/hide on scroll
-    if(!force&&w&&nw===w&&Math.abs(nh-h)<180)return;
-    w=nw; h=nh;
+    if(!force&&w&&nw===w&&Math.abs(baseH-h)<180)return;
+    w=nw; h=baseH;
+    var ch=h+160;
     dpr=Math.min(window.devicePixelRatio||1,2);
     c.width=Math.floor(w*dpr);
-    c.height=Math.floor(h*dpr);
-    c.style.width=w+'px';
-    c.style.height=h+'px';
+    c.height=Math.floor(ch*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
 
-    var area=w*h;
-    var count=Math.min(130,Math.max(55,Math.floor(area/13500)));
+    if(gl&&nc){
+      var glScale=Math.min(0.65, 960/Math.max(w,1));
+      nc.width=Math.max(240,Math.floor(w*glScale));
+      nc.height=Math.max(240,Math.floor(ch*glScale));
+      gl.viewport(0,0,nc.width,nc.height);
+    }
+
+    var area=w*ch;
+    var count=Math.min(140,Math.max(60,Math.floor(area/13000)));
     stars=[];
     var tints=[[248,250,252],[226,232,240],[191,219,254],[221,214,254],[165,243,252],[253,230,138]];
     for(var i=0;i<count;i++){
@@ -600,8 +688,8 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
       var depth=0.3+Math.random()*0.95;
       stars.push({
         x:Math.random()*w,
-        y:Math.random()*h,
-        vx:(4+Math.random()*9)*depth,
+        y:Math.random()*ch,
+        vx:(4+Math.random()*10)*depth,
         vy:(-2.5-Math.random()*5.5)*depth,
         r:(0.65+Math.random()*1.35)*depth,
         a:0.3+Math.random()*0.65,
@@ -617,7 +705,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
       var fc=tints[j%tints.length];
       flares.push({
         x:Math.random()*w,
-        y:Math.random()*h,
+        y:Math.random()*ch,
         vx:3+Math.random()*5,
         vy:-2-Math.random()*3.5,
         s:5+Math.random()*8.5,
@@ -628,18 +716,21 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
       });
     }
 
-    nebulas=[
-      {bx:0.25,by:0.32,rx:0.14,ry:0.10,r:Math.max(w,h)*0.34,sp:0.18,ph:0.0,col:'rgba(56,189,248,0.09)'},
-      {bx:0.74,by:0.28,rx:0.12,ry:0.11,r:Math.max(w,h)*0.32,sp:0.14,ph:2.1,col:'rgba(167,139,250,0.10)'},
-      {bx:0.52,by:0.72,rx:0.15,ry:0.09,r:Math.max(w,h)*0.30,sp:0.16,ph:4.2,col:'rgba(245,196,81,0.07)'}
-    ];
+    if(!gl){
+      nebulas=[
+        {bx:0.25,by:0.32,rx:0.14,ry:0.10,r:Math.max(w,ch)*0.36,sp:0.18,ph:0.0,col:'rgba(56,189,248,0.14)'},
+        {bx:0.74,by:0.28,rx:0.12,ry:0.11,r:Math.max(w,ch)*0.34,sp:0.14,ph:2.1,col:'rgba(167,139,250,0.15)'},
+        {bx:0.52,by:0.68,rx:0.15,ry:0.09,r:Math.max(w,ch)*0.32,sp:0.16,ph:4.2,col:'rgba(245,196,81,0.10)'}
+      ];
+    }
   }
 
   function spawnMeteor(){
     if(meteors.length>=3)return;
+    var ch=h+160;
     var fromRight=Math.random()>0.3;
     var sx=fromRight?(w*0.3+Math.random()*w*0.8):(Math.random()*w*0.65);
-    var sy=-20+Math.random()*h*0.35;
+    var sy=40+Math.random()*ch*0.35;
     var speed=680+Math.random()*460;
     var ang=fromRight?(Math.PI*0.78+Math.random()*0.12):(Math.PI*0.22-Math.random()*0.12);
     meteors.push({
@@ -676,32 +767,42 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     var dt=Math.min(0.05,(ts-lastT)/1000);
     lastT=ts;
     var sec=ts*0.001;
+    var ch=h+160;
 
-    ctx.clearRect(0,0,w,h);
-
-    ctx.save();
-    ctx.globalCompositeOperation='screen';
-    for(var n=0;n<nebulas.length;n++){
-      var nb=nebulas[n];
-      var nx=(nb.bx+Math.cos(sec*nb.sp+nb.ph)*nb.rx)*w;
-      var ny=(nb.by+Math.sin(sec*nb.sp*0.85+nb.ph)*nb.ry)*h;
-      var g=ctx.createRadialGradient(nx,ny,0,nx,ny,nb.r);
-      g.addColorStop(0,nb.col);
-      g.addColorStop(0.55,nb.col.replace(/[\d.]+\)$/,'0.03)'));
-      g.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=g;
-      ctx.beginPath();
-      ctx.arc(nx,ny,nb.r,0,Math.PI*2);
-      ctx.fill();
+    if(gl&&glProg){
+      gl.uniform1f(uTime,reduced?2.5:sec);
+      gl.uniform2f(uRes,nc.width,nc.height);
+      gl.drawArrays(gl.TRIANGLES,0,6);
     }
-    ctx.restore();
+
+    ctx.clearRect(0,0,w,ch);
+
+    if(!gl){
+      ctx.fillStyle='#060814';
+      ctx.fillRect(0,0,w,ch);
+      ctx.save();
+      ctx.globalCompositeOperation='screen';
+      for(var n=0;n<nebulas.length;n++){
+        var nb=nebulas[n];
+        var nx=(nb.bx+Math.cos(sec*nb.sp+nb.ph)*nb.rx)*w;
+        var ny=(nb.by+Math.sin(sec*nb.sp*0.85+nb.ph)*nb.ry)*ch;
+        var g=ctx.createRadialGradient(nx,ny,0,nx,ny,nb.r);
+        g.addColorStop(0,nb.col);
+        g.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=g;
+        ctx.beginPath();
+        ctx.arc(nx,ny,nb.r,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
 
     for(var i=0;i<stars.length;i++){
       var s=stars[i];
       if(!reduced){
         s.x+=s.vx*dt; s.y+=s.vy*dt;
         if(s.x>w+4)s.x=-4;
-        if(s.y<-4)s.y=h+4;
+        if(s.y<-4)s.y=ch+4;
       }
       var tw=reduced?1:(0.5+0.5*Math.sin(sec*s.sp+s.ph));
       ctx.fillStyle='rgba('+s.c[0]+','+s.c[1]+','+s.c[2]+','+(s.a*tw).toFixed(3)+')';
@@ -715,7 +816,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
       if(!reduced){
         f.x+=f.vx*dt; f.y+=f.vy*dt;
         if(f.x>w+14)f.x=-14;
-        if(f.y<-14)f.y=h+14;
+        if(f.y<-14)f.y=ch+14;
       }
       var ftw=reduced?0.8:(0.45+0.55*Math.sin(sec*f.sp+f.ph));
       drawFlare(f,ftw);
