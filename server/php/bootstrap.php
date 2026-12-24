@@ -522,9 +522,14 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .sidebar.open .side-body, .sidebar.open .side-foot { display: block; }
   }
   @media (max-width: 640px) {
-    .nav-inner { padding: 12px 16px; gap: 10px; }
-    .nav-actions { gap: 8px; }
-    .nav-actions .pill { display: none; }
+    .nav-inner { padding: 10px 12px; gap: 8px; }
+    .brand { font-size: 14.5px; gap: 7px; }
+    .brand svg { width: 24px; height: 24px; }
+    .nav-actions { gap: 6px; }
+    .nav-actions .pill, .nav-hide-sm { display: none; }
+    .nav-actions .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+    .lang-btn { padding: 3px 6px; font-size: 10.5px; }
+    .nav-toggle { width: 32px; height: 32px; }
     .container { padding: 0 16px; }
     .hero { padding: 28px 0 36px; gap: 24px; }
     .hero p { font-size: 15px; }
@@ -1046,36 +1051,82 @@ function nk_render_i18n_script(): void {
     "Authenticated Delivery":"Truyền tải xác thực",
     "HWID Locked":"Khóa HWID",
     "Device-Bound Access":"Bảo vệ theo thiết bị",
+    "ACTIVE":"HOẠT ĐỘNG",
+    "Copy":"Sao chép",
+    "Copied":"Đã chép",
+    "Run Sim":"Chạy thử",
+    "Ready · Click Run Sim to test workspace attach":"Sẵn sàng · Bấm Chạy thử để kiểm tra kết nối",
+    "● Synced: client.mmovn.space":"● Đã đồng bộ: client.mmovn.space",
+    "TLS 1.3 · Verified":"TLS 1.3 · Đã xác thực",
     "Core Capabilities":"Tính năng cốt lõi",
     "Engineered for Speed and Control":"Tối ưu Tốc độ và Kiểm soát",
     "Unified workspace management, multi-tab control, and synchronized cloud licensing built for Windows x64.":"Quản lý không gian làm việc hợp nhất, điều khiển đa tab và bản quyền cloud đồng bộ cho Windows x64.",
+    "Concurrency":"Đa luồng",
     "Multi-Tab Manager":"Quản lý Đa Tab",
     "Launch, switch, attach, and close multiple independent Roblox tabs from a single control panel with isolated script states.":"Mở, chuyển đổi, attach và đóng nhiều tab Roblox độc lập từ một bảng điều khiển duy nhất với trạng thái script tách biệt.",
     "Auto-Attach":"Tự động Attach",
     "Isolated Runtime":"Môi trường tách biệt",
-    "Lua Syntax Editor":"Trình soạn thảo Lua",
-    "Three-tab RichEdit workspace with live syntax highlighting, file explorer, and quick script library switching.":"Không gian soạn thảo 3 tab với tô màu cú pháp trực tiếp, trình duyệt file và chuyển nhanh thư viện script.",
-    "Automated Trace Logs":"Nhật ký Trace tự động",
-    "Real-time process attach logging, execution counters, and per-account audit history synced with the portal.":"Ghi nhật ký gắn tiến trình theo thời gian thực, đếm lượt thực thi và đồng bộ lịch sử bảo mật lên portal.",
+    "Telemetry":"Giám sát",
+    "Session Logging":"Nhật ký phiên",
+    "Automatic attach-triggered execution logs and organized workspace tabs for clean script debugging and audit history.":"Tự động ghi nhật ký thực thi khi attach và sắp xếp tab gọn gàng giúp theo dõi lịch sử dễ dàng.",
+    "Real-Time Output":"Log thời gian thực",
+    "Audit Trail":"Lưu vết đầy đủ",
+    "Delivery":"Phân phối",
+    "Cloud-Gated Sync":"Đồng bộ qua Cloud",
+    "Access your payloads and runtime modules only after active server authentication and device HWID verification.":"Chỉ mở khóa payload và module thực thi sau khi xác thực máy chủ và kiểm tra HWID thiết bị.",
+    "HWID Verified":"Đã xác minh HWID",
+    "From Portal Sign-In to Active Session":"Từ Đăng nhập đến Phiên hoạt động",
+    "Three streamlined steps keep your desktop client synchronized with your web account.":"Ba bước đơn giản giúp đồng bộ client máy tính với tài khoản web của bạn.",
+    "Step 01":"Bước 01",
+    "Create & Bind Account":"Tạo & Liên kết tài khoản",
+    "Step 02":"Bước 02",
+    "Authenticate Desktop Client":"Xác thực Desktop Client",
+    "Step 03":"Bước 03",
+    "Attach & Execute":"Attach & Thực thi",
+    "Open multiple workspace tabs, pull synced cloud payloads, and monitor live session telemetry directly from your dashboard.":"Mở nhiều tab làm việc, tải payload đồng bộ từ cloud và theo dõi trạng thái phiên trực tiếp trên bảng điều khiển.",
+    "Platform Security":"Bảo mật nền tảng",
+    "Protected Account & Device Access":"Bảo vệ Tài khoản & Thiết bị",
+    "Every session is verified against the central portal before unlocking client features.":"Mọi phiên làm việc đều được xác minh với máy chủ trung tâm trước khi mở khóa tính năng.",
+    "Encryption":"Mã hóa",
+    "Centralized Authentication":"Xác thực tập trung",
+    "Device Lock":"Khóa thiết bị",
+    "HWID Self-Service":"Tự quản lý HWID",
+    "Hardware-bound licenses protect your account against unauthorized sharing while allowing instant self-service resets from your web dashboard.":"Bản quyền khóa theo phần cứng giúp chống chia sẻ trái phép nhưng vẫn cho phép bạn tự đặt lại ngay trên web.",
+    "1-Click Reset":"Đặt lại 1 chạm",
+    "Portal Managed":"Quản lý trên Portal",
+    "Synchronized Account Tiers":"Các gói tài khoản đồng bộ",
+    "One account across the web management portal and the native Windows client.":"Một tài khoản dùng chung cho cả cổng quản lý web và ứng dụng Windows.",
     "Licensing Tiers":"Các gói bản quyền",
     "Standard":"Tiêu chuẩn",
     "/ month":"/ tháng",
     "/ 1 month":"/ 1 tháng",
     "/ 3 months":"/ 3 tháng",
+    "1 HWID-bound Windows device":"Khóa HWID cho 1 máy Windows",
+    "Server-gated Core Runtime":"Core Runtime đồng bộ từ máy chủ",
+    "Attach-triggered session logging":"Tự động ghi nhật ký khi Attach",
     "Core runtime payload":"Payload thực thi cơ bản",
     "Single workstation HWID lock":"Khóa HWID 1 máy tính",
     "Web portal HWID self-reset":"Tự đặt lại HWID trên web",
     "Create Free Account":"Tạo tài khoản miễn phí",
     "Pro · Full Features":"Pro · Đầy đủ tính năng",
     "Full access to all features & payloads":"Mở khóa toàn bộ tính năng & payload",
+    "Encrypted AES-256-GCM bundles":"Gói payload mã hóa AES-256-GCM",
     "Multi-tab instance presets":"Lưu cấu hình đa tab",
+    "30-day audit telemetry retention":"Lưu nhật ký kiểm tra 30 ngày",
     "30-day audit telemetry":"Lưu nhật ký kiểm tra 30 ngày",
     "Get Pro (1 Month)":"Chọn gói Pro (1 tháng)",
     "Ultimate · +2 Bonus Months":"Ultimate · Tặng +2 tháng",
     "Everything in Pro (Full Features)":"Toàn bộ quyền lợi gói Pro",
     "Includes +2 bonus months (3 months total)":"Tặng thêm 2 tháng (tổng 3 tháng)",
     "Priority zero-queue cloud sync":"Đồng bộ Cloud ưu tiên không chờ",
+    "Priority support & fast HWID recovery":"Hỗ trợ ưu tiên & khôi phục HWID nhanh",
     "Get Ultimate (3 Months)":"Chọn gói Ultimate (3 tháng)",
+    "Frequently Asked Questions":"Câu hỏi thường gặp",
+    "Quick answers about licensing, hardware binding, and desktop synchronization.":"Giải đáp nhanh về bản quyền, khóa phần cứng và đồng bộ ứng dụng.",
+    "How does HWID binding and self-reset work?":"Cơ chế khóa HWID và tự đặt lại hoạt động thế nào?",
+    "Can I sign in with a license key instead of a password?":"Có thể đăng nhập bằng License Key thay cho mật khẩu không?",
+    "What happens when a new payload version is published?":"Khi có phiên bản payload mới thì cập nhật ra sao?",
+    "Unified Windows x64 execution environment, multi-tab workspace manager, and cloud-synchronized licensing portal.":"Môi trường thực thi Windows x64 hợp nhất, quản lý đa tab và cổng bản quyền đồng bộ cloud.",
     "Platform":"Nền tảng",
     "Portal":"Cổng kết nối",
     "System Online":"Hệ thống trực tuyến",
@@ -1109,8 +1160,25 @@ function nk_render_i18n_script(): void {
     "Did not receive the code?":"Chưa nhận được mã?",
     "Request New Code →":"Gửi lại mã mới →",
     "Dimension Not Found":"Không tìm thấy trang",
+    "The portal route you requested does not exist, has been relocated, or is restricted in this sector.":"Đường dẫn bạn truy cập không tồn tại, đã được di chuyển hoặc bị giới hạn.",
     "Back to Overview":"Về trang chủ",
     "Client Downloads":"Tải Client",
+    "Desktop Client · Windows x64":"Client Máy tính · Windows x64",
+    "Ready":"Sẵn sàng",
+    "Unavailable":"Chưa sẵn sàng",
+    "Native Win32 execution client with license-key-only authentication, HWID device binding, and encrypted payload sync.":"Client Win32 xác thực bằng License Key, khóa thiết bị HWID và đồng bộ payload mã hóa.",
+    "Version":"Phiên bản",
+    "File Size":"Dung lượng",
+    "Updated (UTC)":"Cập nhật (UTC)",
+    "Download NexusKing.exe":"Tải NexusKing.exe",
+    "Sign In for License Key":"Đăng nhập để lấy Key",
+    "Quick Setup":"Hướng dẫn nhanh",
+    "Activation Guide":"Hướng dẫn kích hoạt",
+    "Follow these 3 steps to authenticate your Windows workstation:":"Làm theo 3 bước sau để kích hoạt trên máy tính Windows:",
+    "1. Download":"1. Tải về",
+    "2. License Key":"2. Mã License",
+    "3. HWID Lock":"3. Khóa HWID",
+    "Binds on first sign-in":"Tự khóa ở lần đăng nhập đầu",
     "Personal Account":"Tài khoản cá nhân",
     "Overview":"Tổng quan",
     "Payloads & Sync":"Payload & Đồng bộ",
@@ -1153,6 +1221,14 @@ function nk_render_i18n_script(): void {
     "Client Dashboard":"Bảng điều khiển người dùng",
     "Administrator":"Quản trị viên"
   };
+  var BLOCK_VI={
+    "Register on the portal to receive your unique NK-XXXX license key. Your first client login locks safely to your machine HWID.":"Đăng ký trên web để nhận mã <span class=\"mono\">NK-XXXX</span> riêng. Lần đăng nhập đầu tiên sẽ tự khóa an toàn theo HWID máy của bạn.",
+    "Launch NexusKing.exe and sign in with your license key or portal credentials over encrypted TLS 1.3.":"Mở <span class=\"mono\">NexusKing.exe</span> và đăng nhập bằng License Key qua kết nối mã hóa TLS 1.3.",
+    "Sign in with your account credentials or issued license key, synchronized directly with client.mmovn.space using BCrypt and AES-256-GCM payload bundles.":"Đăng nhập bằng tài khoản hoặc mã License, đồng bộ trực tiếp với <span class=\"mono\">client.mmovn.space</span> bằng BCrypt và gói mã hóa AES-256-GCM.",
+    "Your license binds automatically to the first Windows x64 machine you log in from. If you upgrade hardware or switch PCs, open your web dashboard and click Reset HWID Binding to clear the lock immediately.":"License tự động gắn với máy Windows x64 đầu tiên bạn đăng nhập. Nếu đổi máy hoặc nâng cấp phần cứng, vào bảng điều khiển bấm <strong>Đặt lại khóa HWID</strong> để mở khóa ngay.",
+    "Yes. Both the web portal and NexusKing.exe accept either your username:password pair or your issued NK-XXXX-XXXX-XXXX license key.":"Có. Cổng web dùng tên đăng nhập/email, còn <span class=\"mono\">NexusKing.exe</span> xác thực nhanh bằng mã <span class=\"mono\">NK-XXXX-XXXX-XXXX</span> của bạn.",
+    "Authorized payloads are delivered directly from client.mmovn.space after session verification, ensuring your desktop workspace stays up to date without manual file replacement.":"Payload hợp lệ được tải trực tiếp từ <span class=\"mono\">client.mmovn.space</span> sau khi xác minh phiên, giúp ứng dụng luôn cập nhật mà không cần chép tay."
+  };
   var PH_VI={
     "username or you@gmail.com":"tên đăng nhập hoặc you@gmail.com",
     "Enter your password":"Nhập mật khẩu của bạn",
@@ -1163,6 +1239,7 @@ function nk_render_i18n_script(): void {
     "Optional transfer memo":"Nội dung chuyển khoản (tuỳ chọn)"
   };
   var origText=new WeakMap();
+  var origHtml=new WeakMap();
   var origPh=new WeakMap();
   function norm(s){return s.replace(/\s+/g,' ').trim();}
   function applyLang(lang){
@@ -1172,11 +1249,21 @@ function nk_render_i18n_script(): void {
     document.querySelectorAll('[data-nk-lang]').forEach(function(b){
       b.classList.toggle('active',b.getAttribute('data-nk-lang')===lang);
     });
+    document.querySelectorAll('.card p, .faq-body').forEach(function(el){
+      if(!origHtml.has(el))origHtml.set(el,el.innerHTML);
+      var key=norm(el.getAttribute('data-en-txt')||el.textContent);
+      if(!el.getAttribute('data-en-txt'))el.setAttribute('data-en-txt',key);
+      if(lang==='vi'&&BLOCK_VI[key]){
+        el.innerHTML=BLOCK_VI[key];
+      }else if(lang==='en'){
+        el.innerHTML=origHtml.get(el);
+      }
+    });
     var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);
     var n;
     while((n=w.nextNode())){
       var p=n.parentElement;
-      if(!p||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='CODE'||p.tagName==='PRE'||p.classList.contains('mono'))continue;
+      if(!p||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='CODE'||p.tagName==='PRE'||p.closest('.preview-code')||p.closest('.kv .v'))continue;
       if(!origText.has(n))origText.set(n,n.nodeValue);
       var raw=origText.get(n),t=norm(raw);
       if(!t)continue;
@@ -1239,7 +1326,7 @@ function nk_render_public_nav(): void {
           <a href="/client/user/dashboard" class="btn btn-sm">Open Console</a>
         <?php else: ?>
           <a href="/client/auth/login" class="btn btn-outline btn-sm">Sign In</a>
-          <a href="/client/auth/register" class="btn btn-sm">Create Account</a>
+          <a href="/client/auth/register" class="btn btn-sm nav-hide-sm">Create Account</a>
         <?php endif; ?>
         <button type="button" class="nav-toggle" id="nkNavToggle" aria-label="Toggle navigation" aria-expanded="false">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -1255,6 +1342,9 @@ function nk_render_public_nav(): void {
       <?php if ($current_user): ?>
         <a href="/client/user/dashboard">Dashboard</a>
         <a href="/client/user/payloads">Payloads</a>
+      <?php else: ?>
+        <a href="/client/auth/login">Sign In</a>
+        <a href="/client/auth/register">Create Account</a>
       <?php endif; ?>
     </nav>
   </header>
