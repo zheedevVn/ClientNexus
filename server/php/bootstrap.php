@@ -541,6 +541,10 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .topbar { padding: 10px 16px; }
     .content { padding: 18px 16px; }
   }
+  .lang-switch { display: inline-flex; align-items: center; padding: 2px; border-radius: 999px; border: 1px solid var(--border); background: rgba(12, 17, 32, 0.72); flex-shrink: 0; }
+  .lang-btn { border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; letter-spacing: 0.4px; transition: background-color 0.15s ease, color 0.15s ease; }
+  .lang-btn:hover { color: var(--text); }
+  .lang-btn.active { background: linear-gradient(135deg, var(--gold-hov), var(--gold)); color: #0B0D11; }
 </style>
 </head>
 <body>
@@ -1006,6 +1010,210 @@ function nk_brand_svg(): string {
         . '</svg>';
 }
 
+function nk_lang_switcher_html(): string {
+    return '<div class="lang-switch" role="group" aria-label="Language">'
+        . '<button type="button" class="lang-btn" data-nk-lang="en">EN</button>'
+        . '<button type="button" class="lang-btn" data-nk-lang="vi">VI</button>'
+        . '</div>';
+}
+
+function nk_render_i18n_script(): void {
+?>
+<script>
+(function(){
+  if(window.__nkI18nInit)return;
+  window.__nkI18nInit=true;
+  var VI={
+    "Capabilities":"Tính năng",
+    "Workflow":"Quy trình",
+    "Security":"Bảo mật",
+    "Licensing":"Bảng giá",
+    "FAQ":"Hỏi đáp",
+    "Dashboard":"Bảng điều khiển",
+    "Payloads":"Payload",
+    "Open Console":"Mở bảng điều khiển",
+    "Sign In":"Đăng nhập",
+    "Create Account":"Tạo tài khoản",
+    "Precision":"Thực Thi",
+    "Execution":"Chính Xác",
+    "& Multi-Tab Control.":"& Điều Khiển Đa Tab.",
+    "A unified desktop client and cloud licensing platform with multi-instance Roblox tab management, automated session logging, and synchronized account control.":"Nền tảng client máy tính và bản quyền cloud hợp nhất với trình quản lý nhiều tab Roblox song song, tự động ghi nhật ký phiên và đồng bộ tài khoản.",
+    "Download Client (.exe)":"Tải Client (.exe)",
+    "Sign In to Portal":"Đăng nhập Portal",
+    "Multi-Tab":"Đa Tab",
+    "Concurrent Instances":"Chạy song song nhiều tab",
+    "Cloud Sync":"Đồng bộ Cloud",
+    "Authenticated Delivery":"Truyền tải xác thực",
+    "HWID Locked":"Khóa HWID",
+    "Device-Bound Access":"Bảo vệ theo thiết bị",
+    "Core Capabilities":"Tính năng cốt lõi",
+    "Engineered for Speed and Control":"Tối ưu Tốc độ và Kiểm soát",
+    "Unified workspace management, multi-tab control, and synchronized cloud licensing built for Windows x64.":"Quản lý không gian làm việc hợp nhất, điều khiển đa tab và bản quyền cloud đồng bộ cho Windows x64.",
+    "Multi-Tab Manager":"Quản lý Đa Tab",
+    "Launch, switch, attach, and close multiple independent Roblox tabs from a single control panel with isolated script states.":"Mở, chuyển đổi, attach và đóng nhiều tab Roblox độc lập từ một bảng điều khiển duy nhất với trạng thái script tách biệt.",
+    "Auto-Attach":"Tự động Attach",
+    "Isolated Runtime":"Môi trường tách biệt",
+    "Lua Syntax Editor":"Trình soạn thảo Lua",
+    "Three-tab RichEdit workspace with live syntax highlighting, file explorer, and quick script library switching.":"Không gian soạn thảo 3 tab với tô màu cú pháp trực tiếp, trình duyệt file và chuyển nhanh thư viện script.",
+    "Automated Trace Logs":"Nhật ký Trace tự động",
+    "Real-time process attach logging, execution counters, and per-account audit history synced with the portal.":"Ghi nhật ký gắn tiến trình theo thời gian thực, đếm lượt thực thi và đồng bộ lịch sử bảo mật lên portal.",
+    "Licensing Tiers":"Các gói bản quyền",
+    "Standard":"Tiêu chuẩn",
+    "/ month":"/ tháng",
+    "/ 1 month":"/ 1 tháng",
+    "/ 3 months":"/ 3 tháng",
+    "Core runtime payload":"Payload thực thi cơ bản",
+    "Single workstation HWID lock":"Khóa HWID 1 máy tính",
+    "Web portal HWID self-reset":"Tự đặt lại HWID trên web",
+    "Create Free Account":"Tạo tài khoản miễn phí",
+    "Pro · Full Features":"Pro · Đầy đủ tính năng",
+    "Full access to all features & payloads":"Mở khóa toàn bộ tính năng & payload",
+    "Multi-tab instance presets":"Lưu cấu hình đa tab",
+    "30-day audit telemetry":"Lưu nhật ký kiểm tra 30 ngày",
+    "Get Pro (1 Month)":"Chọn gói Pro (1 tháng)",
+    "Ultimate · +2 Bonus Months":"Ultimate · Tặng +2 tháng",
+    "Everything in Pro (Full Features)":"Toàn bộ quyền lợi gói Pro",
+    "Includes +2 bonus months (3 months total)":"Tặng thêm 2 tháng (tổng 3 tháng)",
+    "Priority zero-queue cloud sync":"Đồng bộ Cloud ưu tiên không chờ",
+    "Get Ultimate (3 Months)":"Chọn gói Ultimate (3 tháng)",
+    "Platform":"Nền tảng",
+    "Portal":"Cổng kết nối",
+    "System Online":"Hệ thống trực tuyến",
+    "Welcome back":"Chào mừng trở lại",
+    "Sign in to your NexusKing Portal":"Đăng nhập vào NexusKing Portal",
+    "Username or Email":"Tên đăng nhập hoặc Email",
+    "Password":"Mật khẩu",
+    "Forgot password?":"Quên mật khẩu?",
+    "Security Verification":"Xác minh bảo mật",
+    "New to NexusKing?":"Chưa có tài khoản NexusKing?",
+    "Create Account →":"Tạo tài khoản →",
+    "← Back to Overview":"← Quay lại trang chủ",
+    "Standard License Provisioning":"Cấp License gói Tiêu chuẩn",
+    "Username":"Tên đăng nhập",
+    "Recovery Email":"Email khôi phục",
+    "(recommended)":"(khuyên dùng)",
+    "Confirm Password":"Xác nhận mật khẩu",
+    "Already have an account?":"Đã có tài khoản?",
+    "Sign In →":"Đăng nhập →",
+    "Reset Password":"Đặt lại mật khẩu",
+    "We will send a 6-digit OTP to your bound email":"Hệ thống sẽ gửi mã OTP 6 số tới email đã liên kết",
+    "Send Verification Code":"Gửi mã xác minh",
+    "Remembered your password?":"Đã nhớ mật khẩu?",
+    "← Back to Sign In":"← Quay lại đăng nhập",
+    "Verify OTP Code":"Xác minh mã OTP",
+    "Enter the 6-digit code sent to your email":"Nhập mã 6 chữ số đã gửi về email của bạn",
+    "6-Digit Verification Code":"Mã xác minh 6 số",
+    "New Password":"Mật khẩu mới",
+    "Confirm New Password":"Xác nhận mật khẩu mới",
+    "Verify & Reset Password":"Xác minh & Đặt lại mật khẩu",
+    "Did not receive the code?":"Chưa nhận được mã?",
+    "Request New Code →":"Gửi lại mã mới →",
+    "Dimension Not Found":"Không tìm thấy trang",
+    "Back to Overview":"Về trang chủ",
+    "Client Downloads":"Tải Client",
+    "Personal Account":"Tài khoản cá nhân",
+    "Overview":"Tổng quan",
+    "Payloads & Sync":"Payload & Đồng bộ",
+    "Plans & Billing":"Gói & Thanh toán",
+    "Security & Audit":"Bảo mật & Nhật ký",
+    "Account Settings":"Cài đặt tài khoản",
+    "Administration":"Quản trị",
+    "Admin Console":"Quản trị hệ thống",
+    "Users & Keys":"Người dùng & Key",
+    "Sign Out":"Đăng xuất",
+    "Account Overview":"Tổng quan tài khoản",
+    "License & Client Binding":"License & Liên kết thiết bị",
+    "License Key":"Mã License",
+    "Bound HWID":"HWID đã khóa",
+    "Last Client Hash":"Hash Client gần nhất",
+    "Last Client Login":"Đăng nhập Client gần nhất",
+    "Reset HWID Binding":"Đặt lại khóa HWID",
+    "Desktop Client Quick Sync":"Đồng bộ nhanh Desktop Client",
+    "Browse Payloads":"Xem Payloads",
+    "Upgrade Plan":"Nâng cấp gói",
+    "Submit Upgrade Order":"Gửi đơn nâng cấp",
+    "Target Plan":"Gói muốn nâng cấp",
+    "Payment Method":"Phương thức thanh toán",
+    "Transaction Reference / Note":"Mã giao dịch / Ghi chú",
+    "Submit Upgrade Request":"Gửi yêu cầu nâng cấp",
+    "Recent Orders":"Đơn nâng cấp gần đây",
+    "Account Security & Audit History":"Lịch sử bảo mật & hoạt động tài khoản",
+    "Profile & Contact Information":"Thông tin hồ sơ & liên hệ",
+    "Display Name":"Tên hiển thị",
+    "Email Address":"Địa chỉ Email",
+    "Save Profile":"Lưu hồ sơ",
+    "Change Account Password":"Đổi mật khẩu tài khoản",
+    "Current Password":"Mật khẩu hiện tại",
+    "Update Password":"Cập nhật mật khẩu",
+    "Hardware Binding":"Liên kết phần cứng (HWID)",
+    "Clear HWID Lock":"Xóa khóa HWID",
+    "Admin Overview":"Tổng quan Admin",
+    "Server Payloads":"Payload trên Server",
+    "Global Audit":"Nhật ký toàn hệ thống",
+    "Client Dashboard":"Bảng điều khiển người dùng",
+    "Administrator":"Quản trị viên"
+  };
+  var PH_VI={
+    "username or you@gmail.com":"tên đăng nhập hoặc you@gmail.com",
+    "Enter your password":"Nhập mật khẩu của bạn",
+    "Minimum 8 characters":"Tối thiểu 8 ký tự",
+    "Re-enter password":"Nhập lại mật khẩu",
+    "Enter code":"Nhập mã",
+    "you@gmail.com (for password recovery)":"you@gmail.com (để khôi phục mật khẩu)",
+    "Optional transfer memo":"Nội dung chuyển khoản (tuỳ chọn)"
+  };
+  var origText=new WeakMap();
+  var origPh=new WeakMap();
+  function norm(s){return s.replace(/\s+/g,' ').trim();}
+  function applyLang(lang){
+    try{localStorage.setItem('nk_lang',lang);}catch(e){}
+    document.cookie='nk_lang='+lang+'; path=/; max-age=31536000; SameSite=Lax';
+    document.documentElement.lang=lang;
+    document.querySelectorAll('[data-nk-lang]').forEach(function(b){
+      b.classList.toggle('active',b.getAttribute('data-nk-lang')===lang);
+    });
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);
+    var n;
+    while((n=w.nextNode())){
+      var p=n.parentElement;
+      if(!p||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='CODE'||p.tagName==='PRE'||p.classList.contains('mono'))continue;
+      if(!origText.has(n))origText.set(n,n.nodeValue);
+      var raw=origText.get(n),t=norm(raw);
+      if(!t)continue;
+      if(lang==='vi'&&VI[t]){
+        var lead=(raw.match(/^\s*/)||[''])[0],trail=(raw.match(/\s*$/)||[''])[0];
+        n.nodeValue=lead+VI[t]+trail;
+      }else if(lang==='en'){
+        n.nodeValue=raw;
+      }
+    }
+    document.querySelectorAll('input[placeholder]').forEach(function(el){
+      if(!origPh.has(el))origPh.set(el,el.getAttribute('placeholder'));
+      var ph=origPh.get(el);
+      if(lang==='vi'&&PH_VI[ph])el.setAttribute('placeholder',PH_VI[ph]);
+      else if(lang==='en')el.setAttribute('placeholder',ph);
+    });
+  }
+  function getLang(){
+    try{var s=localStorage.getItem('nk_lang');if(s==='vi'||s==='en')return s;}catch(e){}
+    var m=document.cookie.match(/(?:^|;\s*)nk_lang=(vi|en)/);
+    return m?m[1]:'en';
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-nk-lang]');
+    if(!b)return;
+    applyLang(b.getAttribute('data-nk-lang'));
+  });
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',function(){applyLang(getLang());});
+  }else{
+    applyLang(getLang());
+  }
+})();
+</script>
+<?php
+}
+
 function nk_render_public_nav(): void {
     global $current_user;
 ?>
@@ -1026,6 +1234,7 @@ function nk_render_public_nav(): void {
         <?php endif; ?>
       </nav>
       <div class="nav-actions">
+        <?= nk_lang_switcher_html() ?>
         <?php if ($current_user): ?>
           <a href="/client/user/dashboard" class="btn btn-sm">Open Console</a>
         <?php else: ?>
@@ -1062,6 +1271,7 @@ function nk_render_public_nav(): void {
     });
   })();
   </script>
+  <?php nk_render_i18n_script(); ?>
 <?php
 }
 
@@ -1139,7 +1349,8 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
           </button>
           <div style="font-weight:600;font-size:15px;"><?= htmlspecialchars($heading) ?></div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);">
+          <?= nk_lang_switcher_html() ?>
           <span class="dot" style="width:6px;height:6px;color:var(--ok);"></span>
           <span class="mono"><?= htmlspecialchars(NK_CLIENT_VERSION) ?></span>
         </div>
@@ -1211,7 +1422,8 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
           </button>
           <div id="nkAdminHeading" style="font-weight:600;font-size:15px;"><?= htmlspecialchars($heading) ?></div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gold);font-weight:600;">
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--gold);font-weight:600;">
+          <?= nk_lang_switcher_html() ?>
           <span class="dot" style="width:6px;height:6px;"></span>
           <span>Admin</span>
           <span class="mono" style="color:var(--muted);font-weight:500;">&middot; <?= htmlspecialchars(NK_CLIENT_VERSION) ?></span>
@@ -1249,6 +1461,7 @@ function nk_render_app_shell_end(): void {
   });
 })();
 </script>
+<?php nk_render_i18n_script(); ?>
 </body></html>
 <?php
 }
