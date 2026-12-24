@@ -143,6 +143,18 @@ function nk_ensure_extended_schema(PDO $pdo): void {
             updated_at INTEGER NOT NULL
         );
     ');
+    $pdo->exec('
+        CREATE TABLE IF NOT EXISTS passkeys (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            credential_id TEXT NOT NULL UNIQUE,
+            public_key_pem TEXT NOT NULL,
+            sign_count INTEGER NOT NULL DEFAULT 0,
+            label TEXT NOT NULL DEFAULT "Passkey",
+            created_at INTEGER NOT NULL,
+            last_used INTEGER DEFAULT NULL
+        );
+    ');
     $defaults = [
         'site_name'           => 'NexusKing',
         'site_tagline'        => 'Windows x64 Execution & Multi-Tab Control',

@@ -30,6 +30,8 @@ RewriteCond %1 !^api$ [NC]
 RewriteRule ^ - [R=404,L]
 
 # Auth action routes
+RewriteRule ^client/auth/passkey/options/?$ login.php?act=passkey_options [L,QSA]
+RewriteRule ^client/auth/passkey/verify/?$ login.php?act=passkey_verify [L,QSA]
 RewriteRule ^client/auth/login/submit/?$ login.php?act=submit [L,QSA]
 RewriteRule ^client/auth/login/?$ login.php [L,QSA]
 RewriteRule ^client/auth/register/submit/?$ register.php?act=submit [L,QSA]

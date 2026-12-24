@@ -171,9 +171,114 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare('UPDATE users SET api_token = NULL WHERE id = ?')->execute([(int)$current_user['id']]);
             $current_user['api_token'] = null;
             $msg = 'Personal API token revoked.';
+        } elseif ($act === 'passkey_delete') {
+            $sec = 'security';
+            $pk_id = (int)($_POST['passkey_id'] ?? 0);
+            if ($pk_id > 0) {
+                $pdo->prepare('DELETE FROM passkeys WHERE id = ? AND user_id = ?')->execute([$pk_id, (int)$current_user['id']]);
+                $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                    ->execute([$current_user['username'], $ip, 'passkey_removed', 'id:' . $pk_id, time()]);
+                $msg = 'Passkey removed.';
+            }
         }
     }
 }
+
+// JSON endpoints for WebAuthn Passkey registration
+if (isset($_GET['pk_api'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    $pk_act = (string)$_GET['pk_api'];
+    $raw = file_get_contents('php://input');
+    $in = json_decode((string)$raw, true) ?: [];
+    $csrf_ok = hash_equals($_SESSION['csrf'], (string)($in['csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$csrf_ok) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'Invalid CSRF token']);
+        exit;
+    }
+    $rp_id = (string)($_SERVER['HTTP_HOST'] ?? 'client.mmovn.space');
+    $rp_id = preg_replace('/:\d+$/', '', $rp_id);
+
+    if ($pk_act === 'reg_options') {
+        $chal = random_bytes(32);
+        $_SESSION['nk_pk_reg_chal'] = nk_b64url_encode($chal);
+        $existing = $pdo->prepare('SELECT credential_id FROM passkeys WHERE user_id = ?');
+        $existing->execute([(int)$current_user['id']]);
+        $excl = [];
+        foreach ($existing->fetchAll() as $r) {
+            $excl[] = ['type' => 'public-key', 'id' => (string)$r['credential_id']];
+        }
+        $dn = trim((string)($current_user['display_name'] ?? '')) ?: $current_user['username'];
+        echo json_encode([
+            'ok' => true,
+            'options' => [
+                'challenge' => $_SESSION['nk_pk_reg_chal'],
+                'rp' => ['name' => 'NexusKing', 'id' => $rp_id],
+                'user' => [
+                    'id' => nk_b64url_encode((string)$current_user['id']),
+                    'name' => (string)$current_user['username'],
+                    'displayName' => $dn,
+                ],
+                'pubKeyCredParams' => [['type' => 'public-key', 'alg' => -7]],
+                'timeout' => 60000,
+                'attestation' => 'none',
+                'excludeCredentials' => $excl,
+                'authenticatorSelection' => [
+                    'residentKey' => 'preferred',
+                    'requireResidentKey' => false,
+                    'userVerification' => 'preferred',
+                ],
+            ],
+        ]);
+        exit;
+    } elseif ($pk_act === 'reg_finish') {
+        $expected_chal = (string)($_SESSION['nk_pk_reg_chal'] ?? '');
+        unset($_SESSION['nk_pk_reg_chal']);
+        $cred_id = trim((string)($in['id'] ?? ''));
+        $client_b64 = (string)($in['clientDataJSON'] ?? '');
+        $spki_b64 = (string)($in['publicKey'] ?? '');
+        $label = trim((string)($in['label'] ?? 'Passkey')) ?: 'Passkey';
+        $label = substr($label, 0, 40);
+
+        $client_raw = nk_b64url_decode($client_b64);
+        $client_json = json_decode($client_raw, true);
+        $spki_der = nk_b64url_decode($spki_b64);
+
+        if ($expected_chal === '' || $cred_id === '' || !$client_json || $spki_der === '') {
+            echo json_encode(['ok' => false, 'error' => 'Invalid passkey payload.']);
+            exit;
+        }
+        $expected_origin = 'https://' . $rp_id;
+        if (($client_json['type'] ?? '') !== 'webauthn.create'
+            || !hash_equals($expected_chal, (string)($client_json['challenge'] ?? ''))
+            || ($client_json['origin'] ?? '') !== $expected_origin) {
+            echo json_encode(['ok' => false, 'error' => 'Origin or challenge mismatch.']);
+            exit;
+        }
+        $pem = "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($spki_der), 64, "\n") . "-----END PUBLIC KEY-----\n";
+        $pkey = @openssl_pkey_get_public($pem);
+        if (!$pkey) {
+            echo json_encode(['ok' => false, 'error' => 'Unsupported key algorithm (ES256 P-256 required).']);
+            exit;
+        }
+        try {
+            $pdo->prepare('INSERT INTO passkeys (user_id, credential_id, public_key_pem, sign_count, label, created_at) VALUES (?, ?, ?, 0, ?, ?)')
+                ->execute([(int)$current_user['id'], $cred_id, $pem, $label, time()]);
+            $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                ->execute([$current_user['username'], nk_client_ip_web(), 'passkey_added', $label, time()]);
+            echo json_encode(['ok' => true]);
+        } catch (Throwable $e) {
+            echo json_encode(['ok' => false, 'error' => 'Passkey already registered.']);
+        }
+        exit;
+    }
+    echo json_encode(['ok' => false, 'error' => 'Unknown action']);
+    exit;
+}
+
+$pk_stmt = $pdo->prepare('SELECT id, label, created_at, last_used FROM passkeys WHERE user_id = ? ORDER BY id DESC');
+$pk_stmt->execute([(int)$current_user['id']]);
+$user_passkeys = $pk_stmt->fetchAll();
 
 $headings = [
     'profile'       => 'Profile & Contact',
@@ -282,11 +387,40 @@ nk_render_app_shell_start('settings:' . $sec, $headings[$sec], $payload_count);
         $sec_b32 = (string)$_SESSION['nk_pending_2fa_secret'];
         $otp_uri = 'otpauth://totp/NexusKing:' . rawurlencode($current_user['username']) . '?secret=' . $sec_b32 . '&issuer=NexusKing';
       ?>
-      <div style="background:var(--editor);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;">
-        <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Manual Setup Key (Base32):</div>
-        <div class="mono" style="font-size:14px;font-weight:700;color:var(--gold);letter-spacing:1.5px;word-break:break-all;"><?= htmlspecialchars($sec_b32) ?></div>
-        <div style="font-size:11px;color:var(--dim);margin-top:6px;word-break:break-all;">URI: <span class="mono"><?= htmlspecialchars($otp_uri) ?></span></div>
+      <div style="background:var(--editor);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;">
+        <div id="nk2faQr" data-uri="<?= htmlspecialchars($otp_uri) ?>" style="background:#fff;padding:8px;border-radius:10px;line-height:0;flex-shrink:0;"></div>
+        <div style="flex:1 1 200px;min-width:0;">
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">Scan QR or enter Setup Key (Base32):</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="nk2faSec" class="mono" style="font-size:13.5px;font-weight:700;color:var(--gold);letter-spacing:1.3px;word-break:break-all;"><?= htmlspecialchars($sec_b32) ?></span>
+            <button type="button" id="nkCopy2fa" class="icon-btn" style="padding:3px 8px;font-size:11px;">Copy</button>
+          </div>
+          <div style="font-size:11px;color:var(--dim);margin-top:6px;">Works with Google Authenticator, Authy, 1Password &amp; Apple Passwords.</div>
+        </div>
       </div>
+      <script src="/assets/qrcode.min.js"></script>
+      <script>
+      (function(){
+        var el=document.getElementById('nk2faQr');
+        if(el&&window.qrcode){
+          var q=qrcode(0,'M');
+          q.addData(el.getAttribute('data-uri')||'');
+          q.make();
+          el.innerHTML=q.createSvgTag(4,0);
+          var svg=el.querySelector('svg');
+          if(svg){svg.style.width='148px';svg.style.height='148px';svg.style.display='block';}
+        }
+        var btn=document.getElementById('nkCopy2fa'), sec=document.getElementById('nk2faSec');
+        if(btn&&sec&&navigator.clipboard){
+          btn.addEventListener('click',function(){
+            navigator.clipboard.writeText(sec.textContent.trim()).then(function(){
+              btn.textContent='Copied'; btn.style.color='var(--ok)';
+              setTimeout(function(){btn.textContent='Copy';btn.style.color='';},1500);
+            });
+          });
+        }
+      })();
+      </script>
       <form method="post" action="/client/user/settings/2fa">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
         <input type="hidden" name="form_action" value="2fa_enable">
@@ -303,6 +437,123 @@ nk_render_app_shell_start('settings:' . $sec, $headings[$sec], $payload_count);
     <?php endif; ?>
   </div>
 </div>
+
+<div class="card" style="margin-top:22px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+    <h3 style="margin:0;">Passkeys (Face ID / Touch ID / Windows Hello)</h3>
+    <span class="pill <?= !empty($user_passkeys) ? 'pill-ok' : 'pill-gold' ?>"><span class="dot"></span><span><?= count($user_passkeys) ?> Registered</span></span>
+  </div>
+  <p style="margin-bottom:14px;">Sign in passwordlessly using your device biometrics or hardware security key (WebAuthn FIDO2).</p>
+
+  <div id="nkPkMsg" style="display:none;margin-bottom:14px;"></div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px;">
+    <div style="flex:1 1 220px;min-width:0;">
+      <label for="nkPkLabel" style="margin-top:0;">Passkey Device Name</label>
+      <input id="nkPkLabel" type="text" maxlength="40" placeholder="e.g. iPhone Face ID or Windows Hello">
+    </div>
+    <button type="button" id="nkRegPasskeyBtn" class="btn" style="flex-shrink:0;">Register New Passkey</button>
+  </div>
+
+  <?php if (empty($user_passkeys)): ?>
+    <p style="font-size:13px;color:var(--muted);">No passkeys registered yet.</p>
+  <?php else: ?>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Device</th><th>Added</th><th>Last Used</th><th>Action</th></tr></thead>
+        <tbody>
+          <?php foreach ($user_passkeys as $pk): ?>
+          <tr>
+            <td><strong><?= htmlspecialchars($pk['label']) ?></strong></td>
+            <td class="mono"><?= date('Y-m-d', (int)$pk['created_at']) ?></td>
+            <td class="mono"><?= $pk['last_used'] ? date('Y-m-d H:i', (int)$pk['last_used']) : 'Never' ?></td>
+            <td>
+              <form method="post" action="/client/user/settings/security" style="display:inline;">
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+                <input type="hidden" name="form_action" value="passkey_delete">
+                <input type="hidden" name="passkey_id" value="<?= (int)$pk['id'] ?>">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  <?php endif; ?>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('nkRegPasskeyBtn'), msg=document.getElementById('nkPkMsg');
+  if(!btn)return;
+  function showMsg(txt, ok){
+    if(!msg)return;
+    msg.className='alert '+(ok?'alert-ok':'alert-err');
+    msg.textContent=txt;
+    msg.style.display='block';
+  }
+  function b64uToBuf(s){
+    s=s.replace(/-/g,'+').replace(/_/g,'/');
+    while(s.length%4)s+='=';
+    var bin=atob(s), buf=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+    return buf.buffer;
+  }
+  function bufToB64u(buf){
+    var bytes=new Uint8Array(buf), s='';
+    for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  btn.addEventListener('click', async function(){
+    if(!window.PublicKeyCredential||!navigator.credentials){
+      showMsg('Your browser does not support WebAuthn Passkeys.',false);
+      return;
+    }
+    btn.disabled=true;
+    var old=btn.textContent;
+    btn.textContent='Waiting for device...';
+    try{
+      var csrf=<?= json_encode($_SESSION['csrf']) ?>;
+      var r1=await fetch('/client/user/settings/security?pk_api=reg_options',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},
+        body:JSON.stringify({csrf:csrf})
+      });
+      var j1=await r1.json();
+      if(!j1.ok)throw new Error(j1.error||'Failed to start passkey registration.');
+      var opt=j1.options;
+      opt.challenge=b64uToBuf(opt.challenge);
+      opt.user.id=b64uToBuf(opt.user.id);
+      if(opt.excludeCredentials){
+        opt.excludeCredentials=opt.excludeCredentials.map(function(c){return {type:c.type,id:b64uToBuf(c.id)};});
+      }
+      var cred=await navigator.credentials.create({publicKey:opt});
+      var spki=cred.response.getPublicKey?cred.response.getPublicKey():null;
+      if(!spki)throw new Error('Browser did not return SPKI public key.');
+      var lbl=(document.getElementById('nkPkLabel').value||'').trim()||'Passkey';
+      var r2=await fetch('/client/user/settings/security?pk_api=reg_finish',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},
+        body:JSON.stringify({
+          csrf:csrf,
+          id:cred.id,
+          clientDataJSON:bufToB64u(cred.response.clientDataJSON),
+          publicKey:bufToB64u(spki),
+          label:lbl
+        })
+      });
+      var j2=await r2.json();
+      if(!j2.ok)throw new Error(j2.error||'Passkey verification failed.');
+      showMsg('Passkey registered! Reloading...',true);
+      setTimeout(function(){window.location.href='/client/user/settings/security';},700);
+    }catch(err){
+      showMsg(err&&err.message?err.message:'Passkey registration cancelled.',false);
+      btn.disabled=false;
+      btn.textContent=old;
+    }
+  });
+})();
+</script>
 
 <?php elseif ($sec === 'devices'): ?>
 <div class="grid-2">

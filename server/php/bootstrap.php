@@ -187,6 +187,17 @@ function nk_totp_verify(string $secret, string $code, int $window = 1): bool {
     return false;
 }
 
+function nk_b64url_encode(string $bin): string {
+    return rtrim(strtr(base64_encode($bin), '+/', '-_'), '=');
+}
+
+function nk_b64url_decode(string $str): string {
+    $pad = strlen($str) % 4;
+    if ($pad) $str .= str_repeat('=', 4 - $pad);
+    $res = base64_decode(strtr($str, '-_', '+/'), true);
+    return $res === false ? '' : $res;
+}
+
 $current_user = null;
 if (!empty($_SESSION['nk_uid'])) {
     $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, hwid, status, client_hash, last_login, created_at, totp_enabled, totp_secret, recovery_codes, notify_email_login, notify_telegram, api_token, session_version FROM users WHERE id = ? LIMIT 1');

@@ -11,6 +11,84 @@ if ($current_user) {
     exit;
 }
 
+if (isset($_GET['act']) && in_array($_GET['act'], ['passkey_options', 'passkey_verify'], true)) {
+    header('Content-Type: application/json; charset=utf-8');
+    $ip = nk_client_ip_web();
+    $raw = file_get_contents('php://input');
+    $in = json_decode((string)$raw, true) ?: [];
+    $csrf_ok = hash_equals($_SESSION['csrf'], (string)($in['csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$csrf_ok) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'Invalid CSRF token.']);
+        exit;
+    }
+    $rp_id = preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? 'client.mmovn.space'));
+    if ($_GET['act'] === 'passkey_options') {
+        $chal = nk_b64url_encode(random_bytes(32));
+        $_SESSION['nk_pk_auth_chal'] = $chal;
+        echo json_encode([
+            'ok' => true,
+            'options' => [
+                'challenge' => $chal,
+                'rpId' => $rp_id,
+                'timeout' => 60000,
+                'userVerification' => 'preferred',
+            ],
+        ]);
+        exit;
+    }
+    if (!nk_web_rate_limit($pdo, 'pk_login:' . $ip, 15, 300)) {
+        http_response_code(429);
+        echo json_encode(['ok' => false, 'error' => 'Too many attempts.']);
+        exit;
+    }
+    $expected_chal = (string)($_SESSION['nk_pk_auth_chal'] ?? '');
+    unset($_SESSION['nk_pk_auth_chal']);
+    $cred_id = trim((string)($in['id'] ?? ''));
+    $client_raw = nk_b64url_decode((string)($in['clientDataJSON'] ?? ''));
+    $auth_raw = nk_b64url_decode((string)($in['authenticatorData'] ?? ''));
+    $sig_raw = nk_b64url_decode((string)($in['signature'] ?? ''));
+    $client_json = json_decode($client_raw, true);
+
+    if ($expected_chal === '' || $cred_id === '' || !$client_json || strlen($auth_raw) < 37 || $sig_raw === '') {
+        echo json_encode(['ok' => false, 'error' => 'Invalid passkey assertion.']);
+        exit;
+    }
+    if (($client_json['type'] ?? '') !== 'webauthn.get'
+        || !hash_equals($expected_chal, (string)($client_json['challenge'] ?? ''))
+        || ($client_json['origin'] ?? '') !== ('https://' . $rp_id)) {
+        echo json_encode(['ok' => false, 'error' => 'Challenge or origin mismatch.']);
+        exit;
+    }
+    $rp_hash_expected = hash('sha256', $rp_id, true);
+    if (!hash_equals($rp_hash_expected, substr($auth_raw, 0, 32)) || (ord($auth_raw[32]) & 0x01) === 0) {
+        echo json_encode(['ok' => false, 'error' => 'RP ID or User Present check failed.']);
+        exit;
+    }
+    $stmt = $pdo->prepare('SELECT p.id AS pk_id, p.public_key_pem, u.* FROM passkeys p JOIN users u ON u.id = p.user_id WHERE p.credential_id = ? LIMIT 1');
+    $stmt->execute([$cred_id]);
+    $row = $stmt->fetch();
+    if (!$row || $row['status'] !== 'active') {
+        echo json_encode(['ok' => false, 'error' => 'Passkey not found or account suspended.']);
+        exit;
+    }
+    $signed_data = $auth_raw . hash('sha256', $client_raw, true);
+    $ok = openssl_verify($signed_data, $sig_raw, (string)$row['public_key_pem'], OPENSSL_ALGO_SHA256);
+    if ($ok !== 1) {
+        echo json_encode(['ok' => false, 'error' => 'Passkey signature verification failed.']);
+        exit;
+    }
+    $pdo->prepare('UPDATE passkeys SET last_used = ? WHERE id = ?')->execute([time(), (int)$row['pk_id']]);
+    session_regenerate_id(true);
+    $_SESSION['nk_uid'] = (int)$row['id'];
+    $_SESSION['nk_sv']  = (int)($row['session_version'] ?? 1);
+    $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+        ->execute([$row['username'], $ip, 'web_login_passkey', 'fido2_auth', time()]);
+    $is_adm = in_array($row['username'], ['mmovn1', 'hoducminh'], true);
+    echo json_encode(['ok' => true, 'redirect' => $is_adm ? '/client/admin/overview' : '/client/user/dashboard']);
+    exit;
+}
+
 $err = '';
 $need_2fa = !empty($_SESSION['nk_2fa_uid']) && (int)($_SESSION['nk_2fa_exp'] ?? 0) > time();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -160,6 +238,13 @@ nk_render_public_nav();
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
       </form>
+      <div style="margin-top:12px;">
+        <button type="button" id="nkPasskeyLoginBtn" class="btn btn-outline" style="width:100%;padding:10px 18px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>Sign in with Passkey</span>
+        </button>
+        <div id="nkPkErr" class="alert alert-err" style="display:none;margin-top:10px;margin-bottom:0;"></div>
+      </div>
       <?php endif; ?>
       <div class="auth-foot">
         <span>New to NexusKing?</span>
@@ -182,6 +267,61 @@ document.querySelectorAll('.pw-toggle').forEach(function(btn){
     btn.style.color=show?'var(--gold)':'var(--muted)';
   });
 });
+(function(){
+  var btn=document.getElementById('nkPasskeyLoginBtn'), errEl=document.getElementById('nkPkErr');
+  if(!btn)return;
+  function showErr(m){if(errEl){errEl.textContent=m;errEl.style.display='block';}}
+  function b64uToBuf(s){
+    s=s.replace(/-/g,'+').replace(/_/g,'/');
+    while(s.length%4)s+='=';
+    var bin=atob(s), buf=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+    return buf.buffer;
+  }
+  function bufToB64u(buf){
+    var bytes=new Uint8Array(buf), s='';
+    for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  btn.addEventListener('click', async function(){
+    if(!window.PublicKeyCredential||!navigator.credentials){
+      showErr('Passkeys are not supported in this browser.');
+      return;
+    }
+    if(errEl)errEl.style.display='none';
+    btn.disabled=true;
+    try{
+      var csrf=<?= json_encode($_SESSION['csrf']) ?>;
+      var r1=await fetch('/client/auth/passkey/options',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},
+        body:JSON.stringify({csrf:csrf})
+      });
+      var j1=await r1.json();
+      if(!j1.ok)throw new Error(j1.error||'Failed to start passkey login.');
+      var opt=j1.options;
+      opt.challenge=b64uToBuf(opt.challenge);
+      var cred=await navigator.credentials.get({publicKey:opt});
+      var r2=await fetch('/client/auth/passkey/verify',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},
+        body:JSON.stringify({
+          csrf:csrf,
+          id:cred.id,
+          clientDataJSON:bufToB64u(cred.response.clientDataJSON),
+          authenticatorData:bufToB64u(cred.response.authenticatorData),
+          signature:bufToB64u(cred.response.signature)
+        })
+      });
+      var j2=await r2.json();
+      if(!j2.ok)throw new Error(j2.error||'Passkey verification failed.');
+      window.location.href=j2.redirect||'/client/user/dashboard';
+    }catch(e){
+      showErr(e&&e.message?e.message:'Passkey sign-in cancelled.');
+      btn.disabled=false;
+    }
+  });
+})();
 </script>
 </body>
 </html>
