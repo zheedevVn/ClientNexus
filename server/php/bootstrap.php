@@ -332,17 +332,18 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nav-links a { transition: color 0.15s ease; }
   .nav-links a:hover { color: var(--text); }
   .nav-actions { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .nav-toggle { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; flex-shrink: 0; }
+  .nav-toggle { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; flex-shrink: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .nav-toggle:active { transform: scale(0.95); }
   .nav-drawer { display: none; border-top: 1px solid var(--border); background: rgba(11, 16, 30, 0.9); backdrop-filter: blur(12px); padding: 12px 16px 16px; }
   .nav-drawer.open { display: grid; gap: 6px; }
-  .nav-drawer a { padding: 9px 12px; border-radius: 6px; font-size: 13.5px; color: var(--muted); font-weight: 500; }
+  .nav-drawer a { padding: 9px 12px; border-radius: 6px; font-size: 13.5px; color: var(--muted); font-weight: 500; transition: background-color 0.18s ease, color 0.18s ease; }
   .nav-drawer a:hover { background: var(--surface); color: var(--text); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius: var(--radius); border: 1px solid transparent; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); color: #0B0D11; box-shadow: 0 4px 18px rgba(200,164,93,0.22); }
-  .btn:hover { background: linear-gradient(135deg, #E2C587, var(--gold-hov)); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(200,164,93,0.34); }
-  .btn:active { transform: translateY(0); }
-  .btn-outline { background: rgba(255,255,255,0.03); color: var(--text); border-color: var(--border); box-shadow: none; }
-  .btn-outline:hover { background: var(--surface-2); border-color: rgba(200,164,93,0.45); box-shadow: none; }
-  .btn-danger { background: var(--warn-dim); color: var(--warn); border-color: rgba(196,91,91,0.35); box-shadow: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius: var(--radius); border: 1px solid transparent; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); color: #0B0D11; }
+  .btn:hover { background: linear-gradient(135deg, #E2C587, var(--gold-hov)); transform: translateY(-1px); }
+  .btn:active { transform: scale(0.97); }
+  .btn-outline { background: rgba(255,255,255,0.04); color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: var(--surface-2); border-color: rgba(200,164,93,0.45); }
+  .btn-danger { background: var(--warn-dim); color: var(--warn); border-color: rgba(196,91,91,0.35); }
   .btn-danger:hover { background: rgba(196,91,91,0.24); }
   .btn-sm { padding: 6px 12px; font-size: 12px; }
   .pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid var(--border); background: var(--surface); }
@@ -556,16 +557,12 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .topbar { padding: 10px 16px; }
     .content { padding: 18px 16px; }
   }
-  .lang-switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(12, 17, 32, 0.78); backdrop-filter: blur(8px); flex-shrink: 0; }
-  .lang-switch::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); box-shadow: 0 2px 10px rgba(245, 196, 81, 0.35); transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease; z-index: 0; pointer-events: none; }
+  .lang-switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(12, 17, 32, 0.78); backdrop-filter: blur(8px); flex-shrink: 0; touch-action: manipulation; }
+  .lang-switch::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); will-change: transform; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0; pointer-events: none; }
   .lang-switch[data-lang="vi"]::before { transform: translateX(100%); }
-  .lang-switch:hover::before { box-shadow: 0 2px 14px rgba(245, 196, 81, 0.5); }
-  .lang-btn { position: relative; z-index: 1; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 4px 10px; min-width: 34px; text-align: center; border-radius: 999px; cursor: pointer; letter-spacing: 0.4px; transition: color 0.25s ease, transform 0.15s ease; -webkit-tap-highlight-color: transparent; }
+  .lang-btn { position: relative; z-index: 1; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 4px 10px; min-width: 34px; text-align: center; border-radius: 999px; cursor: pointer; letter-spacing: 0.4px; touch-action: manipulation; transition: color 0.22s ease; -webkit-tap-highlight-color: transparent; }
   .lang-btn:hover { color: var(--text); }
-  .lang-btn:active { transform: scale(0.92); }
   .lang-btn.active { background: transparent; color: #0B0D11; }
-  @keyframes nkLangSwap { 0% { opacity: 0.55; transform: translateY(2px); } 100% { opacity: 1; transform: translateY(0); } }
-  .nk-lang-swap { animation: nkLangSwap 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
 </style>
 </head>
 <body>
@@ -1108,24 +1105,7 @@ function nk_render_i18n_script(): void {
   var origHtml=new WeakMap();
   var origPh=new WeakMap();
   function norm(s){return s.replace(/\s+/g,' ').trim();}
-  function applyLang(lang, animate){
-    var prev=document.documentElement.lang;
-    try{localStorage.setItem('nk_lang',lang);}catch(e){}
-    document.cookie='nk_lang='+lang+'; path=/; max-age=31536000; SameSite=Lax';
-    document.documentElement.lang=lang;
-    document.querySelectorAll('.lang-switch').forEach(function(sw){
-      sw.setAttribute('data-lang',lang);
-    });
-    document.querySelectorAll('[data-nk-lang]').forEach(function(b){
-      b.classList.toggle('active',b.getAttribute('data-nk-lang')===lang);
-    });
-    if(animate && prev && prev!==lang){
-      document.querySelectorAll('main, .hero, .auth-card').forEach(function(el){
-        el.classList.remove('nk-lang-swap');
-        void el.offsetWidth;
-        el.classList.add('nk-lang-swap');
-      });
-    }
+  function translateDom(lang){
     document.querySelectorAll('.card p, .faq-body').forEach(function(el){
       if(!origHtml.has(el))origHtml.set(el,el.innerHTML);
       var key=norm(el.getAttribute('data-en-txt')||el.textContent);
@@ -1157,6 +1137,23 @@ function nk_render_i18n_script(): void {
       if(lang==='vi'&&PH_VI[ph])el.setAttribute('placeholder',PH_VI[ph]);
       else if(lang==='en')el.setAttribute('placeholder',ph);
     });
+  }
+  function applyLang(lang, animate){
+    var prev=document.documentElement.lang;
+    try{localStorage.setItem('nk_lang',lang);}catch(e){}
+    document.cookie='nk_lang='+lang+'; path=/; max-age=31536000; SameSite=Lax';
+    document.documentElement.lang=lang;
+    document.querySelectorAll('.lang-switch').forEach(function(sw){
+      sw.setAttribute('data-lang',lang);
+    });
+    document.querySelectorAll('[data-nk-lang]').forEach(function(b){
+      b.classList.toggle('active',b.getAttribute('data-nk-lang')===lang);
+    });
+    if(animate && prev && prev!==lang && window.requestAnimationFrame){
+      requestAnimationFrame(function(){ translateDom(lang); });
+    }else{
+      translateDom(lang);
+    }
   }
   function getLang(){
     try{var s=localStorage.getItem('nk_lang');if(s==='vi'||s==='en')return s;}catch(e){}
