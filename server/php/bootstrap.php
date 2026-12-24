@@ -536,19 +536,36 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .foot-bottom { padding-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12.5px; color: var(--dim); }
   .foot-copy { color: var(--muted); }
   .foot-status { display: inline-flex; align-items: center; gap: 7px; color: var(--ok); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .side-backdrop { display: none; }
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; padding: 40px 0; gap: 32px; }
     .nav-links { display: none; }
     .nav-toggle { display: inline-flex; }
     .foot-grid { grid-template-columns: 1fr; gap: 28px; }
     .app-shell, .app-shell.collapsed { grid-template-columns: 1fr; }
-    .app-shell.collapsed .sidebar { width: auto; overflow: visible; opacity: 1; pointer-events: auto; }
-    .desk-side-toggle { display: none; }
-    .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
-    .side-brand { justify-content: space-between; padding: 0 16px; }
+    .app-shell.collapsed .sidebar { width: 268px; max-width: 84vw; overflow: hidden; opacity: 1; pointer-events: auto; }
+    .app-shell.collapsed .side-brand { padding: 0 18px; justify-content: space-between; }
+    .app-shell.collapsed .side-brand .brand > div { display: block; }
+    .app-shell.collapsed .side-body { padding: 18px 12px; }
+    .app-shell.collapsed .side-lbl,
+    .app-shell.collapsed .side-link-l span,
+    .app-shell.collapsed .side-link > .mono,
+    .app-shell.collapsed .side-user > div:last-child,
+    .app-shell.collapsed .side-foot form button span { display: inline; }
+    .app-shell.collapsed .side-link { justify-content: space-between; padding: 9px 12px; }
+    .app-shell.collapsed .side-link-l { gap: 10px; justify-content: flex-start; }
+    .app-shell.collapsed .side-user { justify-content: flex-start; padding: 6px 6px 12px; }
+    .app-shell.collapsed .side-foot form button { padding: 6px 12px; }
+    .desk-side-toggle { display: inline-flex; }
+    .side-backdrop { display: block; position: fixed; inset: 0; z-index: 85; background: rgba(4, 7, 15, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.24s ease; }
+    .app-shell.mob-open .side-backdrop { opacity: 1; pointer-events: auto; }
+    .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 268px; max-width: 84vw; height: 100dvh; z-index: 90; border-right: 1px solid var(--border); border-bottom: none; transform: translateX(-105%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 16px 0 48px rgba(0, 0, 0, 0.65); }
+    .app-shell.mob-open .sidebar, .sidebar.open { transform: translateX(0); }
+    .side-brand { justify-content: space-between; padding: 0 18px; }
     .side-toggle { display: inline-flex; }
-    .side-body, .side-foot { display: none; }
-    .sidebar.open .side-body, .sidebar.open .side-foot { display: block; }
+    .side-body { display: block; }
+    .side-foot { display: block; }
+    .topbar { padding: 10px 14px; }
   }
   @media (max-width: 640px) {
     .nav-inner { padding: 10px 12px; gap: 8px; }
@@ -1396,6 +1413,7 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
     global $current_user, $is_admin;
 ?>
   <div class="app-shell">
+    <div class="side-backdrop" aria-hidden="true"></div>
     <aside class="sidebar">
       <div style="display:flex;flex-direction:column;min-height:0;flex:1;">
         <div class="side-brand">
@@ -1480,6 +1498,7 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
     global $current_user;
 ?>
   <div class="app-shell">
+    <div class="side-backdrop" aria-hidden="true"></div>
     <aside class="sidebar">
       <div style="display:flex;flex-direction:column;min-height:0;flex:1;">
         <div class="side-brand">
@@ -1561,19 +1580,34 @@ function nk_render_app_shell_end(): void {
       shell.classList.add('collapsed');
     }
   }catch(e){}
+  function isMob(){return window.innerWidth<=860;}
   document.querySelectorAll('.desk-side-toggle').forEach(function(btn){
     btn.addEventListener('click',function(){
       if(!shell)return;
-      var col=shell.classList.toggle('collapsed');
-      try{localStorage.setItem('nk_sidebar_collapsed',col?'1':'0');}catch(e){}
+      if(isMob()){
+        shell.classList.toggle('mob-open');
+      }else{
+        var col=shell.classList.toggle('collapsed');
+        try{localStorage.setItem('nk_sidebar_collapsed',col?'1':'0');}catch(e){}
+      }
     });
   });
   document.querySelectorAll('.side-toggle').forEach(function(btn){
     btn.addEventListener('click',function(){
-      var sb=btn.closest('.sidebar');
-      if(!sb)return;
-      var o=sb.classList.toggle('open');
-      btn.setAttribute('aria-expanded',o?'true':'false');
+      if(shell){
+        var o=shell.classList.toggle('mob-open');
+        btn.setAttribute('aria-expanded',o?'true':'false');
+      }
+    });
+  });
+  document.querySelectorAll('.side-backdrop').forEach(function(bd){
+    bd.addEventListener('click',function(){
+      if(shell)shell.classList.remove('mob-open');
+    });
+  });
+  document.querySelectorAll('.sidebar .side-link').forEach(function(lnk){
+    lnk.addEventListener('click',function(){
+      if(shell&&isMob())shell.classList.remove('mob-open');
     });
   });
 })();

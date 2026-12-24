@@ -128,36 +128,42 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
 <div class="grid-2">
   <div class="card" id="orderFormCard">
     <h3>Submit Upgrade Order</h3>
-    <p style="margin-bottom:12px;">Choose your target tier and scan the MB Bank VietQR below. Once verified, your existing license key upgrades automatically.</p>
+    <p style="margin-bottom:14px;">Choose your target tier and scan the MB Bank VietQR below. Once verified, your license upgrades automatically.</p>
     <form method="post" action="/client/user/plans/order">
       <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
       <input type="hidden" name="form_action" value="create_order">
-      <label for="nkReqTier">Target Plan</label>
-      <select id="nkReqTier" name="requested_tier" onchange="nkUpdateQr()">
-        <option value="Pro">Pro — $9 (1 Month · Full Features)</option>
-        <option value="Ultimate">Ultimate — $20 (3 Months · Full + 2 Bonus Months)</option>
-      </select>
-      <label for="nkPayMethod">Payment Method</label>
-      <select id="nkPayMethod" name="payment_method" onchange="nkUpdateQr()">
-        <option value="Bank Transfer / VietQR">Bank Transfer / VietQR (MB Bank)</option>
-        <option value="Crypto (USDT)">Crypto (USDT)</option>
-        <option value="Card / PayPal">Card / PayPal</option>
-      </select>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;">
+        <div>
+          <label for="nkReqTier" style="margin-top:0;">Target Plan</label>
+          <select id="nkReqTier" name="requested_tier" onchange="nkUpdateQr()">
+            <option value="Pro">Pro — $9 (1 Month)</option>
+            <option value="Ultimate">Ultimate — $20 (3 Months)</option>
+          </select>
+        </div>
+        <div>
+          <label for="nkPayMethod" style="margin-top:0;">Payment Method</label>
+          <select id="nkPayMethod" name="payment_method" onchange="nkUpdateQr()">
+            <option value="Bank Transfer / VietQR">VietQR (MB Bank)</option>
+            <option value="Crypto (USDT)">Crypto (USDT)</option>
+            <option value="Card / PayPal">Card / PayPal</option>
+          </select>
+        </div>
+      </div>
 
-      <div id="nkQrBox" style="margin-top:16px;padding:14px;border-radius:10px;background:var(--editor);border:1px solid var(--border);display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
-        <img id="nkQrImg" src="https://img.vietqr.io/image/MB-0899256226-compact2.png?amount=230000&addInfo=NK-<?= urlencode($current_user['username']) ?>&accountName=HO%20DUC%20MINH" alt="MB Bank VietQR" style="width:116px;height:116px;border-radius:8px;background:#fff;padding:4px;flex-shrink:0;">
-        <div style="min-width:0;flex:1;">
+      <div id="nkQrBox" style="margin-top:14px;padding:14px;border-radius:10px;background:var(--editor);border:1px solid var(--border);display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;">
+        <img id="nkQrImg" src="https://img.vietqr.io/image/MB-0899256226-compact2.png?amount=230000&addInfo=NK-<?= urlencode($current_user['username']) ?>&accountName=HO%20DUC%20MINH" alt="MB Bank VietQR" style="width:112px;height:112px;border-radius:8px;background:#fff;padding:4px;flex-shrink:0;">
+        <div style="flex:1 1 220px;min-width:0;width:100%;">
           <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);font-weight:700;margin-bottom:4px;">MB Bank Transfer</div>
-          <div class="kv" style="padding:4px 0;"><span class="k">Bank</span><span class="v">MB Bank</span></div>
-          <div class="kv" style="padding:4px 0;"><span class="k">Account</span><span class="v">HO DUC MINH &middot; <span style="color:var(--gold);">0899256226</span></span></div>
-          <div class="kv" style="padding:4px 0;"><span class="k">Amount</span><span class="v" id="nkQrAmt">230,000 VND</span></div>
-          <div class="kv" style="padding:4px 0;border-bottom:none;"><span class="k">Memo</span><span class="v" id="nkQrMemo" style="color:var(--gold);white-space:nowrap;">NK-<?= htmlspecialchars($current_user['username']) ?></span></div>
+          <div class="kv" style="padding:5px 0;"><span class="k">Account Name</span><span class="v" style="white-space:nowrap;">HO DUC MINH</span></div>
+          <div class="kv" style="padding:5px 0;"><span class="k">Account No.</span><span class="v" style="color:var(--gold);white-space:nowrap;">0899256226</span></div>
+          <div class="kv" style="padding:5px 0;"><span class="k">Amount</span><span class="v" id="nkQrAmt" style="white-space:nowrap;">230,000 VND</span></div>
+          <div class="kv" style="padding:5px 0;border-bottom:none;"><span class="k">Memo</span><span class="v" id="nkQrMemo" style="color:var(--gold);white-space:nowrap;">NK-<?= htmlspecialchars($current_user['username']) ?></span></div>
         </div>
       </div>
 
       <label for="nkOrderNote">Transaction ID / Contact Note (optional)</label>
       <input id="nkOrderNote" type="text" name="note" maxlength="200" placeholder="e.g. TXN-12345 or your Discord handle">
-      <button type="submit" class="btn" style="margin-top:18px;width:100%;">Submit Upgrade Request</button>
+      <button type="submit" class="btn" style="margin-top:16px;width:100%;">Submit Upgrade Request</button>
     </form>
   </div>
 
