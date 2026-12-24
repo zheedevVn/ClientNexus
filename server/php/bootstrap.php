@@ -309,7 +309,8 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   h1, h2, h3, .brand, .sec-title, .metric-val, .price-num {
     font-family: "Space Grotesk", "Inter", -apple-system, sans-serif;
   }
-  #nkCosmos { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 0; pointer-events: none; display: block; }
+  #nkCosmosBg { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 0; pointer-events: none; background: #070A15 url('/assets/cosmos-bg.webp') center center / cover no-repeat; transform: translateZ(0); }
+  #nkCosmos { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 0; pointer-events: none; display: block; transform: translateZ(0); }
   main, footer, .app-shell { position: relative; z-index: 1; }
   a { color: inherit; text-decoration: none; }
   code, .mono { font-family: "JetBrains Mono", Consolas, "Cascadia Code", monospace; }
@@ -553,444 +554,156 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
 </style>
 </head>
 <body>
+<div id="nkCosmosBg" aria-hidden="true"></div>
 <canvas id="nkCosmos" aria-hidden="true"></canvas>
 <script>
 (function(){
   var c=document.getElementById('nkCosmos');
   if(!c||!c.getContext)return;
-  var ctx=c.getContext('2d'),bg=document.createElement('canvas'),bgCtx=bg.getContext('2d');
+  var ctx=c.getContext('2d');
   var w=0,h=0,dpr=1,stars=[],flares=[],meteors=[],raf=0,lastT=0;
   var reduced=false;
+  try{reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 
-  function paintBackdrop(){
-    bgCtx.setTransform(dpr,0,0,dpr,0,0);
-    bgCtx.clearRect(0,0,w,h);
-
-    // 1. Milky Way diagonal nebula band + dark dust rift
-    bgCtx.save();
-    bgCtx.translate(w*0.5,h*0.44);
-    bgCtx.rotate(-0.42);
-    var bandH=Math.max(w,h)*0.34;
-    var mw=bgCtx.createLinearGradient(0,-bandH,0,bandH);
-    mw.addColorStop(0,'rgba(22,42,82,0)');
-    mw.addColorStop(0.28,'rgba(36,72,138,0.11)');
-    mw.addColorStop(0.5,'rgba(200,164,93,0.08)');
-    mw.addColorStop(0.72,'rgba(44,90,164,0.12)');
-    mw.addColorStop(1,'rgba(22,42,82,0)');
-    bgCtx.fillStyle=mw;
-    bgCtx.fillRect(-w*1.5,-bandH,w*3,bandH*2);
-
-    // Static Milky Way stardust cluster (160 micro-stars baked into bg)
-    for(var d=0;d<160;d++){
-      var dx=(Math.random()-0.5)*w*1.8;
-      var dy=(Math.random()-0.5)*h*0.44;
-      var da=(0.12+Math.random()*0.42)*(1-Math.min(1,Math.abs(dy)/(h*0.24)));
-      var dr=0.35+Math.random()*0.75;
-      bgCtx.fillStyle=(Math.random()<0.3?'rgba(235,200,130,':'rgba(195,218,255,')+da.toFixed(3)+')';
-      bgCtx.beginPath();bgCtx.arc(dx,dy,dr,0,Math.PI*2);bgCtx.fill();
-    }
-    bgCtx.restore();
-
-    // 2. Soft nebula clouds
-    var clouds=[
-      {x:w*0.16,y:h*0.22,r:Math.max(w,h)*0.40,c1:'rgba(200,164,93,0.11)',c2:'rgba(200,164,93,0)'},
-      {x:w*0.84,y:h*0.18,r:Math.max(w,h)*0.44,c1:'rgba(48,96,178,0.18)',c2:'rgba(48,96,178,0)'},
-      {x:w*0.52,y:h*0.78,r:Math.max(w,h)*0.42,c1:'rgba(30,66,134,0.13)',c2:'rgba(30,66,134,0)'}
-    ];
-    for(var i=0;i<clouds.length;i++){
-      var cl=clouds[i],g=bgCtx.createRadialGradient(cl.x,cl.y,0,cl.x,cl.y,cl.r);
-      g.addColorStop(0,cl.c1);g.addColorStop(1,cl.c2);
-      bgCtx.fillStyle=g;bgCtx.beginPath();bgCtx.arc(cl.x,cl.y,cl.r,0,Math.PI*2);bgCtx.fill();
-    }
-
-    // 3. Distant Spiral Galaxy (upper-left sky)
-    var gx=w<640?w*0.18:w*0.15,gy=w<640?h*0.24:h*0.22,gr=w<640?52:86;
-    bgCtx.save();
-    bgCtx.translate(gx,gy);
-    bgCtx.rotate(-0.38);
-    bgCtx.scale(1,0.54);
-    bgCtx.globalCompositeOperation='lighter';
-
-    // Outer galactic halo
-    var gh=bgCtx.createRadialGradient(0,0,0,0,0,gr*1.25);
-    gh.addColorStop(0,'rgba(220,185,120,0.16)');
-    gh.addColorStop(0.35,'rgba(72,118,204,0.11)');
-    gh.addColorStop(0.7,'rgba(36,68,136,0.04)');
-    gh.addColorStop(1,'rgba(20,40,80,0)');
-    bgCtx.fillStyle=gh;
-    bgCtx.beginPath();bgCtx.arc(0,0,gr*1.25,0,Math.PI*2);bgCtx.fill();
-
-    // Volumetric spiral nebula puffs along 2 main arms
-    for(var arm=0;arm<2;arm++){
-      var baseA=arm*Math.PI;
-      for(var p=0;p<36;p++){
-        var pf=p/36,ang=baseA+pf*3.3,rad=6+pf*gr*0.95;
-        var px2=Math.cos(ang)*rad+(Math.random()-0.5)*7;
-        var py2=Math.sin(ang)*rad+(Math.random()-0.5)*7;
-        var pr2=(1-pf*0.55)*(w<640?10:15);
-        var pa=(1-pf)*0.075;
-        var pg2=bgCtx.createRadialGradient(px2,py2,0,px2,py2,pr2);
-        var pCol=pf<0.32?'235,198,132':(pf<0.68?'120,168,245':'85,135,220');
-        pg2.addColorStop(0,'rgba('+pCol+','+pa.toFixed(3)+')');
-        pg2.addColorStop(1,'rgba('+pCol+',0)');
-        bgCtx.fillStyle=pg2;
-        bgCtx.beginPath();bgCtx.arc(px2,py2,pr2,0,Math.PI*2);bgCtx.fill();
-      }
-    }
-
-    // Luminous galactic bulge / core
-    var gc=bgCtx.createRadialGradient(0,0,0,0,0,gr*0.42);
-    gc.addColorStop(0,'rgba(255,242,210,0.48)');
-    gc.addColorStop(0.28,'rgba(225,186,114,0.26)');
-    gc.addColorStop(0.65,'rgba(110,152,225,0.08)');
-    gc.addColorStop(1,'rgba(44,82,150,0)');
-    bgCtx.fillStyle=gc;
-    bgCtx.beginPath();bgCtx.arc(0,0,gr*0.42,0,Math.PI*2);bgCtx.fill();
-
-    // Organic Gaussian-scattered stardust across arms
-    for(var arm2=0;arm2<2;arm2++){
-      var baseA2=arm2*Math.PI;
-      for(var s=0;s<110;s++){
-        var frac=Math.pow(Math.random(),0.85);
-        var ang2=baseA2+frac*3.5+(Math.random()+Math.random()-1)*0.45;
-        var rad2=3+frac*gr*1.05+(Math.random()+Math.random()-1)*8;
-        var sx=Math.cos(ang2)*rad2,sy=Math.sin(ang2)*rad2;
-        var sa=(1-frac*0.7)*(0.12+Math.random()*0.38);
-        var sr=0.35+Math.random()*0.85;
-        bgCtx.fillStyle=(frac<0.35?'rgba(248,220,162,':'rgba(182,212,255,')+sa.toFixed(3)+')';
-        bgCtx.beginPath();bgCtx.arc(sx,sy,sr,0,Math.PI*2);bgCtx.fill();
-      }
-    }
-    bgCtx.restore();
-
-    // 4. Distant Crescent Moon (lower-left sky)
-    var mx=w<640?w*0.14:w*0.11,my=w<640?h*0.80:h*0.76,mr=w<640?13:19;
-    bgCtx.save();
-    bgCtx.translate(mx,my);
-    var mg=bgCtx.createRadialGradient(-mr*0.3,-mr*0.3,1,0,0,mr*1.8);
-    mg.addColorStop(0,'rgba(210,226,255,0.16)');
-    mg.addColorStop(1,'rgba(210,226,255,0)');
-    bgCtx.fillStyle=mg;bgCtx.beginPath();bgCtx.arc(0,0,mr*1.8,0,Math.PI*2);bgCtx.fill();
-    bgCtx.fillStyle='rgba(16,22,36,0.9)';
-    bgCtx.beginPath();bgCtx.arc(0,0,mr,0,Math.PI*2);bgCtx.fill();
-    bgCtx.strokeStyle='rgba(220,234,255,0.42)';
-    bgCtx.lineWidth=1.5;
-    bgCtx.beginPath();bgCtx.arc(0,0,mr,-2.35,-0.25);bgCtx.stroke();
-    bgCtx.restore();
-
-    // 5. Detailed Ringed Gas Giant (upper-right sky)
-    var px=w<640?w*0.82:w*0.85,py=w<640?h*0.16:h*0.21,pr=w<640?28:46;
-    bgCtx.save();
-    bgCtx.translate(px,py);
-
-    // Outer ambient planet glow
-    var ag=bgCtx.createRadialGradient(0,0,pr*0.6,0,0,pr*2.5);
-    ag.addColorStop(0,'rgba(80,126,204,0.16)');
-    ag.addColorStop(1,'rgba(80,126,204,0)');
-    bgCtx.fillStyle=ag;bgCtx.beginPath();bgCtx.arc(0,0,pr*2.5,0,Math.PI*2);bgCtx.fill();
-
-    // Back rings (outer gold + Cassini gap + inner ice-blue)
-    bgCtx.save();
-    bgCtx.rotate(-0.34);
-    bgCtx.beginPath();bgCtx.ellipse(0,0,pr*2.35,pr*0.58,0,Math.PI,Math.PI*2);
-    bgCtx.strokeStyle='rgba(200,164,93,0.22)';bgCtx.lineWidth=w<640?4:6;bgCtx.stroke();
-    bgCtx.beginPath();bgCtx.ellipse(0,0,pr*1.92,pr*0.46,0,Math.PI,Math.PI*2);
-    bgCtx.strokeStyle='rgba(165,198,250,0.18)';bgCtx.lineWidth=w<640?2:3;bgCtx.stroke();
-    bgCtx.beginPath();bgCtx.ellipse(0,0,pr*1.58,pr*0.36,0,Math.PI,Math.PI*2);
-    bgCtx.strokeStyle='rgba(200,164,93,0.14)';bgCtx.lineWidth=1.2;bgCtx.stroke();
-    bgCtx.restore();
-
-    // Planet sphere + clipped atmospheric cloud bands
-    bgCtx.save();
-    bgCtx.beginPath();bgCtx.arc(0,0,pr,0,Math.PI*2);bgCtx.clip();
-    var pg=bgCtx.createRadialGradient(-pr*0.35,-pr*0.35,pr*0.1,0,0,pr);
-    pg.addColorStop(0,'rgba(82,118,180,0.52)');
-    pg.addColorStop(0.55,'rgba(24,34,58,0.78)');
-    pg.addColorStop(1,'rgba(7,10,16,0.96)');
-    bgCtx.fillStyle=pg;bgCtx.fillRect(-pr,-pr,pr*2,pr*2);
-    bgCtx.rotate(-0.18);
-    var bands=[
-      {y:-pr*0.45,h:pr*0.14,c:'rgba(200,164,93,0.11)'},
-      {y:-pr*0.15,h:pr*0.18,c:'rgba(130,170,235,0.10)'},
-      {y:pr*0.16,h:pr*0.12,c:'rgba(200,164,93,0.09)'},
-      {y:pr*0.40,h:pr*0.14,c:'rgba(100,140,210,0.08)'}
-    ];
-    for(var b=0;b<bands.length;b++){
-      bgCtx.fillStyle=bands[b].c;
-      bgCtx.fillRect(-pr*1.2,bands[b].y,pr*2.4,bands[b].h);
-    }
-    bgCtx.restore();
-
-    // Golden sunlit atmospheric limb
-    bgCtx.strokeStyle='rgba(235,202,135,0.38)';
-    bgCtx.lineWidth=1.4;
-    bgCtx.beginPath();bgCtx.arc(0,0,pr,-2.45,-0.28);bgCtx.stroke();
-
-    // Front rings
-    bgCtx.save();
-    bgCtx.rotate(-0.34);
-    bgCtx.beginPath();bgCtx.ellipse(0,0,pr*2.35,pr*0.58,0,0,Math.PI);
-    bgCtx.strokeStyle='rgba(223,190,123,0.36)';bgCtx.lineWidth=w<640?4:6;bgCtx.stroke();
-    bgCtx.beginPath();bgCtx.ellipse(0,0,pr*1.92,pr*0.46,0,0,Math.PI);
-    bgCtx.strokeStyle='rgba(190,218,255,0.26)';bgCtx.lineWidth=w<640?2:3;bgCtx.stroke();
-    bgCtx.beginPath();bgCtx.ellipse(0,0,pr*1.58,pr*0.36,0,0,Math.PI);
-    bgCtx.strokeStyle='rgba(223,190,123,0.18)';bgCtx.lineWidth=1.2;bgCtx.stroke();
-    bgCtx.restore();
-    bgCtx.restore();
-  }
-
-  function resize(){
-    dpr=Math.min(window.devicePixelRatio||1,1.5);
-    w=c.clientWidth||window.innerWidth;h=c.clientHeight||window.innerHeight;
-    c.width=Math.floor(w*dpr);c.height=Math.floor(h*dpr);
-    bg.width=c.width;bg.height=c.height;
+  function resize(force){
+    var nw=window.innerWidth||document.documentElement.clientWidth||1280;
+    var nh=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0,720);
+    // Ignore minor vertical height changes from mobile browser address bar show/hide on scroll
+    if(!force&&w&&nw===w&&Math.abs(nh-h)<180)return;
+    w=nw; h=nh;
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    c.width=Math.floor(w*dpr);
+    c.height=Math.floor(h*dpr);
+    c.style.width=w+'px';
+    c.style.height=h+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    paintBackdrop();
 
-    var count=Math.min(95,Math.max(45,Math.floor((w*h)/15000)));
+    var area=w*h;
+    var count=Math.min(110,Math.max(45,Math.floor(area/16000)));
     stars=[];
+    var tints=[[248,250,252],[226,232,240],[191,219,254],[221,214,254],[165,243,252]];
     for(var i=0;i<count;i++){
-      var gold=Math.random()<0.28;
+      var col=tints[i%tints.length];
       stars.push({
-        x:Math.random()*w,y:Math.random()*h,
-        r:0.45+Math.random()*0.95,
-        a:0.18+Math.random()*0.48,
-        tw:0.6+Math.random()*1.6,
+        x:Math.random()*w,
+        y:Math.random()*h,
+        r:0.6+Math.random()*1.3,
+        a:0.25+Math.random()*0.65,
+        sp:0.6+Math.random()*1.8,
         ph:Math.random()*Math.PI*2,
-        vy:-(0.08+Math.random()*0.18),
-        col:gold?'224,188,116':'200,220,255'
+        c:col
       });
     }
-    var flareCount=w<640?12:20;
+
+    var flareCount=Math.min(18,Math.max(8,Math.floor(area/95000)));
     flares=[];
-    for(var f=0;f<flareCount;f++){
-      var fGold=Math.random()<0.45;
+    for(var j=0;j<flareCount;j++){
+      var fc=tints[j%tints.length];
       flares.push({
-        x:Math.random()*w,y:Math.random()*h,
-        size:5+Math.random()*8.5,
-        a:0.45+Math.random()*0.45,
-        tw:0.8+Math.random()*1.5,
+        x:Math.random()*w,
+        y:Math.random()*h,
+        s:5+Math.random()*8,
+        a:0.35+Math.random()*0.5,
+        sp:0.8+Math.random()*1.4,
         ph:Math.random()*Math.PI*2,
-        col:fGold?'240,206,136':'215,232,255'
+        c:fc
       });
     }
   }
 
-  function drawStarFlare(x,y,size,col,alpha){
+  function spawnMeteor(){
+    if(meteors.length>=2)return;
+    var fromRight=Math.random()>0.35;
+    var sx=fromRight?(w*0.35+Math.random()*w*0.75):(Math.random()*w*0.65);
+    var sy=-20+Math.random()*h*0.35;
+    var speed=650+Math.random()*450;
+    var ang=fromRight?(Math.PI*0.78+Math.random()*0.12):(Math.PI*0.22-Math.random()*0.12);
+    meteors.push({
+      x:sx,y:sy,
+      vx:Math.cos(ang)*speed,
+      vy:Math.sin(ang)*speed,
+      len:70+Math.random()*90,
+      life:0,
+      maxLife:0.75+Math.random()*0.55
+    });
+  }
+
+  function drawFlare(f,tw){
+    var alpha=f.a*(0.55+0.45*tw);
+    var s=f.s*(0.85+0.2*tw);
+    var col='rgba('+f.c[0]+','+f.c[1]+','+f.c[2]+','+alpha.toFixed(3)+')';
     ctx.save();
-    ctx.translate(x,y);
-    var hg=ctx.createRadialGradient(0,0,0,0,0,size*1.3);
-    hg.addColorStop(0,'rgba('+col+','+(alpha*0.45).toFixed(3)+')');
-    hg.addColorStop(1,'rgba('+col+',0)');
-    ctx.fillStyle=hg;
-    ctx.beginPath();ctx.arc(0,0,size*1.3,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba('+col+','+alpha.toFixed(3)+')';
+    ctx.translate(f.x,f.y);
+    ctx.strokeStyle=col;
+    ctx.lineWidth=1;
     ctx.beginPath();
-    ctx.moveTo(0,-size);
-    ctx.quadraticCurveTo(0.8,-0.8,size,0);
-    ctx.quadraticCurveTo(0.8,0.8,0,size);
-    ctx.quadraticCurveTo(-0.8,0.8,-size,0);
-    ctx.quadraticCurveTo(-0.8,-0.8,0,-size);
+    ctx.moveTo(-s,0); ctx.lineTo(s,0);
+    ctx.moveTo(0,-s); ctx.lineTo(0,s);
+    ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,'+Math.min(1,alpha*1.2).toFixed(3)+')';
+    ctx.beginPath();
+    ctx.arc(0,0,1.4,0,Math.PI*2);
     ctx.fill();
     ctx.restore();
   }
 
-  function spawnMeteor(){
-    if(meteors.length>=2||Math.random()>0.025)return;
-    var ice=Math.random()<0.35;
-    meteors.push({
-      x:Math.random()*w*0.85,y:Math.random()*h*0.35,
-      vx:5.5+Math.random()*4.0,vy:2.4+Math.random()*2.2,
-      life:0,max:32+Math.random()*18,
-      col:ice?'185,220,255':'245,212,145'
-    });
-  }
+  function draw(ts){
+    if(!lastT)lastT=ts;
+    var dt=Math.min(0.05,(ts-lastT)/1000);
+    lastT=ts;
+    var sec=ts*0.001;
 
-  var ptrX=0,ptrY=0,curX=0,curY=0;
-  window.addEventListener('pointermove',function(e){
-    ptrX=(e.clientX/Math.max(1,w)-0.5)*2;
-    ptrY=(e.clientY/Math.max(1,h)-0.5)*2;
-  },{passive:true});
-
-  function drawPortal(px,py,rad,sec,c1,c2,c3,dir){
-    ctx.save();
-    ctx.translate(px,py);
-
-    // 1. Deep volumetric gravitational corona
-    var halo=ctx.createRadialGradient(0,0,rad*0.2,0,0,rad*2.1);
-    halo.addColorStop(0,'rgba('+c1+',0.24)');
-    halo.addColorStop(0.38,'rgba('+c2+',0.12)');
-    halo.addColorStop(0.7,'rgba('+c3+',0.05)');
-    halo.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=halo;
-    ctx.beginPath();ctx.arc(0,0,rad*2.1,0,Math.PI*2);ctx.fill();
-
-    // 2. Continuous 5-arm logarithmic accretion disk
-    ctx.save();
-    ctx.scale(1,0.54);
-    for(var arm=0;arm<5;arm++){
-      var baseA=arm*(Math.PI*2/5)+sec*0.26*dir;
-      ctx.beginPath();
-      for(var st=0;st<=42;st++){
-        var frac=st/42;
-        var ang=baseA+frac*4.2*dir;
-        var rr=rad*(0.40+frac*0.95);
-        var x=Math.cos(ang)*rr,y=Math.sin(ang)*rr;
-        if(st===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-      }
-      var sg=ctx.createRadialGradient(0,0,rad*0.38,0,0,rad*1.36);
-      sg.addColorStop(0,'rgba(255,245,215,0.55)');
-      sg.addColorStop(0.3,'rgba('+c1+',0.42)');
-      sg.addColorStop(0.7,'rgba('+c2+',0.18)');
-      sg.addColorStop(1,'rgba('+c2+',0)');
-      ctx.strokeStyle=sg;
-      ctx.lineWidth=arm%2===0?1.9:1.1;
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 3. Gravitational lensing top/bottom bent light arcs
-    ctx.save();
-    ctx.rotate(-0.20*dir);
-    var lg1=ctx.createRadialGradient(0,0,rad*0.36,0,0,rad*0.86);
-    lg1.addColorStop(0,'rgba(255,246,220,0.55)');
-    lg1.addColorStop(0.45,'rgba('+c1+',0.26)');
-    lg1.addColorStop(1,'rgba('+c2+',0)');
-    ctx.strokeStyle=lg1;ctx.lineWidth=2.6;
-    ctx.beginPath();ctx.ellipse(0,-rad*0.06,rad*0.56,rad*0.44,0,Math.PI*1.10,Math.PI*1.90);ctx.stroke();
-    ctx.beginPath();ctx.ellipse(0,rad*0.08,rad*0.52,rad*0.38,0,Math.PI*0.12,Math.PI*0.88);ctx.stroke();
-    ctx.restore();
-
-    // 4. Clipped Parallel-Universe Window inside event horizon (nebula + ringed exoplanet + micro-stars)
-    var hr=rad*0.40;
-    ctx.save();
-    ctx.beginPath();ctx.arc(0,0,hr,0,Math.PI*2);ctx.clip();
-    var ubg=ctx.createRadialGradient(-hr*0.25,-hr*0.25,1,0,0,hr*1.25);
-    ubg.addColorStop(0,'rgba('+c3+',0.92)');
-    ubg.addColorStop(0.55,'rgba(14,18,38,0.97)');
-    ubg.addColorStop(1,'rgba(4,6,12,1)');
-    ctx.fillStyle=ubg;ctx.fillRect(-hr,-hr,hr*2,hr*2);
-    // Micro-stars inside parallel universe
-    var ms=[[-0.45,-0.35,1.0],[0.38,-0.42,0.8],[-0.20,0.48,0.9],[0.48,0.32,0.7],[-0.55,0.12,0.7]];
-    for(var m=0;m<ms.length;m++){
-      ctx.fillStyle='rgba(255,248,225,0.85)';
-      ctx.beginPath();ctx.arc(hr*ms[m][0],hr*ms[m][1],ms[m][2],0,Math.PI*2);ctx.fill();
-    }
-    // Mini ringed exoplanet inside portal
-    ctx.save();
-    ctx.translate(hr*0.16,hr*0.12);
-    ctx.rotate(-0.35);
-    ctx.strokeStyle='rgba('+c1+',0.65)';ctx.lineWidth=1.1;
-    ctx.beginPath();ctx.ellipse(0,0,hr*0.48,hr*0.14,0,Math.PI,Math.PI*2);ctx.stroke();
-    var epg=ctx.createRadialGradient(-hr*0.08,-hr*0.08,1,0,0,hr*0.24);
-    epg.addColorStop(0,'rgba(255,244,210,0.95)');epg.addColorStop(1,'rgba('+c2+',0.85)');
-    ctx.fillStyle=epg;ctx.beginPath();ctx.arc(0,0,hr*0.23,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.ellipse(0,0,hr*0.48,hr*0.14,0,0,Math.PI);ctx.stroke();
-    ctx.restore();
-    ctx.restore();
-
-    // 5. Crisp photon ring around horizon
-    ctx.strokeStyle='rgba(255,246,220,0.78)';
-    ctx.lineWidth=1.4;
-    ctx.beginPath();ctx.arc(0,0,hr,0,Math.PI*2);ctx.stroke();
-
-    // 6. Dual orbiting satellites with continuous fading arc tails
-    for(var sat=0;sat<2;sat++){
-      var oAng=sec*(0.62-sat*0.22)*(sat===0?dir:-dir)+sat*2.4;
-      var orbitR=rad*(0.92+sat*0.16);
-      ctx.save();
-      ctx.scale(1,0.54);
-      for(var seg=0;seg<12;seg++){
-        var dA=sat===0?dir:-dir;
-        var a1=oAng-seg*0.08*dA,a2=oAng-(seg+1)*0.08*dA;
-        ctx.strokeStyle='rgba('+(sat===0?c1:c2)+','+((1-seg/12)*0.48).toFixed(2)+')';
-        ctx.lineWidth=1.7*(1-seg/14);
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a1)*orbitR,Math.sin(a1)*orbitR);
-        ctx.lineTo(Math.cos(a2)*orbitR,Math.sin(a2)*orbitR);
-        ctx.stroke();
-      }
-      ctx.fillStyle='rgba(255,248,228,0.94)';
-      ctx.beginPath();ctx.arc(Math.cos(oAng)*orbitR,Math.sin(oAng)*orbitR,sat===0?2.2:1.6,0,Math.PI*2);ctx.fill();
-      ctx.restore();
-    }
-
-    ctx.restore();
-  }
-
-  function draw(t){
-    if(document.hidden){raf=0;return;}
-    var dt=lastT?Math.min(40,t-lastT):16;lastT=t;
-    curX+=(ptrX-curX)*0.05;curY+=(ptrY-curY)*0.05;
     ctx.clearRect(0,0,w,h);
-    ctx.drawImage(bg,0,0,w,h);
-    var sec=t*0.001;
-
-    // Detailed Multiverse Portals (clear of galaxy, moon, and ringed planet)
-    drawPortal(w*0.82+curX*14,h*0.75+curY*10,w<640?44:66,sec,'229,197,125','115,172,248','68,48,122',1);
-    drawPortal(w*0.52-curX*10,h*0.14-curY*8,w<640?28:42,sec,'138,205,255','198,162,92','24,72,108',-1);
 
     for(var i=0;i<stars.length;i++){
       var s=stars[i];
-      if(!reduced){
-        s.y+=s.vy*(dt/16);
-        if(s.y<-4){s.y=h+4;s.x=Math.random()*w;}
-      }
-      var sx=s.x+curX*(s.r*9),sy=s.y+curY*(s.r*9);
-      var alpha=reduced?s.a:s.a*(0.55+0.45*Math.sin(sec*s.tw+s.ph));
-      ctx.fillStyle='rgba('+s.col+','+alpha.toFixed(3)+')';
-      ctx.beginPath();ctx.arc(sx,sy,s.r,0,Math.PI*2);ctx.fill();
+      var tw=reduced?1:(0.55+0.45*Math.sin(sec*s.sp+s.ph));
+      ctx.fillStyle='rgba('+s.c[0]+','+s.c[1]+','+s.c[2]+','+(s.a*tw).toFixed(3)+')';
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fill();
     }
 
-    // Quantum constellation threads between nearby flares
-    ctx.lineWidth=0.6;
-    for(var a=0;a<flares.length;a++){
-      var fa1=flares[a];
-      for(var b=a+1;b<flares.length;b++){
-        var fa2=flares[b];
-        var dx=fa1.x-fa2.x,dy=fa1.y-fa2.y;
-        var d2=dx*dx+dy*dy;
-        if(d2<28000){
-          var la=(1-d2/28000)*0.11;
-          ctx.strokeStyle='rgba(200,164,93,'+la.toFixed(3)+')';
-          ctx.beginPath();
-          ctx.moveTo(fa1.x+curX*12,fa1.y+curY*12);
-          ctx.lineTo(fa2.x+curX*12,fa2.y+curY*12);
-          ctx.stroke();
-        }
-      }
-    }
-
-    for(var f=0;f<flares.length;f++){
-      var fl=flares[f];
-      var fa=reduced?fl.a:fl.a*(0.45+0.55*Math.sin(sec*fl.tw+fl.ph));
-      var fs=reduced?fl.size:fl.size*(0.85+0.15*Math.sin(sec*fl.tw+fl.ph));
-      drawStarFlare(fl.x+curX*12,fl.y+curY*12,fs,fl.col,fa);
+    for(var j=0;j<flares.length;j++){
+      var f=flares[j];
+      var ftw=reduced?0.8:(0.5+0.5*Math.sin(sec*f.sp+f.ph));
+      drawFlare(f,ftw);
     }
 
     if(!reduced){
-      spawnMeteor();
-      for(var m=meteors.length-1;m>=0;m--){
-        var mt=meteors[m];
-        mt.x+=mt.vx*(dt/16);mt.y+=mt.vy*(dt/16);mt.life+=dt/16;
-        var p=mt.life/mt.max;
-        if(p>=1){meteors.splice(m,1);continue;}
-        var op=(1-p)*0.88;
-        var g=ctx.createLinearGradient(mt.x,mt.y,mt.x-mt.vx*15,mt.y-mt.vy*15);
-        g.addColorStop(0,'rgba(255,248,230,'+op.toFixed(3)+')');
-        g.addColorStop(0.35,'rgba('+mt.col+','+(op*0.6).toFixed(3)+')');
-        g.addColorStop(1,'rgba('+mt.col+',0)');
-        ctx.strokeStyle=g;ctx.lineWidth=1.7;
-        ctx.beginPath();ctx.moveTo(mt.x,mt.y);ctx.lineTo(mt.x-mt.vx*15,mt.y-mt.vy*15);ctx.stroke();
-        drawStarFlare(mt.x,mt.y,4.2,mt.col,op);
+      if(Math.random()<dt*0.35)spawnMeteor();
+      for(var k=meteors.length-1;k>=0;k--){
+        var m=meteors[k];
+        m.life+=dt;
+        m.x+=m.vx*dt;
+        m.y+=m.vy*dt;
+        if(m.life>=m.maxLife){meteors.splice(k,1);continue;}
+        var p=m.life/m.maxLife;
+        var alpha=Math.sin(p*Math.PI)*0.85;
+        var mag=Math.hypot(m.vx,m.vy)||1;
+        var tx=m.x-(m.vx/mag)*m.len;
+        var ty=m.y-(m.vy/mag)*m.len;
+        var g=ctx.createLinearGradient(m.x,m.y,tx,ty);
+        g.addColorStop(0,'rgba(255,255,255,'+alpha.toFixed(3)+')');
+        g.addColorStop(0.35,'rgba(165,243,252,'+(alpha*0.65).toFixed(3)+')');
+        g.addColorStop(1,'rgba(165,243,252,0)');
+        ctx.strokeStyle=g;
+        ctx.lineWidth=1.6;
+        ctx.beginPath();
+        ctx.moveTo(m.x,m.y);
+        ctx.lineTo(tx,ty);
+        ctx.stroke();
       }
       raf=requestAnimationFrame(draw);
+    }else{
+      raf=0;
     }
   }
-  resize();
+
+  resize(true);
   if(reduced){draw(0);}else{raf=requestAnimationFrame(draw);}
   var rto;
-  window.addEventListener('resize',function(){clearTimeout(rto);rto=setTimeout(function(){resize();if(reduced)draw(0);},150);});
+  window.addEventListener('resize',function(){clearTimeout(rto);rto=setTimeout(function(){resize(false);if(reduced)draw(0);},180);});
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&!reduced&&!raf){lastT=0;raf=requestAnimationFrame(draw);}});
 })();
 </script>
