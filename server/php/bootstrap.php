@@ -547,10 +547,16 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .topbar { padding: 10px 16px; }
     .content { padding: 18px 16px; }
   }
-  .lang-switch { display: inline-flex; align-items: center; padding: 2px; border-radius: 999px; border: 1px solid var(--border); background: rgba(12, 17, 32, 0.72); flex-shrink: 0; }
-  .lang-btn { border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; letter-spacing: 0.4px; transition: background-color 0.15s ease, color 0.15s ease; }
+  .lang-switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(12, 17, 32, 0.78); backdrop-filter: blur(8px); flex-shrink: 0; }
+  .lang-switch::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); box-shadow: 0 2px 10px rgba(245, 196, 81, 0.35); transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease; z-index: 0; pointer-events: none; }
+  .lang-switch[data-lang="vi"]::before { transform: translateX(100%); }
+  .lang-switch:hover::before { box-shadow: 0 2px 14px rgba(245, 196, 81, 0.5); }
+  .lang-btn { position: relative; z-index: 1; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 4px 10px; min-width: 34px; text-align: center; border-radius: 999px; cursor: pointer; letter-spacing: 0.4px; transition: color 0.25s ease, transform 0.15s ease; -webkit-tap-highlight-color: transparent; }
   .lang-btn:hover { color: var(--text); }
-  .lang-btn.active { background: linear-gradient(135deg, var(--gold-hov), var(--gold)); color: #0B0D11; }
+  .lang-btn:active { transform: scale(0.92); }
+  .lang-btn.active { background: transparent; color: #0B0D11; }
+  @keyframes nkLangSwap { 0% { opacity: 0.55; transform: translateY(2px); } 100% { opacity: 1; transform: translateY(0); } }
+  .nk-lang-swap { animation: nkLangSwap 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
 </style>
 </head>
 <body>
@@ -729,7 +735,7 @@ function nk_brand_svg(): string {
 }
 
 function nk_lang_switcher_html(): string {
-    return '<div class="lang-switch" role="group" aria-label="Language">'
+    return '<div class="lang-switch" data-lang="en" role="group" aria-label="Language">'
         . '<button type="button" class="lang-btn" data-nk-lang="en">EN</button>'
         . '<button type="button" class="lang-btn" data-nk-lang="vi">VI</button>'
         . '</div>';
@@ -955,13 +961,24 @@ function nk_render_i18n_script(): void {
   var origHtml=new WeakMap();
   var origPh=new WeakMap();
   function norm(s){return s.replace(/\s+/g,' ').trim();}
-  function applyLang(lang){
+  function applyLang(lang, animate){
+    var prev=document.documentElement.lang;
     try{localStorage.setItem('nk_lang',lang);}catch(e){}
     document.cookie='nk_lang='+lang+'; path=/; max-age=31536000; SameSite=Lax';
     document.documentElement.lang=lang;
+    document.querySelectorAll('.lang-switch').forEach(function(sw){
+      sw.setAttribute('data-lang',lang);
+    });
     document.querySelectorAll('[data-nk-lang]').forEach(function(b){
       b.classList.toggle('active',b.getAttribute('data-nk-lang')===lang);
     });
+    if(animate && prev && prev!==lang){
+      document.querySelectorAll('main, .hero, .auth-card').forEach(function(el){
+        el.classList.remove('nk-lang-swap');
+        void el.offsetWidth;
+        el.classList.add('nk-lang-swap');
+      });
+    }
     document.querySelectorAll('.card p, .faq-body').forEach(function(el){
       if(!origHtml.has(el))origHtml.set(el,el.innerHTML);
       var key=norm(el.getAttribute('data-en-txt')||el.textContent);
@@ -1002,12 +1019,12 @@ function nk_render_i18n_script(): void {
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-nk-lang]');
     if(!b)return;
-    applyLang(b.getAttribute('data-nk-lang'));
+    applyLang(b.getAttribute('data-nk-lang'),true);
   });
   if(document.readyState==='loading'){
-    document.addEventListener('DOMContentLoaded',function(){applyLang(getLang());});
+    document.addEventListener('DOMContentLoaded',function(){applyLang(getLang(),false);});
   }else{
-    applyLang(getLang());
+    applyLang(getLang(),false);
   }
 })();
 </script>
