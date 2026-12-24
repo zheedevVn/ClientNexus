@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!nk_verify_csrf()) {
         $err = 'Invalid security token.';
     } else {
-        $act = (string)($_GET['act'] ?? $_POST['form_action'] ?? '');
+        $act = (string)($_POST['form_action'] ?? $_GET['act'] ?? '');
         $ip  = nk_client_ip_web();
 
         if ($act === 'update_profile') {
