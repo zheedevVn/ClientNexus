@@ -174,23 +174,70 @@ nk_render_app_shell_start('dashboard', 'Dashboard Overview', $payload_count);
     </form>
   </div>
 
-  <div class="card">
-    <h3>Desktop Client Quick Sync</h3>
-    <p style="margin-bottom:14px;">Launch <span class="mono">NexusKing.exe</span> and authenticate using either your License Key or <span class="mono">username:password</span>:</p>
-    <div style="background:var(--editor);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:12.5px;" class="mono">
-      Host: https://client.mmovn.space<br>
-      Key : <?= htmlspecialchars($current_user['license_key']) ?><br>
-      Auth: <?= htmlspecialchars($current_user['username']) ?>:&lt;your_password&gt;
+  <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
+        <h3 style="margin:0;">Desktop Client Quick Sync</h3>
+        <span class="pill pill-ok" style="font-size:11px;padding:3px 9px;"><span class="dot"></span><span>TLS 1.3</span></span>
+      </div>
+      <p style="margin-bottom:14px;">Launch <span class="mono">NexusKing.exe</span> and authenticate using your License Key:</p>
+
+      <div style="background:var(--editor);border:1px solid var(--border);border-radius:10px;padding:4px 14px;">
+        <div class="kv" style="padding:9px 0;">
+          <span class="k">Portal Host</span>
+          <span class="v mono" style="font-size:12.5px;">https://client.mmovn.space</span>
+        </div>
+        <div class="kv" style="padding:9px 0;align-items:center;">
+          <span class="k">License Key</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
+            <span id="nkSyncKey" class="v mono" style="font-size:12.5px;color:var(--gold);overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($current_user['license_key']) ?></span>
+            <button type="button" id="nkCopySyncKey" class="icon-btn" style="padding:3px 8px;font-size:11px;" title="Copy License Key">Copy</button>
+          </span>
+        </div>
+        <div class="kv" style="padding:9px 0;">
+          <span class="k">Auth Mode</span>
+          <span class="v" style="font-size:12.5px;">License Key Only</span>
+        </div>
+      </div>
     </div>
-    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-      <a href="/client/download/latest" class="btn btn-sm">Download NexusKing.exe</a>
-      <a href="/client/user/payloads" class="btn btn-outline btn-sm">Browse Payloads</a>
-      <a href="/client/user/plans" class="btn btn-outline btn-sm">Plans &amp; Billing</a>
-      <a href="/client/user/security" class="btn btn-outline btn-sm">Security Logs</a>
-      <a href="/client/user/settings" class="btn btn-outline btn-sm">Settings</a>
-      <?php if ($is_admin): ?><a href="/client/admin/overview" class="btn btn-outline btn-sm" style="border-color:var(--gold);color:var(--gold);">Admin Console</a><?php endif; ?>
+
+    <div style="display:grid;gap:10px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+        <a href="/client/download/latest" class="btn btn-sm" style="width:100%;padding:10px 14px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download NexusKing.exe</span>
+        </a>
+        <a href="/client/user/payloads" class="btn btn-outline btn-sm" style="width:100%;padding:10px 14px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>Browse Payloads</span>
+        </a>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(<?= $is_admin ? 4 : 3 ?>,minmax(0,1fr));gap:8px;">
+        <a href="/client/user/plans" class="icon-btn" style="justify-content:center;padding:8px 6px;border-radius:8px;background:rgba(255,255,255,0.025);border-color:var(--border-soft);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Plans &amp; Billing</a>
+        <a href="/client/user/security" class="icon-btn" style="justify-content:center;padding:8px 6px;border-radius:8px;background:rgba(255,255,255,0.025);border-color:var(--border-soft);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Security Logs</a>
+        <a href="/client/user/settings" class="icon-btn" style="justify-content:center;padding:8px 6px;border-radius:8px;background:rgba(255,255,255,0.025);border-color:var(--border-soft);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Settings</a>
+        <?php if ($is_admin): ?><a href="/client/admin/overview" class="icon-btn" style="justify-content:center;padding:8px 6px;border-radius:8px;background:rgba(200,164,93,0.08);border-color:rgba(200,164,93,0.3);color:var(--gold);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Admin</a><?php endif; ?>
+      </div>
     </div>
   </div>
 </div>
+<script>
+(function(){
+  var btn=document.getElementById('nkCopySyncKey'), key=document.getElementById('nkSyncKey');
+  if(!btn||!key)return;
+  btn.addEventListener('click',function(){
+    var txt=key.textContent.trim();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        var old=btn.textContent;
+        btn.textContent='Copied';
+        btn.style.color='var(--ok)';
+        setTimeout(function(){btn.textContent=old;btn.style.color='';},1600);
+      });
+    }
+  });
+})();
+</script>
 <?php
 nk_render_app_shell_end();
