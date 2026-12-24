@@ -151,7 +151,7 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
       </div>
 
       <div id="nkQrBox" style="margin-top:14px;padding:16px;border-radius:10px;background:var(--editor);border:1px solid var(--border);display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;">
-        <img id="nkQrImg" src="https://img.vietqr.io/image/MB-0899256226-compact2.png?amount=230000&addInfo=NK-<?= urlencode($current_user['username']) ?>&accountName=HO%20DUC%20MINH" alt="MB Bank VietQR" style="width:184px;height:184px;max-width:100%;border-radius:10px;background:#fff;padding:6px;flex-shrink:0;">
+        <img id="nkQrImg" src="https://img.vietqr.io/image/MB-0899256226-qr_only.svg?amount=230000&addInfo=NK-<?= urlencode($current_user['username']) ?>&accountName=HO%20DUC%20MINH" alt="MB Bank VietQR" style="width:184px;height:184px;max-width:100%;border-radius:10px;background:#fff;padding:6px;flex-shrink:0;">
         <div style="flex:1 1 240px;min-width:0;width:100%;">
           <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);font-weight:700;margin-bottom:4px;">MB Bank Transfer</div>
           <div class="kv" style="padding:5px 0;"><span class="k">Account Name</span><span class="v" style="white-space:nowrap;">HO DUC MINH</span></div>
@@ -211,7 +211,7 @@ function nkUpdateQr(){
   var amt=tier.value==='Ultimate'?510000:230000;
   var amtFmt=tier.value==='Ultimate'?'510,000 VND':'230,000 VND';
   var memo='NK-<?= rawurlencode($current_user['username']) ?>';
-  if(img)img.src='https://img.vietqr.io/image/MB-0899256226-compact2.png?amount='+amt+'&addInfo='+memo+'&accountName=HO%20DUC%20MINH';
+  if(img)img.src='https://img.vietqr.io/image/MB-0899256226-qr_only.svg?amount='+amt+'&addInfo='+memo+'&accountName=HO%20DUC%20MINH';
   if(amtEl)amtEl.textContent=amtFmt;
 }
 function nkSelectPlan(tier){
