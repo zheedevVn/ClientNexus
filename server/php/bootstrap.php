@@ -156,9 +156,9 @@ function nk_captcha_html(): string {
 
     return '<div style="margin-top:14px;">'
          . '<label for="nkCaptcha" style="margin-top:0;">Security Verification</label>'
-         . '<div style="display:flex;gap:10px;align-items:center;">'
-         . '<img src="data:image/svg+xml;base64,' . $b64 . '" alt="Security Captcha" style="height:42px;width:144px;border-radius:6px;border:1px solid var(--border);flex-shrink:0;">'
-         . '<div class="input-wrap" style="flex:1;margin:0;"><input id="nkCaptcha" type="text" name="nk_captcha" maxlength="8" placeholder="Enter code" autocomplete="off" style="padding-left:12px;text-transform:uppercase;letter-spacing:2px;font-family:JetBrains Mono,monospace;" required></div>'
+         . '<div style="display:flex;gap:10px;align-items:center;min-width:0;width:100%;">'
+         . '<img src="data:image/svg+xml;base64,' . $b64 . '" alt="Security Captcha" style="height:42px;width:136px;max-width:44%;object-fit:contain;border-radius:6px;border:1px solid var(--border);flex-shrink:0;">'
+         . '<div class="input-wrap" style="flex:1;min-width:0;margin:0;"><input id="nkCaptcha" type="text" name="nk_captcha" maxlength="8" placeholder="Enter code" autocomplete="off" style="padding-left:12px;text-transform:uppercase;letter-spacing:1.5px;font-family:JetBrains Mono,monospace;" required></div>'
          . '</div></div>';
 }
 
@@ -456,17 +456,18 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .reveal { opacity: 1; transform: none; transition: none; transition-delay: 0s !important; }
   }
   label { display: block; font-size: 12.5px; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
-  input[type="text"], input[type="email"], input[type="password"], select, textarea { width: 100%; padding: 11px 13px; border-radius: var(--radius); background: var(--editor); border: 1px solid var(--border); color: var(--text); font-size: 14px; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  input[type="text"], input[type="email"], input[type="password"], select, textarea { width: 100%; max-width: 100%; min-width: 0; padding: 11px 13px; border-radius: var(--radius); background: var(--editor); border: 1px solid var(--border); color: var(--text); font-size: 16px; line-height: 1.4; outline: none; transition: border-color 0.18s ease, box-shadow 0.18s ease; }
   input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200,164,93,0.14); }
-  .input-wrap { position: relative; display: flex; align-items: center; }
+  input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px var(--editor) inset !important; -webkit-text-fill-color: var(--text) !important; caret-color: var(--text); transition: background-color 5000s ease-in-out 0s; }
+  .input-wrap { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
   .input-wrap input { padding-left: 38px; }
   .input-wrap.has-toggle input { padding-right: 40px; }
   .input-icon { position: absolute; left: 12px; width: 16px; height: 16px; color: var(--dim); pointer-events: none; display: grid; place-items: center; transition: color 0.15s ease; }
   .input-wrap:focus-within .input-icon { color: var(--gold); }
   .pw-toggle { position: absolute; right: 8px; width: 28px; height: 28px; border: none; background: transparent; color: var(--muted); border-radius: 5px; display: grid; place-items: center; cursor: pointer; transition: color 0.15s ease, background-color 0.15s ease; }
   .pw-toggle:hover { color: var(--text); background: rgba(255,255,255,0.05); }
-  .auth-wrap { max-width: 440px; margin: 0 auto; min-height: calc(100vh - 68px); display: flex; flex-direction: column; justify-content: center; padding: 36px 20px 56px; }
-  .auth-card { background: rgba(15, 19, 28, 0.92); border: 1px solid var(--border); border-radius: 12px; padding: 30px 28px 24px; box-shadow: 0 24px 64px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.05); }
+  .auth-wrap { width: 100%; max-width: 440px; margin: 0 auto; min-height: calc(100vh - 68px); display: flex; flex-direction: column; justify-content: center; padding: 36px 20px 56px; }
+  .auth-card { width: 100%; max-width: 100%; min-width: 0; background: rgba(15, 19, 28, 0.92); border: 1px solid var(--border); border-radius: 12px; padding: 30px 28px 24px; box-shadow: 0 24px 64px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.05); }
   .auth-head { display: flex; align-items: center; gap: 14px; padding-bottom: 18px; margin-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
   .auth-title { font-family: "Space Grotesk", "Inter", sans-serif; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
   .auth-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
