@@ -309,8 +309,15 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   h1, h2, h3, .brand, .sec-title, .metric-val, .price-num {
     font-family: "Space Grotesk", "Inter", -apple-system, sans-serif;
   }
-  #nkCosmosBg { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 0; pointer-events: none; background: #070A15 url('/assets/cosmos-bg.webp') center center / cover no-repeat; transform: translateZ(0); }
+  @keyframes nkCosmosDrift {
+    0%   { transform: translate3d(-1.5%, -1.5%, 0) scale(1.08) rotate(-0.8deg); }
+    33%  { transform: translate3d(1.8%, -0.8%, 0) scale(1.13) rotate(0.6deg); }
+    66%  { transform: translate3d(-0.8%, 1.6%, 0) scale(1.11) rotate(1.1deg); }
+    100% { transform: translate3d(-1.5%, -1.5%, 0) scale(1.08) rotate(-0.8deg); }
+  }
+  #nkCosmosBg { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 0; pointer-events: none; background: #070A15 url('/assets/cosmos-bg.webp') center center / cover no-repeat; transform-origin: center center; will-change: transform; animation: nkCosmosDrift 32s ease-in-out infinite; }
   #nkCosmos { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 0; pointer-events: none; display: block; transform: translateZ(0); }
+  @media (prefers-reduced-motion: reduce) { #nkCosmosBg { animation: none; transform: translateZ(0); } }
   main, footer, .app-shell { position: relative; z-index: 1; }
   a { color: inherit; text-decoration: none; }
   code, .mono { font-family: "JetBrains Mono", Consolas, "Cascadia Code", monospace; }
@@ -567,7 +574,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   var c=document.getElementById('nkCosmos');
   if(!c||!c.getContext)return;
   var ctx=c.getContext('2d');
-  var w=0,h=0,dpr=1,stars=[],flares=[],meteors=[],raf=0,lastT=0;
+  var w=0,h=0,dpr=1,stars=[],flares=[],meteors=[],nebulas=[],raf=0,lastT=0;
   var reduced=false;
   try{reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 
@@ -585,58 +592,69 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     ctx.setTransform(dpr,0,0,dpr,0,0);
 
     var area=w*h;
-    var count=Math.min(110,Math.max(45,Math.floor(area/16000)));
+    var count=Math.min(130,Math.max(55,Math.floor(area/13500)));
     stars=[];
-    var tints=[[248,250,252],[226,232,240],[191,219,254],[221,214,254],[165,243,252]];
+    var tints=[[248,250,252],[226,232,240],[191,219,254],[221,214,254],[165,243,252],[253,230,138]];
     for(var i=0;i<count;i++){
       var col=tints[i%tints.length];
+      var depth=0.3+Math.random()*0.95;
       stars.push({
         x:Math.random()*w,
         y:Math.random()*h,
-        r:0.6+Math.random()*1.3,
-        a:0.25+Math.random()*0.65,
-        sp:0.6+Math.random()*1.8,
+        vx:(4+Math.random()*9)*depth,
+        vy:(-2.5-Math.random()*5.5)*depth,
+        r:(0.65+Math.random()*1.35)*depth,
+        a:0.3+Math.random()*0.65,
+        sp:0.8+Math.random()*1.9,
         ph:Math.random()*Math.PI*2,
         c:col
       });
     }
 
-    var flareCount=Math.min(18,Math.max(8,Math.floor(area/95000)));
+    var flareCount=Math.min(20,Math.max(9,Math.floor(area/85000)));
     flares=[];
     for(var j=0;j<flareCount;j++){
       var fc=tints[j%tints.length];
       flares.push({
         x:Math.random()*w,
         y:Math.random()*h,
-        s:5+Math.random()*8,
-        a:0.35+Math.random()*0.5,
-        sp:0.8+Math.random()*1.4,
+        vx:3+Math.random()*5,
+        vy:-2-Math.random()*3.5,
+        s:5+Math.random()*8.5,
+        a:0.4+Math.random()*0.5,
+        sp:0.9+Math.random()*1.6,
         ph:Math.random()*Math.PI*2,
         c:fc
       });
     }
+
+    nebulas=[
+      {bx:0.25,by:0.32,rx:0.14,ry:0.10,r:Math.max(w,h)*0.34,sp:0.18,ph:0.0,col:'rgba(56,189,248,0.09)'},
+      {bx:0.74,by:0.28,rx:0.12,ry:0.11,r:Math.max(w,h)*0.32,sp:0.14,ph:2.1,col:'rgba(167,139,250,0.10)'},
+      {bx:0.52,by:0.72,rx:0.15,ry:0.09,r:Math.max(w,h)*0.30,sp:0.16,ph:4.2,col:'rgba(245,196,81,0.07)'}
+    ];
   }
 
   function spawnMeteor(){
-    if(meteors.length>=2)return;
-    var fromRight=Math.random()>0.35;
-    var sx=fromRight?(w*0.35+Math.random()*w*0.75):(Math.random()*w*0.65);
+    if(meteors.length>=3)return;
+    var fromRight=Math.random()>0.3;
+    var sx=fromRight?(w*0.3+Math.random()*w*0.8):(Math.random()*w*0.65);
     var sy=-20+Math.random()*h*0.35;
-    var speed=650+Math.random()*450;
+    var speed=680+Math.random()*460;
     var ang=fromRight?(Math.PI*0.78+Math.random()*0.12):(Math.PI*0.22-Math.random()*0.12);
     meteors.push({
       x:sx,y:sy,
       vx:Math.cos(ang)*speed,
       vy:Math.sin(ang)*speed,
-      len:70+Math.random()*90,
+      len:80+Math.random()*95,
       life:0,
       maxLife:0.75+Math.random()*0.55
     });
   }
 
   function drawFlare(f,tw){
-    var alpha=f.a*(0.55+0.45*tw);
-    var s=f.s*(0.85+0.2*tw);
+    var alpha=f.a*(0.5+0.5*tw);
+    var s=f.s*(0.82+0.25*tw);
     var col='rgba('+f.c[0]+','+f.c[1]+','+f.c[2]+','+alpha.toFixed(3)+')';
     ctx.save();
     ctx.translate(f.x,f.y);
@@ -646,9 +664,9 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     ctx.moveTo(-s,0); ctx.lineTo(s,0);
     ctx.moveTo(0,-s); ctx.lineTo(0,s);
     ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,'+Math.min(1,alpha*1.2).toFixed(3)+')';
+    ctx.fillStyle='rgba(255,255,255,'+Math.min(1,alpha*1.25).toFixed(3)+')';
     ctx.beginPath();
-    ctx.arc(0,0,1.4,0,Math.PI*2);
+    ctx.arc(0,0,1.5,0,Math.PI*2);
     ctx.fill();
     ctx.restore();
   }
@@ -661,9 +679,31 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
 
     ctx.clearRect(0,0,w,h);
 
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    for(var n=0;n<nebulas.length;n++){
+      var nb=nebulas[n];
+      var nx=(nb.bx+Math.cos(sec*nb.sp+nb.ph)*nb.rx)*w;
+      var ny=(nb.by+Math.sin(sec*nb.sp*0.85+nb.ph)*nb.ry)*h;
+      var g=ctx.createRadialGradient(nx,ny,0,nx,ny,nb.r);
+      g.addColorStop(0,nb.col);
+      g.addColorStop(0.55,nb.col.replace(/[\d.]+\)$/,'0.03)'));
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g;
+      ctx.beginPath();
+      ctx.arc(nx,ny,nb.r,0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+
     for(var i=0;i<stars.length;i++){
       var s=stars[i];
-      var tw=reduced?1:(0.55+0.45*Math.sin(sec*s.sp+s.ph));
+      if(!reduced){
+        s.x+=s.vx*dt; s.y+=s.vy*dt;
+        if(s.x>w+4)s.x=-4;
+        if(s.y<-4)s.y=h+4;
+      }
+      var tw=reduced?1:(0.5+0.5*Math.sin(sec*s.sp+s.ph));
       ctx.fillStyle='rgba('+s.c[0]+','+s.c[1]+','+s.c[2]+','+(s.a*tw).toFixed(3)+')';
       ctx.beginPath();
       ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
@@ -672,12 +712,17 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
 
     for(var j=0;j<flares.length;j++){
       var f=flares[j];
-      var ftw=reduced?0.8:(0.5+0.5*Math.sin(sec*f.sp+f.ph));
+      if(!reduced){
+        f.x+=f.vx*dt; f.y+=f.vy*dt;
+        if(f.x>w+14)f.x=-14;
+        if(f.y<-14)f.y=h+14;
+      }
+      var ftw=reduced?0.8:(0.45+0.55*Math.sin(sec*f.sp+f.ph));
       drawFlare(f,ftw);
     }
 
     if(!reduced){
-      if(Math.random()<dt*0.35)spawnMeteor();
+      if(Math.random()<dt*0.55)spawnMeteor();
       for(var k=meteors.length-1;k>=0;k--){
         var m=meteors[k];
         m.life+=dt;
@@ -685,16 +730,17 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
         m.y+=m.vy*dt;
         if(m.life>=m.maxLife){meteors.splice(k,1);continue;}
         var p=m.life/m.maxLife;
-        var alpha=Math.sin(p*Math.PI)*0.85;
+        var alpha=Math.sin(p*Math.PI)*0.9;
         var mag=Math.hypot(m.vx,m.vy)||1;
         var tx=m.x-(m.vx/mag)*m.len;
         var ty=m.y-(m.vy/mag)*m.len;
-        var g=ctx.createLinearGradient(m.x,m.y,tx,ty);
-        g.addColorStop(0,'rgba(255,255,255,'+alpha.toFixed(3)+')');
-        g.addColorStop(0.35,'rgba(165,243,252,'+(alpha*0.65).toFixed(3)+')');
-        g.addColorStop(1,'rgba(165,243,252,0)');
-        ctx.strokeStyle=g;
-        ctx.lineWidth=1.6;
+        var mg=ctx.createLinearGradient(m.x,m.y,tx,ty);
+        mg.addColorStop(0,'rgba(255,255,255,'+alpha.toFixed(3)+')');
+        mg.addColorStop(0.3,'rgba(165,243,252,'+(alpha*0.7).toFixed(3)+')');
+        mg.addColorStop(0.65,'rgba(245,196,81,'+(alpha*0.35).toFixed(3)+')');
+        mg.addColorStop(1,'rgba(165,243,252,0)');
+        ctx.strokeStyle=mg;
+        ctx.lineWidth=1.8;
         ctx.beginPath();
         ctx.moveTo(m.x,m.y);
         ctx.lineTo(tx,ty);
