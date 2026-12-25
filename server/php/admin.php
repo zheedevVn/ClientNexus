@@ -682,20 +682,19 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       <p style="color:var(--muted);font-size:13px;">No login or account edit events recorded yet.</p>
     <?php else: ?>
       <style>
-        .nk-audit-wrap { border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; background: rgba(12,17,32,0.55); overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .nk-audit-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .nk-audit-tbl thead th { padding: 11px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.65px; color: var(--muted); border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); white-space: nowrap; }
-        .nk-audit-tbl tbody td { padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; white-space: nowrap; }
+        .nk-audit-tbl thead th { padding: 10px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.65px; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+        .nk-audit-tbl tbody td { padding: 12px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; }
         .nk-audit-tbl tbody tr:last-child td { border-bottom: none; }
         .nk-audit-tbl tbody tr { transition: background-color 0.14s ease; }
-        .nk-audit-tbl tbody tr:hover { background: rgba(255,255,255,0.03); }
-        .nk-audit-u { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; color: var(--text); }
-        .nk-audit-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-        .nk-audit-src { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.07); font-size: 11.5px; font-weight: 500; color: var(--muted); }
+        .nk-audit-tbl tbody tr:hover { background: rgba(255,255,255,0.025); }
+        .nk-audit-u { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); }
+        .nk-audit-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .nk-audit-detail { font-size: 12.5px; color: var(--muted); }
         .nk-audit-ip { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
         .nk-audit-tm { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; text-align: right; }
       </style>
-      <div class="nk-audit-wrap">
+      <div class="table-wrap">
         <table class="nk-audit-tbl" id="nkAuditList">
           <thead>
             <tr>
@@ -748,13 +747,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
                 </span>
               </td>
               <td><span class="pill <?= $pill_cls ?>" style="padding:2px 9px;font-size:11px;font-weight:600;"><?= htmlspecialchars($label) ?></span></td>
-              <td>
-                <?php if ($disp_detail !== ''): ?>
-                  <span class="nk-audit-src"><?= htmlspecialchars($disp_detail) ?></span>
-                <?php else: ?>
-                  <span style="color:var(--dim);">—</span>
-                <?php endif; ?>
-              </td>
+              <td class="nk-audit-detail"><?= $disp_detail !== '' ? htmlspecialchars($disp_detail) : '<span style="color:var(--dim);">—</span>' ?></td>
               <td class="nk-audit-ip" title="<?= htmlspecialchars($raw_ip) ?>"><?= $raw_ip !== '' ? htmlspecialchars($disp_ip) : '—' ?></td>
               <td class="nk-audit-tm"><?= gmdate('M j, H:i', (int)$a['created_at']) ?></td>
             </tr>
