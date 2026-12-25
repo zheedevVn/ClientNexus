@@ -748,6 +748,12 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .mob-tab-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; }
     .mob-tab-badge { position: absolute; top: -4px; right: -9px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #E14D58; color: #FFFFFF; font-size: 9.5px; font-weight: 700; line-height: 16px; text-align: center; border: 1.5px solid #0B1020; }
   }
+  .lang-switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(12, 17, 32, 0.78); backdrop-filter: blur(8px); flex-shrink: 0; touch-action: manipulation; }
+  .lang-switch::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); will-change: transform; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0; pointer-events: none; }
+  .lang-switch[data-lang="vi"]::before { transform: translateX(100%); }
+  .lang-btn { position: relative; z-index: 1; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 4px 10px; min-width: 34px; text-align: center; border-radius: 999px; cursor: pointer; letter-spacing: 0.4px; touch-action: manipulation; transition: color 0.22s ease; -webkit-tap-highlight-color: transparent; }
+  .lang-btn:hover { color: var(--text); }
+  .lang-btn.active { background: transparent; color: #0B0D11; }
   @media (max-width: 640px) {
     .nav-inner { padding: 10px 12px; gap: 8px; }
     .brand { font-size: 14.5px; gap: 7px; }
@@ -755,7 +761,9 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .nav-actions { gap: 6px; }
     .nav-actions .pill, .nav-hide-sm { display: none; }
     .nav-actions .btn-sm { padding: 5px 10px; font-size: 11.5px; }
-    .lang-btn { padding: 3px 6px; font-size: 10.5px; }
+    .lang-switch { padding: 2px; }
+    .lang-switch::before { top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); }
+    .lang-btn { padding: 3px 7px; min-width: 26px; font-size: 10px; }
     .nav-toggle { width: 32px; height: 32px; }
     .container { padding: 0 16px; }
     .hero { padding: 28px 0 36px; gap: 24px; }
@@ -774,12 +782,6 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .topbar-ver { display: none; }
     .content { padding: 18px 16px; padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
   }
-  .lang-switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(12, 17, 32, 0.78); backdrop-filter: blur(8px); flex-shrink: 0; touch-action: manipulation; }
-  .lang-switch::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); will-change: transform; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0; pointer-events: none; }
-  .lang-switch[data-lang="vi"]::before { transform: translateX(100%); }
-  .lang-btn { position: relative; z-index: 1; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 4px 10px; min-width: 34px; text-align: center; border-radius: 999px; cursor: pointer; letter-spacing: 0.4px; touch-action: manipulation; transition: color 0.22s ease; -webkit-tap-highlight-color: transparent; }
-  .lang-btn:hover { color: var(--text); }
-  .lang-btn.active { background: transparent; color: #0B0D11; }
 </style>
 </head>
 <body>
