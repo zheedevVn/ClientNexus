@@ -500,10 +500,16 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nav-actions { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .nav-toggle { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; flex-shrink: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   .nav-toggle:active { transform: scale(0.95); }
-  .nav-drawer { display: none; border-top: 1px solid var(--border); background: rgba(11, 16, 30, 0.9); backdrop-filter: blur(12px); padding: 12px 16px 16px; }
-  .nav-drawer.open { display: grid; gap: 6px; }
-  .nav-drawer a { padding: 9px 12px; border-radius: 6px; font-size: 13.5px; color: var(--muted); font-weight: 500; transition: background-color 0.18s ease, color 0.18s ease; }
-  .nav-drawer a:hover { background: var(--surface); color: var(--text); }
+  @keyframes nkDrawerIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .nav-drawer { display: none; border-top: 1px solid var(--border-soft); border-bottom: 1px solid rgba(200,164,93,0.22); background: rgba(9, 13, 27, 0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); padding: 14px 16px 18px; box-shadow: 0 20px 44px rgba(0,0,0,0.55); }
+  .nav-drawer.open { display: grid; gap: 12px; animation: nkDrawerIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+  .nav-drawer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .nav-drawer-item { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 9px; border: 1px solid rgba(140, 172, 240, 0.12); background: rgba(20, 28, 52, 0.45); font-size: 13px; color: var(--text); font-weight: 500; touch-action: manipulation; transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+  .nav-drawer-item:active { transform: scale(0.97); }
+  .nav-drawer-item:hover { background: rgba(30, 42, 76, 0.65); border-color: rgba(200,164,93,0.38); }
+  .nav-drawer-item svg { width: 15px; height: 15px; stroke: var(--gold); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .nav-drawer-item.full { grid-column: 1 / -1; }
+  .nav-drawer-cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius: var(--radius); border: 1px solid transparent; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); color: #0B0D11; }
   .btn:hover { background: linear-gradient(135deg, #E2C587, var(--gold-hov)); transform: translateY(-1px); }
   .btn:active { transform: scale(0.97); }
@@ -1546,30 +1552,55 @@ function nk_render_public_nav(): void {
       </div>
     </div>
     <nav class="nav-drawer" id="nkNavDrawer" aria-label="Mobile Navigation">
-      <a href="/#features">Capabilities</a>
-      <a href="/#workflow">Workflow</a>
-      <a href="/#architecture">Security</a>
-      <a href="/#pricing">Licensing</a>
-      <a href="/#faq">FAQ</a>
-      <?php if ($current_user): ?>
-        <a href="/client/user/dashboard">Dashboard</a>
-        <a href="/client/user/payloads">Payloads</a>
-      <?php else: ?>
-        <a href="/client/auth/login">Sign In</a>
-        <a href="/client/auth/register">Create Account</a>
-      <?php endif; ?>
+      <div class="nav-drawer-grid">
+        <a class="nav-drawer-item" href="/#features">
+          <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Capabilities</span>
+        </a>
+        <a class="nav-drawer-item" href="/#workflow">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Workflow</span>
+        </a>
+        <a class="nav-drawer-item" href="/#architecture">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Security</span>
+        </a>
+        <a class="nav-drawer-item" href="/#pricing">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Licensing</span>
+        </a>
+        <a class="nav-drawer-item full" href="/#faq">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>FAQ</span>
+        </a>
+      </div>
+      <div class="nav-drawer-cta">
+        <?php if ($current_user): ?>
+          <a href="/client/user/dashboard" class="btn btn-sm" style="width:100%;">Dashboard</a>
+          <a href="/client/user/payloads" class="btn btn-outline btn-sm" style="width:100%;">Payloads</a>
+        <?php else: ?>
+          <a href="/client/auth/login" class="btn btn-outline btn-sm" style="width:100%;">Sign In</a>
+          <a href="/client/auth/register" class="btn btn-sm" style="width:100%;">Create Account</a>
+        <?php endif; ?>
+      </div>
     </nav>
   </header>
   <script>
   (function(){
     var t=document.getElementById('nkNavToggle'),d=document.getElementById('nkNavDrawer');
     if(!t||!d)return;
-    t.addEventListener('click',function(){
+    t.addEventListener('click',function(e){
+      e.stopPropagation();
       var o=d.classList.toggle('open');
       t.setAttribute('aria-expanded',o?'true':'false');
     });
     d.querySelectorAll('a').forEach(function(a){
       a.addEventListener('click',function(){d.classList.remove('open');t.setAttribute('aria-expanded','false');});
+    });
+    document.addEventListener('click',function(e){
+      if(d.classList.contains('open')&&!d.contains(e.target)&&!t.contains(e.target)){
+        d.classList.remove('open');t.setAttribute('aria-expanded','false');
+      }
     });
   })();
   </script>
