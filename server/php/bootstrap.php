@@ -957,41 +957,15 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   }
   /* From Uiverse.io by mobinkakei - https://uiverse.io/mobinkakei/proud-ladybug-46
      MIT License, Copyright (c) Aaron Iker - https://codepen.io/aaroniker/pen/omvYNZ */
-  .nk-preloader { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; background: #070A15; transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease; }
-  .nk-preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
-  .nk-shape-loader { --path: rgba(140, 172, 240, 0.36); --dot: #E7C278; --duration: 3s; width: 44px; height: 44px; position: relative; display: inline-block; transform: scale(1.3); }
+  .nk-shape-loader { --path: rgba(140, 172, 240, 0.36); --dot: #E7C278; --duration: 3s; width: 44px; height: 44px; position: relative; display: inline-block; }
   .nk-shape-loader:before { content: ""; width: 6px; height: 6px; border-radius: 50%; position: absolute; display: block; background: var(--dot); box-shadow: 0 0 10px rgba(231, 194, 120, 0.75); top: 37px; left: 19px; transform: translate(-18px, -18px); animation: nkDotRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite; }
   .nk-shape-loader svg { display: block; width: 100%; height: 100%; }
   .nk-shape-loader svg circle { fill: none; stroke: var(--path); stroke-width: 10px; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 150 50 150 50; stroke-dashoffset: 75; animation: nkPathCircle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite; }
   @keyframes nkDotRect { 25% { transform: translate(0, 0); } 50% { transform: translate(18px, -18px); } 75% { transform: translate(0, -36px); } 100% { transform: translate(-18px, -18px); } }
   @keyframes nkPathCircle { 25% { stroke-dashoffset: 125; } 50% { stroke-dashoffset: 175; } 75% { stroke-dashoffset: 225; } 100% { stroke-dashoffset: 275; } }
-  @media (prefers-reduced-motion: reduce) { .nk-preloader { display: none !important; } }
 </style>
 </head>
 <body>
-<div id="nkPreloader" class="nk-preloader" role="status" aria-label="Loading">
-  <div class="nk-shape-loader"><svg viewBox="0 0 80 80"><circle r="32" cy="40" cx="40"></circle></svg></div>
-</div>
-<script>
-(function(){
-  var pl=document.getElementById('nkPreloader');
-  if(!pl)return;
-  var t0=Date.now(), scheduled=false;
-  function hidePl(){
-    if(scheduled||pl.classList.contains('is-done'))return;
-    scheduled=true;
-    var wait=Math.max(0, 900-(Date.now()-t0));
-    setTimeout(function(){ pl.classList.add('is-done'); }, wait);
-  }
-  if(document.readyState==='complete'){ hidePl(); }
-  else{
-    window.addEventListener('load', hidePl);
-    document.addEventListener('DOMContentLoaded', hidePl);
-  }
-  window.addEventListener('pageshow', function(e){ if(e.persisted) pl.classList.add('is-done'); });
-  setTimeout(function(){ pl.classList.add('is-done'); }, 2200);
-})();
-</script>
 <canvas id="nkNebula" aria-hidden="true"></canvas>
 <canvas id="nkCosmos" aria-hidden="true"></canvas>
 <script>
@@ -2294,7 +2268,7 @@ function nk_render_app_shell_end(): void {
         +'<div class="grid-2"><div class="nk-skel-card"><div class="nk-skel nk-skel-line" style="width:45%;height:18px;"></div><div class="nk-skel nk-skel-line" style="width:90%;"></div><div class="nk-skel nk-skel-line" style="width:76%;"></div><div class="nk-skel nk-skel-line" style="width:62%;"></div></div>'
         +'<div class="nk-skel-card"><div class="nk-skel nk-skel-line" style="width:48%;height:18px;"></div><div class="nk-skel nk-skel-line" style="width:88%;"></div><div class="nk-skel nk-skel-line" style="width:72%;"></div><div class="nk-skel nk-skel-line" style="width:55%;"></div></div></div>';
     }else{
-      layer.innerHTML='<div class="nk-spinner-wrap"><div class="nk-spinner" role="status"><span class="sr-only">Loading...</span></div><span>Loading...</span></div>';
+      layer.innerHTML='<div class="nk-spinner-wrap"><div class="nk-shape-loader" role="status"><svg viewBox="0 0 80 80"><circle r="32" cy="40" cx="40"></circle></svg><span class="sr-only">Loading...</span></div><span>Loading...</span></div>';
     }
     el.prepend(layer);
   };
