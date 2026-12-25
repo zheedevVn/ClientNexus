@@ -1064,6 +1064,25 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-sky-switch__cb:checked + .nk-sky-switch__container .nk-sky-switch__moon { transform: translate(0); }
   .nk-sky-switch__cb:checked + .nk-sky-switch__container .nk-sky-switch__clouds { bottom: -4.062em; }
   .nk-sky-switch__cb:checked + .nk-sky-switch__container .nk-sky-switch__stars { top: 50%; transform: translateY(-50%); }
+  /* From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/silly-skunk-16
+     MIT License, Copyright (c) Yaya12085 (Yaya Mohamed) */
+  @keyframes nkCookieIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .nk-cookie-card { position: fixed; left: 18px; bottom: 18px; z-index: 9990; width: 320px; max-width: calc(100vw - 32px); padding: 16px; border-radius: 12px; background: linear-gradient(165deg, rgba(20, 28, 50, 0.92), rgba(11, 16, 32, 0.96)); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid rgba(140, 172, 240, 0.22); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08); animation: nkCookieIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; transition: opacity 0.24s ease, transform 0.24s ease; }
+  .nk-cookie-card.is-out { opacity: 0; transform: translateY(12px); pointer-events: none; }
+  .nk-cookie-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--text); }
+  .nk-cookie-title svg { width: 16px; height: 16px; stroke: var(--gold); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .nk-cookie-desc { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  .nk-cookie-desc a { color: var(--gold); text-decoration: none; }
+  .nk-cookie-desc a:hover { text-decoration: underline; }
+  .nk-cookie-prefs { display: none; margin-top: 10px; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-soft); gap: 8px; font-size: 12px; color: var(--muted); }
+  .nk-cookie-prefs.open { display: grid; }
+  .nk-cookie-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .nk-cookie-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; column-gap: 12px; flex-shrink: 0; }
+  .nk-cookie-pref { font-size: 12px; line-height: 1; color: var(--muted); text-decoration: underline; transition: color 0.2s ease; border: none; background: transparent; cursor: pointer; padding: 4px 0; }
+  .nk-cookie-pref:hover { color: var(--text); }
+  .nk-cookie-accept { font-size: 12px; line-height: 1; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); font-weight: 700; border-radius: 8px; color: #0B0D11; padding: 9px 16px; border: none; cursor: pointer; transition: filter 0.15s ease, transform 0.15s ease; }
+  .nk-cookie-accept:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  @media (max-width: 860px) { .nk-cookie-card { left: 14px; right: 14px; width: auto; bottom: calc(74px + env(safe-area-inset-bottom)); } }
   @media (max-width: 640px) {
     .nav-inner { padding: 10px 12px; gap: 8px; }
     .brand { font-size: 14.5px; gap: 7px; }
@@ -2094,6 +2113,43 @@ function nk_render_i18n_script(): void {
     render();
     return {refresh:render, setPage:function(p){state.page=p;render();}};
   };
+})();
+(function(){
+  try{ if(localStorage.getItem('nk_cookie_consent')) return; }catch(e){ return; }
+  var card=document.createElement('div');
+  card.className='nk-cookie-card';
+  card.setAttribute('role','dialog');
+  card.setAttribute('aria-label','Cookie Notice');
+  card.innerHTML=''
+    +'<span class="nk-cookie-title">'
+    +  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg>'
+    +  '<span>Cookie Notice</span>'
+    +'</span>'
+    +'<p class="nk-cookie-desc">We use cookies to ensure you get the best experience on NexusKing. <a href="/#faq">Read cookies policies</a>.</p>'
+    +'<div class="nk-cookie-prefs" id="nkCookiePrefs">'
+    +  '<label class="nk-cookie-opt"><span>Essential &amp; Security</span><input type="checkbox" checked disabled></label>'
+    +  '<label class="nk-cookie-opt"><span>Language &amp; UI Preferences</span><input type="checkbox" id="nkCookiePrefUi" checked></label>'
+    +'</div>'
+    +'<div class="nk-cookie-actions">'
+    +  '<button type="button" class="nk-cookie-pref" id="nkCookiePrefBtn">Manage your preferences</button>'
+    +  '<button type="button" class="nk-cookie-accept" id="nkCookieAcceptBtn">Accept</button>'
+    +'</div>';
+  document.body.appendChild(card);
+  var prefs=card.querySelector('#nkCookiePrefs');
+  var prefBtn=card.querySelector('#nkCookiePrefBtn');
+  var accBtn=card.querySelector('#nkCookieAcceptBtn');
+  var uiChk=card.querySelector('#nkCookiePrefUi');
+  prefBtn.addEventListener('click',function(){
+    var open=prefs.classList.toggle('open');
+    accBtn.textContent=open?'Save':'Accept';
+  });
+  accBtn.addEventListener('click',function(){
+    try{
+      localStorage.setItem('nk_cookie_consent', JSON.stringify({essential:true, ui:uiChk?uiChk.checked:true, ts:Date.now()}));
+    }catch(e){}
+    card.classList.add('is-out');
+    setTimeout(function(){ if(card.parentNode) card.remove(); }, 260);
+  });
 })();
 </script>
 <?php
