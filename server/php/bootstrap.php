@@ -988,7 +988,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     if(scheduled||pl.classList.contains('is-done'))return;
     scheduled=true;
     try{ sessionStorage.setItem('nk_entered','1'); }catch(e){}
-    var wait=Math.max(0, 650-(Date.now()-t0));
+    var wait=Math.max(0, 1100-(Date.now()-t0));
     setTimeout(function(){ pl.classList.add('is-done'); }, wait);
   }
   if(document.readyState==='complete'){ hidePl(); }
@@ -997,7 +997,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     document.addEventListener('DOMContentLoaded', hidePl);
   }
   window.addEventListener('pageshow', function(e){ if(e.persisted) pl.classList.add('is-done'); });
-  setTimeout(hidePl, 2000);
+  setTimeout(hidePl, 2500);
 })();
 </script>
 <canvas id="nkNebula" aria-hidden="true"></canvas>
@@ -1739,6 +1739,7 @@ function nk_render_i18n_script(): void {
     if(!b)return;
     applyLang(b.getAttribute('data-nk-lang'),true);
   });
+  window.nkApplyLang=function(){applyLang(getLang(),false);};
   if(document.readyState==='loading'){
     document.addEventListener('DOMContentLoaded',function(){applyLang(getLang(),false);});
   }else{
@@ -2308,15 +2309,72 @@ function nk_render_app_shell_end(): void {
   };
 
   var mainEl=document.querySelector('main.content');
-  window.addEventListener('pageshow',function(){nkSetBusy(mainEl,false);});
-  document.addEventListener('click',function(e){
-    var a=e.target.closest('.mob-tabbar a, .sidebar a.side-link');
-    if(!a||a.hasAttribute('data-admin-tab')||e.metaKey||e.ctrlKey||e.shiftKey)return;
-    var href=a.getAttribute('href')||'';
-    if(!href||href.charAt(0)==='#')return;
+  var navSeq=0;
+  function syncNavActive(path){
+    document.querySelectorAll('.sidebar a.side-link').forEach(function(lnk){
+      var h=lnk.getAttribute('href')||'';
+      lnk.classList.toggle('active', h===path || (path.indexOf('/client/user/settings')===0 && h===path));
+    });
+    document.querySelectorAll('.mob-tabbar a.mob-tab').forEach(function(lnk){
+      var h=lnk.getAttribute('href')||'';
+      var on=(h===path || (h==='/client/user/settings' && path.indexOf('/client/user/settings')===0));
+      if(on) lnk.setAttribute('aria-current','page'); else lnk.removeAttribute('aria-current');
+    });
+  }
+  function pjaxNavigate(href, push){
+    if(!mainEl||!window.fetch||!window.DOMParser){ window.location.href=href; return; }
+    var seq=++navSeq, tStart=Date.now();
     var knownCardRoutes=['/client/user/dashboard','/client/user/plans','/client/user/settings','/client/admin/overview'];
     var useSkel=knownCardRoutes.some(function(r){return href.indexOf(r)===0;});
+    syncNavActive(href.split('?')[0]);
     nkSetBusy(mainEl,true,useSkel?'skeleton':'spinner');
+
+    fetch(href, {credentials:'same-origin', headers:{'X-NK-PJAX':'1'}})
+      .then(function(res){
+        if(!res.ok || (res.url && res.url.indexOf('/client/auth/')!==-1 && href.indexOf('/client/auth/')===-1)){
+          throw new Error('fallback');
+        }
+        return res.text();
+      })
+      .then(function(html){
+        if(seq!==navSeq)return;
+        var doc=new DOMParser().parseFromString(html,'text/html');
+        var nextMain=doc.querySelector('main.content');
+        if(!nextMain){ window.location.href=href; return; }
+        var elapsed=Date.now()-tStart;
+        var delay=Math.max(0, 260-elapsed);
+        setTimeout(function(){
+          if(seq!==navSeq)return;
+          if(doc.title) document.title=doc.title;
+          var nt=doc.querySelector('.topbar-title'), ct=document.querySelector('.topbar-title');
+          if(nt&&ct) ct.textContent=nt.textContent;
+          mainEl.innerHTML=nextMain.innerHTML;
+          mainEl.querySelectorAll('script').forEach(function(oldS){
+            var s=document.createElement('script');
+            if(oldS.src) s.src=oldS.src; else s.textContent=oldS.textContent;
+            oldS.parentNode.replaceChild(s, oldS);
+          });
+          nkSetBusy(mainEl,false);
+          if(window.nkApplyLang) window.nkApplyLang();
+          window.scrollTo({top:0,behavior:'instant'});
+          if(push) history.pushState({nkPjax:true},'',href);
+        }, delay);
+      })
+      .catch(function(){ window.location.href=href; });
+  }
+  window.addEventListener('pageshow',function(){nkSetBusy(mainEl,false);});
+  window.addEventListener('popstate',function(){
+    if(mainEl) pjaxNavigate(window.location.pathname+window.location.search, false);
+  });
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('.mob-tabbar a, .sidebar a.side-link, .nk-radio-nav a.nk-radio-opt');
+    if(!a||a.hasAttribute('data-admin-tab')||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    var href=a.getAttribute('href')||'';
+    if(!href||href.charAt(0)==='#'||href.indexOf('http')===0)return;
+    if(href.indexOf('/client/admin/')===0 && window.location.pathname.indexOf('/client/admin/')===-1)return;
+    if(window.location.pathname.indexOf('/client/admin/')===0 && href.indexOf('/client/admin/')===-1)return;
+    e.preventDefault();
+    pjaxNavigate(href, true);
   });
 })();
 </script>
