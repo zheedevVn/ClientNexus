@@ -968,7 +968,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     padding: 0;
     font-size: var(--toggle-size);
   }
-  .nk-sky-switch__cb { display: none; }
+  .nk-sky-switch__cb { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; margin: 0; }
   .nk-sky-switch__container {
     width: var(--container-width);
     height: var(--container-height);
@@ -1881,8 +1881,18 @@ function nk_render_i18n_script(): void {
     document.querySelectorAll('[data-nk-lang-flag]').forEach(function(fl){
       fl.innerHTML=flagSvg;
     });
-    if(animate && prev && prev!==lang && window.requestAnimationFrame){
-      requestAnimationFrame(function(){ translateDom(lang); });
+    if(animate && prev && prev!==lang){
+      var anchor=null, beforeTop=0;
+      var secs=document.querySelectorAll('main section, main .card');
+      for(var si=0;si<secs.length;si++){
+        var r=secs[si].getBoundingClientRect();
+        if(r.bottom>80 && r.top<window.innerHeight*0.7){ anchor=secs[si]; beforeTop=r.top; break; }
+      }
+      translateDom(lang);
+      if(anchor){
+        var delta=anchor.getBoundingClientRect().top-beforeTop;
+        if(Math.abs(delta)>1) window.scrollBy({top:delta,behavior:'instant'});
+      }
     }else{
       translateDom(lang);
     }
