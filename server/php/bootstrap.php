@@ -936,7 +936,8 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   /* From Uiverse.io by Galahhad - https://uiverse.io/Galahhad/strong-squid-82
      MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) */
   .nk-lang-wrap { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
-  .nk-lang-code { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; color: var(--gold); min-width: 18px; text-align: center; user-select: none; }
+  .nk-lang-flag { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 15px; border-radius: 3px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.14); flex-shrink: 0; }
+  .nk-lang-flag svg { display: block; width: 100%; height: 100%; }
   .nk-sky-switch {
     --toggle-size: 11px;
     --container-width: 5.625em;
@@ -1578,8 +1579,9 @@ function nk_brand_svg(): string {
 }
 
 function nk_lang_switcher_html(): string {
-    return '<div class="nk-lang-wrap" title="Switch language (EN / VI)">'
-        . '<span class="nk-lang-code" data-nk-lang-label>EN</span>'
+    $us_svg = '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#B22234"/><path d="M0 2.46h24M0 4.92h24M0 7.38h24M0 9.85h24M0 12.31h24M0 14.77h24" stroke="#FFF" stroke-width="1.23"/><rect width="10.5" height="8.6" fill="#3C3B6E"/><circle cx="2.2" cy="2.1" r=".55" fill="#FFF"/><circle cx="5.2" cy="2.1" r=".55" fill="#FFF"/><circle cx="8.2" cy="2.1" r=".55" fill="#FFF"/><circle cx="3.7" cy="4.3" r=".55" fill="#FFF"/><circle cx="6.7" cy="4.3" r=".55" fill="#FFF"/><circle cx="2.2" cy="6.5" r=".55" fill="#FFF"/><circle cx="5.2" cy="6.5" r=".55" fill="#FFF"/><circle cx="8.2" cy="6.5" r=".55" fill="#FFF"/></svg>';
+    return '<div class="nk-lang-wrap" title="Switch language">'
+        . '<span class="nk-lang-flag" data-nk-lang-flag>' . $us_svg . '</span>'
         . '<label class="nk-sky-switch" aria-label="Switch language EN/VI">'
         . '<input type="checkbox" class="nk-sky-switch__cb">'
         . '<div class="nk-sky-switch__container">'
@@ -1873,8 +1875,11 @@ function nk_render_i18n_script(): void {
     document.querySelectorAll('.nk-sky-switch__cb').forEach(function(cb){
       cb.checked=(lang==='vi');
     });
-    document.querySelectorAll('[data-nk-lang-label]').forEach(function(lbl){
-      lbl.textContent=lang.toUpperCase();
+    var flagSvg=(lang==='vi')
+      ?'<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#DA251D"/><polygon points="12,3.2 13.4,7.4 17.8,7.4 14.2,10 15.6,14.2 12,11.6 8.4,14.2 9.8,10 6.2,7.4 10.6,7.4" fill="#FFCD00"/></svg>'
+      :'<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#B22234"/><path d="M0 2.46h24M0 4.92h24M0 7.38h24M0 9.85h24M0 12.31h24M0 14.77h24" stroke="#FFF" stroke-width="1.23"/><rect width="10.5" height="8.6" fill="#3C3B6E"/><circle cx="2.2" cy="2.1" r=".55" fill="#FFF"/><circle cx="5.2" cy="2.1" r=".55" fill="#FFF"/><circle cx="8.2" cy="2.1" r=".55" fill="#FFF"/><circle cx="3.7" cy="4.3" r=".55" fill="#FFF"/><circle cx="6.7" cy="4.3" r=".55" fill="#FFF"/><circle cx="2.2" cy="6.5" r=".55" fill="#FFF"/><circle cx="5.2" cy="6.5" r=".55" fill="#FFF"/><circle cx="8.2" cy="6.5" r=".55" fill="#FFF"/></svg>';
+    document.querySelectorAll('[data-nk-lang-flag]').forEach(function(fl){
+      fl.innerHTML=flagSvg;
     });
     if(animate && prev && prev!==lang && window.requestAnimationFrame){
       requestAnimationFrame(function(){ translateDom(lang); });
