@@ -758,10 +758,11 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .auth-foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   textarea { font-family: "JetBrains Mono", Consolas, monospace; min-height: 130px; resize: vertical; }
   @keyframes nkToastIn { from { opacity: 0; transform: translateX(calc(100% + 28px)); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes nkToastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(calc(100% + 28px)); } }
   @keyframes nkToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-  .alert { position: fixed; top: 68px; right: 16px; left: auto; z-index: 9999; width: auto; max-width: min(320px, calc(100vw - 32px)); padding: 10px 12px 12px; border-radius: 10px; margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.4; display: flex; align-items: center; gap: 9px; overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,0.48); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: nkToastIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; transition: opacity 0.32s cubic-bezier(0.4, 0, 1, 1), transform 0.32s cubic-bezier(0.4, 0, 1, 1); will-change: transform, opacity; }
+  .alert { position: fixed; top: 68px; right: 16px; left: auto; z-index: 9999; width: auto; max-width: min(320px, calc(100vw - 32px)); padding: 10px 12px 12px; border-radius: 10px; margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.4; display: flex; align-items: center; gap: 9px; overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,0.48); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: nkToastIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; will-change: transform, opacity; }
   .alert::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: 0.45; transform-origin: left center; animation: nkToastBar 4.2s linear forwards; }
-  .alert.nk-toast-out { opacity: 0; transform: translateX(calc(100% + 28px)); pointer-events: none; }
+  .alert.nk-toast-out { animation: nkToastOut 0.34s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
   .alert-err { background: rgba(38, 16, 22, 0.94); border: 1px solid rgba(239, 68, 68, 0.48); color: #FCA5A5; }
   .alert-ok { background: rgba(14, 34, 24, 0.94); border: 1px solid rgba(79, 157, 105, 0.52); color: #A7F3D0; }
   .nk-toast-ico { flex-shrink: 0; display: grid; place-items: center; }
