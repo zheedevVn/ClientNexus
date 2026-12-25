@@ -572,12 +572,11 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   }
   #nkNebula, #nkCosmos {
     position: fixed;
-    top: -120px;
-    bottom: -120px;
-    left: 0;
-    right: 0;
-    width: 100%;
-    height: calc(100% + 240px);
+    top: -140px;
+    left: -20px;
+    width: calc(100vw + 40px);
+    height: calc(100vh + 280px);
+    height: calc(100lvh + 280px);
     z-index: 0;
     pointer-events: none;
     display: block;
@@ -722,7 +721,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
       .reveal {
         animation: nkScrollReveal linear both;
         animation-timeline: view();
-        animation-range: entry 0% cover 24%;
+        animation-range: entry 0% entry 140px;
         transition: none;
       }
       html.nk-reveal-js .reveal:not(.visible) { opacity: 1; transform: none; }
