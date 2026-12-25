@@ -822,14 +822,25 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .side-brand { height: 56px; padding: 0 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
   .side-body { flex: 1; padding: 18px 12px; overflow-y: auto; }
   .side-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: 0.9px; color: var(--dim); padding: 0 10px 8px; text-transform: uppercase; }
-  .side-nav { display: grid; gap: 3px; margin-bottom: 20px; }
-  .side-link { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--muted); transition: background 0.14s ease, color 0.14s ease; }
+  /* From Uiverse.io by reglobby - https://uiverse.io/reglobby/red-mayfly-78
+     MIT License, Copyright (c) reglobby (murphyy) */
+  .side-nav { display: flex; flex-direction: column; gap: 3px; margin-bottom: 20px; }
+  .side-link { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--muted); transition: background-color 0.15s ease, color 0.15s ease; }
   .side-link-l { display: flex; align-items: center; gap: 10px; }
-  .side-link svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; opacity: 0.85; }
-  .side-link:hover { background: rgba(255,255,255,0.04); color: var(--text); }
-  .side-link.active { background: rgba(200,164,93,0.12); color: var(--gold); font-weight: 600; }
-  .side-link.active::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold); }
+  .side-link svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; opacity: 0.85; transition: opacity 0.15s ease, color 0.15s ease; }
+  .side-link:not(:active):hover, .side-link:focus-visible { background: rgba(255,255,255,0.055); color: var(--text); outline: none; }
+  .side-link.active, .side-link:active { background: rgba(200,164,93,0.11); color: var(--gold); font-weight: 600; }
+  .side-link::before { content: ""; position: absolute; top: 10%; left: -6px; width: 4px; height: 80%; border-radius: 5px; background: var(--gold); opacity: 0; transition: opacity 0.16s ease, transform 0.16s ease; transform: scaleY(0.6); }
+  .side-link.active::before, .side-link:focus-visible::before, .side-link:active::before { opacity: 1; transform: scaleY(1); }
   .side-link.active svg { opacity: 1; }
+  .nk-radio-nav { display: none; flex-direction: column; background: rgba(13, 17, 23, 0.72); border: 1px solid var(--border); border-radius: 8px; padding: 6px 6px 6px 14px; margin-bottom: 18px; gap: 2px; }
+  .nk-radio-opt { position: relative; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 5px; font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+  .nk-radio-opt svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .nk-radio-opt:not(:active):hover, .nk-radio-opt:focus-visible { background: rgba(255,255,255,0.06); color: var(--text); outline: none; }
+  .nk-radio-opt.active, .nk-radio-opt:active { background: rgba(200,164,93,0.12); color: var(--gold); font-weight: 600; }
+  .nk-radio-opt::before { content: ""; position: absolute; top: 10%; left: -10px; width: 4px; height: 80%; border-radius: 5px; background: var(--gold); opacity: 0; transition: opacity 0.16s ease, transform 0.16s ease; transform: scaleY(0.6); }
+  .nk-radio-opt.active::before, .nk-radio-opt:focus-visible::before, .nk-radio-opt:active::before { opacity: 1; transform: scaleY(1); }
+  @media (max-width: 900px) { .nk-radio-nav { display: flex; } }
   .side-foot { padding: 14px 12px; border-top: 1px solid var(--border); background: rgba(11,13,17,0.45); }
   .side-user { display: flex; align-items: center; gap: 10px; padding: 6px 6px 12px; }
   .side-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--gold-dim); border: 1px solid rgba(200,164,93,0.4); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
