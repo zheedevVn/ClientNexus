@@ -459,7 +459,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             <tr>
               <td><strong><?= htmlspecialchars($u['username']) ?></strong></td>
               <td class="mono"><?= htmlspecialchars($u['tier']) ?></td>
-              <td><span class="nk-u-st" style="color:<?= $u['status'] === 'active' ? 'var(--ok)' : 'var(--warn)' ?>;"><span class="nk-u-dot" style="background:<?= $u['status'] === 'active' ? 'var(--ok)' : 'var(--warn)' ?>;"></span><span><?= htmlspecialchars($u['status']) ?></span></span></td>
+              <td><span class="nk-u-st" style="font-weight:600;color:<?= $u['status'] === 'active' ? 'var(--ok)' : 'var(--warn)' ?>;"><?= htmlspecialchars($u['status']) ?></span></td>
             </tr>
             <?php endforeach; ?>
           </tbody>
@@ -690,9 +690,8 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
               <td class="nk-col-hide-sm" style="font-weight:500;color:<?= $u['tier'] === 'Enterprise' ? 'var(--gold)' : 'var(--text)' ?>;"><?= htmlspecialchars($u['tier']) ?></td>
               <td class="nk-col-hide-sm" style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;" title="<?= htmlspecialchars($hwid_str) ?>"><?= htmlspecialchars($hwid_disp) ?></td>
               <td>
-                <span class="nk-u-st" style="color:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;">
-                  <span class="nk-u-dot" style="background:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;"></span>
-                  <span><?= htmlspecialchars($u['status']) ?></span>
+                <span class="nk-u-st" style="font-weight:600;color:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;">
+                  <?= htmlspecialchars($u['status']) ?>
                 </span>
               </td>
               <td style="text-align:right;">
@@ -991,7 +990,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
               <td class="mono"><?= htmlspecialchars((string)($o['note'] ?? '-')) ?></td>
               <td>
                 <?php $st_col = $o['status'] === 'approved' ? 'var(--ok)' : ($o['status'] === 'rejected' ? 'var(--warn)' : 'var(--gold)'); ?>
-                <span class="nk-u-st" style="color:<?= $st_col ?>;"><span class="nk-u-dot" style="background:<?= $st_col ?>;"></span><span><?= htmlspecialchars($o['status']) ?></span></span>
+                <span class="nk-u-st" style="font-weight:600;color:<?= $st_col ?>;"><?= htmlspecialchars($o['status']) ?></span>
               </td>
               <td>
                 <?php if ($o['status'] === 'pending'): ?>
