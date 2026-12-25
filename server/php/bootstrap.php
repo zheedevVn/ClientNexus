@@ -647,7 +647,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .alert-ok { background: var(--ok-dim); border: 1px solid rgba(79,157,105,0.45); color: #9DE0B4; }
   .app-shell { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; transition: grid-template-columns 0.2s ease; }
   .app-shell.collapsed { grid-template-columns: 68px 1fr; }
-  .sidebar { position: sticky; top: 0; height: 100vh; background: var(--bg-alt); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .sidebar { position: sticky; top: 0; height: 100vh; background: linear-gradient(180deg, rgba(14, 20, 38, 0.78), rgba(8, 12, 24, 0.90)); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border-right: 1px solid rgba(140, 172, 240, 0.16); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
   .app-shell.collapsed .side-brand { padding: 0; justify-content: center; }
   .app-shell.collapsed .side-brand .brand > div { display: none; }
   .app-shell.collapsed .side-body { padding: 14px 8px; }
@@ -676,7 +676,11 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .side-user { display: flex; align-items: center; gap: 10px; padding: 6px 6px 12px; }
   .side-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--gold-dim); border: 1px solid rgba(200,164,93,0.4); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
   .main-pane { display: flex; flex-direction: column; min-width: 0; }
-  .topbar { min-height: 56px; position: sticky; top: 0; z-index: 20; background: rgba(15,17,21,0.96); border-bottom: 1px solid var(--border); padding: 10px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .topbar { min-height: 56px; position: sticky; top: 0; z-index: 20; background: linear-gradient(180deg, rgba(16, 23, 44, 0.72), rgba(9, 13, 27, 0.86)); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border-bottom: 1px solid rgba(140, 172, 240, 0.16); padding: 10px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 12px; }
+  .topbar-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .topbar-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-r { display: flex; align-items: center; gap: 10px; flex-shrink: 0; font-size: 12px; color: var(--muted); }
+  .topbar-ver { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
   .desk-side-toggle { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; flex-shrink: 0; transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; }
   .desk-side-toggle:hover { color: var(--gold); border-color: rgba(200,164,93,0.45); background: var(--surface-2); }
   .content { padding: 28px; max-width: 1280px; width: 100%; margin: 0 auto; animation: nkFadeIn 0.22s ease-out; }
@@ -766,8 +770,9 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .card { padding: 18px; }
     .auth-wrap { padding: 40px 16px 64px; }
     .auth-card { padding: 22px 18px 20px; }
-    .topbar { padding: 10px 16px; }
-    .content { padding: 18px 16px; }
+    .topbar { padding: 10px 14px; }
+    .topbar-ver { display: none; }
+    .content { padding: 18px 16px; padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
   }
   .lang-switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(12, 17, 32, 0.78); backdrop-filter: blur(8px); flex-shrink: 0; touch-action: manipulation; }
   .lang-switch::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); will-change: transform; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0; pointer-events: none; }
@@ -1714,16 +1719,18 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
     </aside>
     <div class="main-pane">
       <header class="topbar">
-        <div style="display:flex;align-items:center;gap:12px;">
+        <div class="topbar-l">
           <button type="button" class="desk-side-toggle" title="Toggle Sidebar" aria-label="Toggle Sidebar">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
           </button>
-          <div style="font-weight:600;font-size:15px;"><?= htmlspecialchars($heading) ?></div>
+          <div class="topbar-title"><?= htmlspecialchars($heading) ?></div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);">
+        <div class="topbar-r">
           <?= nk_lang_switcher_html() ?>
-          <span class="dot" style="width:6px;height:6px;color:var(--ok);"></span>
-          <span class="mono"><?= htmlspecialchars(nk_get_setting('client_version', NK_CLIENT_VERSION)) ?></span>
+          <span class="topbar-ver">
+            <span class="dot" style="width:6px;height:6px;color:var(--ok);"></span>
+            <span class="mono"><?= htmlspecialchars(nk_get_setting('client_version', NK_CLIENT_VERSION)) ?></span>
+          </span>
         </div>
       </header>
       <main class="content">
@@ -1822,17 +1829,19 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
     </aside>
     <div class="main-pane">
       <header class="topbar">
-        <div style="display:flex;align-items:center;gap:12px;">
+        <div class="topbar-l">
           <button type="button" class="desk-side-toggle" title="Toggle Sidebar" aria-label="Toggle Sidebar">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
           </button>
-          <div id="nkAdminHeading" style="font-weight:600;font-size:15px;"><?= htmlspecialchars($heading) ?></div>
+          <div id="nkAdminHeading" class="topbar-title"><?= htmlspecialchars($heading) ?></div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--gold);font-weight:600;">
+        <div class="topbar-r" style="color:var(--gold);font-weight:600;">
           <?= nk_lang_switcher_html() ?>
-          <span class="dot" style="width:6px;height:6px;"></span>
-          <span>Admin</span>
-          <span class="mono" style="color:var(--muted);font-weight:500;">&middot; <?= htmlspecialchars(NK_CLIENT_VERSION) ?></span>
+          <span class="topbar-ver">
+            <span class="dot" style="width:6px;height:6px;"></span>
+            <span>Admin</span>
+            <span class="mono" style="color:var(--muted);font-weight:500;">&middot; <?= htmlspecialchars(nk_get_setting('client_version', NK_CLIENT_VERSION)) ?></span>
+          </span>
         </div>
       </header>
       <main class="content">
