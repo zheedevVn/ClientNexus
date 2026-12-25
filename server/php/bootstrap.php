@@ -239,7 +239,7 @@ function nk_role_label(string $role): string {
 function nk_allowed_admin_tabs(?array $u): array {
     $role = nk_user_role($u);
     if ($role === 'super_admin') {
-        return ['overview', 'users', 'payloads', 'files', 'site', 'contact', 'api', 'bot', 'cron', 'audit'];
+        return ['overview', 'users', 'payloads', 'site', 'contact', 'api', 'bot', 'cron', 'audit'];
     }
     if ($role === 'admin') {
         return ['overview', 'users', 'payloads', 'audit'];
@@ -2494,11 +2494,6 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
             <a class="side-link <?= $active_tab === 'payloads' ? 'active' : '' ?>" href="/client/admin/payloads" data-admin-tab="payloads" title="Server Payloads">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>Server Payloads</span></span>
               <span class="mono" style="font-size:11px;opacity:0.85;"><?= $payload_count ?></span>
-            </a>
-            <?php endif; ?>
-            <?php if (in_array('files', $allowed_tabs, true)): ?>
-            <a class="side-link <?= $active_tab === 'files' ? 'active' : '' ?>" href="/client/admin/files" data-admin-tab="files" title="File Manager">
-              <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>File Manager</span></span>
             </a>
             <?php endif; ?>
           </nav>

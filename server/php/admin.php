@@ -16,23 +16,6 @@ if (!in_array($tab, $valid_tabs, true)) {
     $tab = 'overview';
 }
 
-$fm_root = realpath(__DIR__) ?: __DIR__;
-$fm_protected = ['config.php', 'secrets.php', '.htaccess', 'bootstrap.php', 'nk_vault.sqlite'];
-$fm_dir_rel = trim(str_replace('\\', '/', (string)($_GET['dir'] ?? $_POST['fm_dir'] ?? '')), '/');
-$fm_dir_rel = preg_replace('/\.\.+/', '', $fm_dir_rel);
-$fm_cur_dir = realpath($fm_root . ($fm_dir_rel !== '' ? '/' . $fm_dir_rel : ''));
-if (!$fm_cur_dir || strpos($fm_cur_dir, $fm_root) !== 0 || !is_dir($fm_cur_dir)) {
-    $fm_cur_dir = $fm_root;
-    $fm_dir_rel = '';
-}
-$fm_edit_rel = trim(str_replace('\\', '/', (string)($_GET['edit'] ?? '')), '/');
-$fm_edit_rel = preg_replace('/\.\.+/', '', $fm_edit_rel);
-$fm_edit_abs = $fm_edit_rel !== '' ? realpath($fm_root . '/' . $fm_edit_rel) : false;
-if (!$fm_edit_abs || strpos($fm_edit_abs, $fm_root) !== 0 || !is_file($fm_edit_abs) || in_array(basename($fm_edit_abs), $fm_protected, true)) {
-    $fm_edit_abs = false;
-    $fm_edit_rel = '';
-}
-
 $err = '';
 $msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -294,57 +277,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ->execute([$current_user['username'], $ip, 'cron_run', $task, $now]);
                 $msg = 'Cron completed: ' . implode(' · ', $summary);
             }
-        } elseif ($act === 'file_action') {
-            $tab = 'files';
-            if (!in_array('files', $allowed_tabs, true)) {
-                $tab = 'overview';
-                $err = 'Permission denied: Super Admin required.';
-            } else {
-                $fop = (string)($_POST['fop'] ?? '');
-                if ($fop === 'save_file') {
-                    $frel = trim(str_replace('\\', '/', (string)($_POST['file_path'] ?? '')), '/');
-                    $frel = preg_replace('/\.\.+/', '', $frel);
-                    $fabs = realpath($fm_root . '/' . $frel);
-                    if (!$fabs || strpos($fabs, $fm_root) !== 0 || !is_file($fabs) || in_array(basename($fabs), $fm_protected, true)) {
-                        $err = 'Cannot edit protected or invalid file.';
-                    } else {
-                        file_put_contents($fabs, (string)($_POST['file_content'] ?? ''));
-                        $fm_edit_abs = $fabs;
-                        $fm_edit_rel = $frel;
-                        $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
-                            ->execute([$current_user['username'], $ip, 'file_edit', $frel, time()]);
-                        $msg = "Saved {$frel}.";
-                    }
-                } elseif ($fop === 'create_dir') {
-                    $dname = preg_replace('/[^a-zA-Z0-9_\-]/', '', trim((string)($_POST['dir_name'] ?? '')));
-                    if ($dname === '') {
-                        $err = 'Invalid folder name.';
-                    } else {
-                        @mkdir($fm_cur_dir . '/' . $dname, 0755);
-                        $msg = "Created folder '{$dname}'.";
-                    }
-                } elseif ($fop === 'upload_file' && !empty($_FILES['up_file']['tmp_name'])) {
-                    $uname = preg_replace('/[^a-zA-Z0-9._\-]/', '_', basename((string)$_FILES['up_file']['name']));
-                    if (in_array($uname, $fm_protected, true) || preg_match('/\.(php|phtml|phar|sh)$/i', $uname)) {
-                        $err = 'Uploading executable/protected script files is blocked.';
-                    } elseif (move_uploaded_file($_FILES['up_file']['tmp_name'], $fm_cur_dir . '/' . $uname)) {
-                        $msg = "Uploaded '{$uname}'.";
-                    } else {
-                        $err = 'Upload failed.';
-                    }
-                } elseif ($fop === 'delete_file') {
-                    $frel = trim(str_replace('\\', '/', (string)($_POST['file_path'] ?? '')), '/');
-                    $frel = preg_replace('/\.\.+/', '', $frel);
-                    $fabs = realpath($fm_root . '/' . $frel);
-                    if (!$fabs || strpos($fabs, $fm_root) !== 0 || in_array(basename($fabs), $fm_protected, true) || preg_match('/\.php$/i', basename($fabs))) {
-                        $err = 'Cannot delete protected or core PHP file.';
-                    } elseif (is_file($fabs) && @unlink($fabs)) {
-                        $msg = "Deleted {$frel}.";
-                    } else {
-                        $err = 'Delete failed.';
-                    }
-                }
-            }
         }
     }
 }
@@ -402,7 +334,6 @@ $headings = [
     'overview' => 'Enterprise Admin Overview',
     'users'    => 'Users & License Keys',
     'payloads' => 'Server Payloads',
-    'files'    => 'File Manager',
     'site'     => 'Site & Maintenance',
     'contact'  => 'Contact & Payment',
     'api'      => 'API & Security',
@@ -581,7 +512,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
           <tr style="<?= $actor_role === 'super_admin' ? 'background:rgba(200,164,93,0.08);' : '' ?>">
             <td><span class="pill pill-gold" style="padding:2px 8px;font-size:11px;">Super Admin</span></td>
             <td>Toàn hệ thống (<code>hoducminh</code>)</td>
-            <td style="font-size:12.5px;color:var(--muted);">Toàn quyền tuyệt đối: Tạo/quản lý Admin con, Đại lý, User; File Manager, Site, Thanh toán, API, Bot, Cron, Audit. Không thể bị hạ quyền hay xóa.</td>
+            <td style="font-size:12.5px;color:var(--muted);">Toàn quyền tuyệt đối: Tạo/quản lý Admin con, Đại lý, User; Site, Thanh toán, API, Bot, Cron, Audit. Không thể bị hạ quyền hay xóa.</td>
           </tr>
           <tr style="<?= $actor_role === 'admin' ? 'background:rgba(108,154,232,0.08);' : '' ?>">
             <td><span class="pill" style="padding:2px 8px;font-size:11px;border-color:rgba(108,154,232,0.35);color:#6C9AE8;">Admin</span></td>
@@ -1292,110 +1223,6 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       })();
       </script>
     <?php endif; ?>
-  </div>
-</section>
-
-<section id="tab-files" class="admin-panel <?= $tab === 'files' ? 'active' : '' ?>">
-  <div class="grid-2" style="margin-bottom:22px;">
-    <div class="card">
-      <h3>File Manager</h3>
-      <p style="margin-bottom:12px;">Current path: <span class="mono" style="color:var(--gold);">/<?= htmlspecialchars($fm_dir_rel) ?></span></p>
-      <?php if ($fm_dir_rel !== ''):
-        $parent_rel = dirname($fm_dir_rel);
-        $parent_rel = ($parent_rel === '.' || $parent_rel === '/') ? '' : $parent_rel;
-      ?>
-        <a href="/client/admin/files?dir=<?= urlencode($parent_rel) ?>" class="btn btn-outline btn-sm" style="margin-bottom:12px;">&larr; Up One Level</a>
-      <?php endif; ?>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Name</th><th>Size</th><th>Action</th></tr></thead>
-          <tbody>
-            <?php
-            $entries = @scandir($fm_cur_dir) ?: [];
-            foreach ($entries as $ent):
-              if ($ent === '.' || $ent === '..' || $ent[0] === '.') continue;
-              $full = $fm_cur_dir . '/' . $ent;
-              $rel  = ltrim(($fm_dir_rel !== '' ? $fm_dir_rel . '/' : '') . $ent, '/');
-              $is_d = is_dir($full);
-              $is_prot = in_array($ent, $fm_protected, true);
-            ?>
-            <tr>
-              <td class="mono">
-                <?php if ($is_d): ?>
-                  <a href="/client/admin/files?dir=<?= urlencode($rel) ?>" style="color:var(--gold);">[DIR] <?= htmlspecialchars($ent) ?></a>
-                <?php else: ?>
-                  <?= htmlspecialchars($ent) ?>
-                <?php endif; ?>
-              </td>
-              <td class="mono"><?= $is_d ? '-' : number_format((int)@filesize($full)) . ' B' ?></td>
-              <td>
-                <?php if (!$is_d && !$is_prot): ?>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <?php if (preg_match('/\.(php|css|js|txt|svg|json|html|md)$/i', $ent)): ?>
-                      <a href="/client/admin/files?dir=<?= urlencode($fm_dir_rel) ?>&edit=<?= urlencode($rel) ?>" class="btn btn-outline btn-sm">Edit</a>
-                    <?php endif; ?>
-                    <?php if (!preg_match('/\.php$/i', $ent)): ?>
-                    <form method="post" action="/client/admin/files/action" style="display:inline;">
-                      <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-                      <input type="hidden" name="form_action" value="file_action">
-                      <input type="hidden" name="fop" value="delete_file">
-                      <input type="hidden" name="fm_dir" value="<?= htmlspecialchars($fm_dir_rel) ?>">
-                      <input type="hidden" name="file_path" value="<?= htmlspecialchars($rel) ?>">
-                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                    </form>
-                    <?php endif; ?>
-                  </div>
-                <?php elseif ($is_prot): ?>
-                  <span style="font-size:11px;color:var(--dim);">Protected</span>
-                <?php endif; ?>
-              </td>
-            </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <?php if ($fm_edit_abs): ?>
-        <h3>Editing: <span class="mono" style="color:var(--gold);"><?= htmlspecialchars($fm_edit_rel) ?></span></h3>
-        <form method="post" action="/client/admin/files/action" style="margin-top:12px;">
-          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-          <input type="hidden" name="form_action" value="file_action">
-          <input type="hidden" name="fop" value="save_file">
-          <input type="hidden" name="fm_dir" value="<?= htmlspecialchars($fm_dir_rel) ?>">
-          <input type="hidden" name="file_path" value="<?= htmlspecialchars($fm_edit_rel) ?>">
-          <textarea name="file_content" style="min-height:280px;font-size:12.5px;"><?= htmlspecialchars((string)@file_get_contents($fm_edit_abs)) ?></textarea>
-          <div style="display:flex;gap:10px;margin-top:12px;">
-            <button type="submit" class="btn">Save File</button>
-            <a href="/client/admin/files?dir=<?= urlencode($fm_dir_rel) ?>" class="btn btn-outline">Close</a>
-          </div>
-        </form>
-      <?php else: ?>
-        <h3>Upload &amp; Folder Tools</h3>
-        <p style="margin-bottom:14px;">Upload static assets (images, archives, JSON) or create folders inside <span class="mono">/<?= htmlspecialchars($fm_dir_rel) ?></span>.</p>
-        <form method="post" action="/client/admin/files/action" enctype="multipart/form-data">
-          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-          <input type="hidden" name="form_action" value="file_action">
-          <input type="hidden" name="fop" value="upload_file">
-          <input type="hidden" name="fm_dir" value="<?= htmlspecialchars($fm_dir_rel) ?>">
-          <label style="margin-top:0;">Upload File</label>
-          <input type="file" name="up_file" required>
-          <button type="submit" class="btn btn-sm" style="margin-top:12px;">Upload to Current Folder</button>
-        </form>
-        <form method="post" action="/client/admin/files/action" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-soft);">
-          <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-          <input type="hidden" name="form_action" value="file_action">
-          <input type="hidden" name="fop" value="create_dir">
-          <input type="hidden" name="fm_dir" value="<?= htmlspecialchars($fm_dir_rel) ?>">
-          <label style="margin-top:0;">New Folder Name</label>
-          <div style="display:flex;gap:8px;">
-            <input type="text" name="dir_name" maxlength="32" placeholder="e.g. releases" required>
-            <button type="submit" class="btn btn-outline btn-sm">Create</button>
-          </div>
-        </form>
-      <?php endif; ?>
-    </div>
   </div>
 </section>
 
