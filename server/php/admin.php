@@ -484,54 +484,177 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
   }
   ?>
   <style>
-    .nk-wp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-    .nk-wp-title-row { display: flex; align-items: center; gap: 12px; }
-    .nk-wp-title-row h3 { margin: 0; font-size: 18px; }
-    .nk-wp-add-panel { display: none; padding: 16px; margin-bottom: 16px; border-radius: 10px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); }
-    .nk-wp-add-panel.open { display: block; }
-    .nk-wp-subbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; font-size: 12.5px; }
-    .nk-wp-views { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--dim); }
-    .nk-wp-view { background: none; border: none; padding: 0; color: var(--muted); font-size: 12.5px; cursor: pointer; font-weight: 500; }
-    .nk-wp-view:hover, .nk-wp-view.active { color: var(--gold); font-weight: 600; }
-    .nk-wp-view span { color: var(--dim); font-weight: 400; }
-    .nk-wp-search { display: flex; align-items: center; gap: 6px; }
-    .nk-wp-search input { width: 185px; padding: 6px 10px; font-size: 12.5px; }
-    .nk-wp-bulkbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .nk-wp-bulk-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .nk-wp-bulk-l select { width: auto; padding: 6px 10px; font-size: 12.5px; }
-    .nk-wp-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .nk-wp-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .nk-wp-tbl thead th { padding: 10px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); white-space: nowrap; text-align: left; }
-    .nk-wp-tbl tbody td { padding: 10px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; }
-    .nk-wp-tbl tbody tr:last-child td { border-bottom: none; }
-    .nk-wp-tbl tbody tr:hover { background: rgba(255,255,255,0.02); }
-    .nk-wp-cb { width: 15px; height: 15px; accent-color: var(--gold); cursor: pointer; margin: 0; }
-    .nk-wp-user-cell { display: flex; align-items: flex-start; gap: 10px; }
-    .nk-wp-av { width: 30px; height: 30px; border-radius: 7px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-soft); color: var(--gold); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; text-transform: uppercase; }
-    .nk-wp-uname { font-weight: 600; color: var(--text); line-height: 1.25; }
-    .nk-wp-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; font-size: 11.5px; color: var(--dim); opacity: 0.78; transition: opacity 0.14s ease; }
-    .nk-wp-tbl tbody tr:hover .nk-wp-acts { opacity: 1; }
-    .nk-wp-act { background: none; border: none; padding: 0; font-size: 11.5px; font-weight: 500; color: var(--gold); cursor: pointer; }
-    .nk-wp-act:hover { text-decoration: underline; }
-    .nk-wp-act.danger { color: #f87171; }
-    .nk-wp-st { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; text-transform: capitalize; }
-    .nk-wp-st-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .nk-u-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .nk-u-title { display: flex; align-items: center; gap: 10px; }
+    .nk-u-title h3 { margin: 0; font-size: 18px; }
+    .nk-u-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nk-u-search { width: 190px; padding: 7px 11px; font-size: 12.5px; }
+    @media (max-width: 520px) { .nk-u-search { width: 100%; } .nk-u-tools { width: 100%; justify-content: space-between; } }
+    .nk-u-views { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 12.5px; color: var(--dim); }
+    .nk-u-view { background: none; border: none; padding: 2px 0; color: var(--muted); font-size: 12.5px; cursor: pointer; font-weight: 500; }
+    .nk-u-view.active, .nk-u-view:hover { color: var(--gold); font-weight: 600; }
+    .nk-u-bulk { display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 10px; border-radius: 9px; background: rgba(200,164,93,0.08); border: 1px solid rgba(200,164,93,0.28); }
+    .nk-u-bulk.show { display: flex; }
+    .nk-u-bulk-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nk-u-bulk-l select { width: auto; padding: 5px 9px; font-size: 12px; }
+    .nk-u-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .nk-u-tbl thead th { padding: 9px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); white-space: nowrap; text-align: left; }
+    .nk-u-tbl tbody td { padding: 10px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; }
+    .nk-u-tbl tbody tr:last-child td { border-bottom: none; }
+    .nk-u-tbl tbody tr:hover { background: rgba(255,255,255,0.025); }
+    .nk-u-cb { width: 15px; height: 15px; accent-color: var(--gold); cursor: pointer; margin: 0; }
+    .nk-u-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nk-u-av { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-soft); color: var(--gold); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; text-transform: uppercase; }
+    .nk-u-name { font-weight: 600; color: var(--text); line-height: 1.25; }
+    .nk-u-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; display: none; }
+    .nk-u-st { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; text-transform: capitalize; }
+    .nk-u-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    @media (max-width: 720px) {
+      .nk-col-hide-sm { display: none; }
+      .nk-u-sub { display: block; }
+    }
+    .nk-modal-bg { position: fixed; inset: 0; z-index: 9998; background: rgba(4,7,14,0.72); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .nk-modal-bg.open { display: flex; }
+    .nk-modal { width: 100%; max-width: 440px; background: #0e1424; border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); animation: nkFadeIn 0.16s ease-out; }
+    .nk-modal-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .nk-modal-h h4 { margin: 0; font-size: 16px; }
+    .nk-modal-x { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border-soft); background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+    .nk-modal-x:hover { color: var(--text); border-color: var(--border); }
+    .nk-modal-kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 12.5px; }
+    .nk-modal-kv:last-child { border-bottom: none; }
+    .nk-modal-kv span:first-child { color: var(--muted); }
+    .nk-modal-kv span:last-child { font-variant-numeric: tabular-nums; color: var(--text); text-align: right; overflow: hidden; text-overflow: ellipsis; max-width: 65%; }
+    .nk-modal-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
   </style>
 
   <div class="card">
-    <div class="nk-wp-head">
-      <div class="nk-wp-title-row">
-        <h3>Users</h3>
-        <button type="button" id="nkToggleAddUser" class="btn btn-outline btn-sm">Add New</button>
+    <div class="nk-u-top">
+      <div class="nk-u-title">
+        <h3>Users (<?= $cnt_all ?>)</h3>
+      </div>
+      <div class="nk-u-tools">
+        <input type="search" id="nkUserSearch" class="nk-u-search" placeholder="Search username or key..." autocomplete="off">
+        <button type="button" id="nkOpenAddModal" class="btn btn-sm">+ Add User</button>
       </div>
     </div>
 
-    <div id="nkAddUserBox" class="nk-wp-add-panel">
+    <div class="nk-u-views" id="nkUserViews">
+      <button type="button" class="nk-u-view active" data-uf="all">All (<?= $cnt_all ?>)</button>
+      <span>&middot;</span>
+      <button type="button" class="nk-u-view" data-uf="active">Active (<?= $cnt_act ?>)</button>
+      <span>&middot;</span>
+      <button type="button" class="nk-u-view" data-uf="Enterprise">Enterprise (<?= $cnt_ent ?>)</button>
+      <span>&middot;</span>
+      <button type="button" class="nk-u-view" data-uf="Standard">Standard (<?= $cnt_std ?>)</button>
+    </div>
+
+    <form id="nkBulkUserForm" method="post" action="/client/admin/users/update">
+      <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+      <input type="hidden" name="form_action" value="admin_bulk_user_action">
+      <input type="hidden" name="return_tab" value="users">
+      <input type="hidden" name="bulk_op" id="nkBulkOpVal" value="">
+      <input type="hidden" name="bulk_tier" id="nkBulkTierVal" value="">
+
+      <div id="nkBulkBar" class="nk-u-bulk">
+        <div class="nk-u-bulk-l">
+          <span id="nkSelCount" style="font-size:12px;font-weight:600;color:var(--gold);">0 selected</span>
+          <select id="nkBulkActionSel" aria-label="Bulk actions">
+            <option value="">Bulk action…</option>
+            <option value="reset_hwid">Reset HWID</option>
+            <option value="regen_key">New License Key</option>
+            <option value="suspend">Suspend</option>
+            <option value="activate">Activate</option>
+            <option value="delete_user">Delete</option>
+          </select>
+          <button type="button" id="nkBulkApplyBtn" class="btn btn-outline btn-sm">Apply</button>
+          <select id="nkBulkTierSel" aria-label="Change tier">
+            <option value="">Set tier…</option>
+            <option value="Standard">Standard</option>
+            <option value="Pro">Pro</option>
+            <option value="Ultimate">Ultimate</option>
+            <option value="Enterprise">Enterprise</option>
+          </select>
+          <button type="button" id="nkBulkTierBtn" class="btn btn-outline btn-sm">Set</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="nk-u-tbl" id="nkUserTbl">
+          <thead>
+            <tr>
+              <th style="width:28px;"><input type="checkbox" id="nkUserSelectAll" class="nk-u-cb" aria-label="Select all users"></th>
+              <th>User</th>
+              <th class="nk-col-hide-sm">License Key</th>
+              <th class="nk-col-hide-sm">Tier</th>
+              <th class="nk-col-hide-sm">HWID</th>
+              <th>Status</th>
+              <th style="text-align:right;">Edit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($all_users as $u):
+              $uid = (int)$u['id'];
+              $uname = (string)$u['username'];
+              $is_self = ($uid === (int)$current_user['id']);
+              $is_active = ($u['status'] === 'active');
+              $initial = $uname !== '' ? strtoupper(substr($uname, 0, 1)) : '?';
+              $hwid_str = (string)($u['hwid'] ?? '');
+              $hwid_disp = $hwid_str !== '' ? substr($hwid_str, 0, 10) . '…' : 'Unbound';
+            ?>
+            <tr class="nk-wp-row"
+                data-status="<?= htmlspecialchars((string)$u['status']) ?>"
+                data-tier="<?= htmlspecialchars((string)$u['tier']) ?>"
+                data-q="<?= htmlspecialchars(strtolower($uname . ' ' . $u['license_key'] . ' ' . $u['tier'])) ?>">
+              <td><input type="checkbox" name="bulk_uids[]" value="<?= $uid ?>" class="nk-u-cb nk-user-cb"></td>
+              <td>
+                <div class="nk-u-cell">
+                  <span class="nk-u-av"><?= htmlspecialchars($initial) ?></span>
+                  <div>
+                    <div class="nk-u-name"><?= htmlspecialchars($uname) ?></div>
+                    <div class="nk-u-sub"><?= htmlspecialchars($u['tier']) ?></div>
+                  </div>
+                </div>
+              </td>
+              <td class="nk-col-hide-sm" style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;"><?= htmlspecialchars($u['license_key']) ?></td>
+              <td class="nk-col-hide-sm" style="font-weight:500;color:<?= $u['tier'] === 'Enterprise' ? 'var(--gold)' : 'var(--text)' ?>;"><?= htmlspecialchars($u['tier']) ?></td>
+              <td class="nk-col-hide-sm" style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;" title="<?= htmlspecialchars($hwid_str) ?>"><?= htmlspecialchars($hwid_disp) ?></td>
+              <td>
+                <span class="nk-u-st" style="color:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;">
+                  <span class="nk-u-dot" style="background:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;"></span>
+                  <span><?= htmlspecialchars($u['status']) ?></span>
+                </span>
+              </td>
+              <td style="text-align:right;">
+                <button type="button" class="btn btn-outline btn-sm nk-edit-user-btn"
+                  data-uid="<?= $uid ?>"
+                  data-username="<?= htmlspecialchars($uname, ENT_QUOTES, 'UTF-8') ?>"
+                  data-key="<?= htmlspecialchars((string)$u['license_key'], ENT_QUOTES, 'UTF-8') ?>"
+                  data-tier="<?= htmlspecialchars((string)$u['tier'], ENT_QUOTES, 'UTF-8') ?>"
+                  data-hwid="<?= htmlspecialchars($hwid_str !== '' ? $hwid_str : 'Unbound', ENT_QUOTES, 'UTF-8') ?>"
+                  data-status="<?= htmlspecialchars((string)$u['status'], ENT_QUOTES, 'UTF-8') ?>"
+                  data-totp="<?= !empty($u['totp_enabled']) ? '1' : '0' ?>"
+                  data-self="<?= $is_self ? '1' : '0' ?>">Edit</button>
+              </td>
+            </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </div>
+
+  <!-- Add User Modal -->
+  <div id="nkAddUserModal" class="nk-modal-bg" role="dialog" aria-modal="true" aria-labelledby="nkAddModalTitle">
+    <div class="nk-modal">
+      <div class="nk-modal-h">
+        <h4 id="nkAddModalTitle">Add New User</h4>
+        <button type="button" class="nk-modal-x" data-close-modal="nkAddUserModal" aria-label="Close">&times;</button>
+      </div>
       <form method="post" action="/client/admin/users/create" autocomplete="off">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
         <input type="hidden" name="form_action" value="admin_create_user">
         <input type="hidden" name="return_tab" value="users">
-        <div class="grid-3" style="gap:12px;">
+        <div style="display:grid;gap:12px;">
           <div>
             <label>Username</label>
             <input type="text" name="a_username" placeholder="e.g. client_01" autocomplete="off" required>
@@ -550,218 +673,166 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             </select>
           </div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:14px;">
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+          <button type="button" class="btn btn-outline btn-sm" data-close-modal="nkAddUserModal">Cancel</button>
           <button type="submit" class="btn btn-sm">Create Account &amp; Key</button>
-          <button type="button" id="nkCancelAddUser" class="btn btn-outline btn-sm">Cancel</button>
         </div>
       </form>
     </div>
+  </div>
 
-    <div class="nk-wp-subbar">
-      <div class="nk-wp-views" id="nkUserViews">
-        <button type="button" class="nk-wp-view active" data-uf="all">All <span>(<?= $cnt_all ?>)</span></button>
-        <span>|</span>
-        <button type="button" class="nk-wp-view" data-uf="active">Active <span>(<?= $cnt_act ?>)</span></button>
-        <span>|</span>
-        <button type="button" class="nk-wp-view" data-uf="Enterprise">Enterprise <span>(<?= $cnt_ent ?>)</span></button>
-        <span>|</span>
-        <button type="button" class="nk-wp-view" data-uf="Standard">Standard <span>(<?= $cnt_std ?>)</span></button>
+  <!-- Edit User Modal -->
+  <div id="nkEditUserModal" class="nk-modal-bg" role="dialog" aria-modal="true" aria-labelledby="nkEditModalTitle">
+    <div class="nk-modal">
+      <div class="nk-modal-h">
+        <h4 id="nkEditModalTitle">Edit User: <span id="nkEdName" style="color:var(--gold);"></span></h4>
+        <button type="button" class="nk-modal-x" data-close-modal="nkEditUserModal" aria-label="Close">&times;</button>
       </div>
-      <div class="nk-wp-search">
-        <input type="search" id="nkUserSearch" placeholder="Search users or key..." autocomplete="off">
+
+      <div style="margin-bottom:14px;">
+        <div class="nk-modal-kv"><span>License Key</span><span id="nkEdKey" style="color:var(--gold);"></span></div>
+        <div class="nk-modal-kv"><span>Bound HWID</span><span id="nkEdHwid"></span></div>
+        <div class="nk-modal-kv"><span>Status</span><span id="nkEdStatus" style="text-transform:capitalize;"></span></div>
       </div>
-    </div>
 
-    <form id="nkBulkUserForm" method="post" action="/client/admin/users/update">
-      <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-      <input type="hidden" name="form_action" value="admin_bulk_user_action">
-      <input type="hidden" name="return_tab" value="users">
-      <input type="hidden" name="bulk_op" id="nkBulkOpVal" value="">
-      <input type="hidden" name="bulk_tier" id="nkBulkTierVal" value="">
-
-      <div class="nk-wp-bulkbar">
-        <div class="nk-wp-bulk-l">
-          <select id="nkBulkActionSel" aria-label="Bulk actions">
-            <option value="">Bulk actions</option>
-            <option value="reset_hwid">Reset HWID</option>
-            <option value="regen_key">New License Key</option>
-            <option value="suspend">Suspend</option>
-            <option value="activate">Activate</option>
-            <option value="delete_user">Delete</option>
-          </select>
-          <button type="button" id="nkBulkApplyBtn" class="btn btn-outline btn-sm">Apply</button>
-
-          <select id="nkBulkTierSel" aria-label="Change tier to">
-            <option value="">Change tier to…</option>
+      <form method="post" action="/client/admin/users/update" style="display:flex;gap:8px;align-items:flex-end;">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+        <input type="hidden" name="form_action" value="admin_user_action">
+        <input type="hidden" name="return_tab" value="users">
+        <input type="hidden" name="target_uid" id="nkEdTierUid" value="">
+        <input type="hidden" name="op" value="set_tier">
+        <div style="flex:1;">
+          <label style="margin-bottom:4px;">Subscription Tier</label>
+          <select name="new_tier" id="nkEdTierSel">
             <option value="Standard">Standard</option>
             <option value="Pro">Pro</option>
             <option value="Ultimate">Ultimate</option>
             <option value="Enterprise">Enterprise</option>
           </select>
-          <button type="button" id="nkBulkTierBtn" class="btn btn-outline btn-sm">Change</button>
         </div>
-        <span class="nk-wp-count" id="nkUserCount"><?= $cnt_all ?> item<?= $cnt_all === 1 ? '' : 's' ?></span>
-      </div>
+        <button type="submit" class="btn btn-sm" style="height:38px;">Save Tier</button>
+      </form>
 
-      <div class="table-wrap">
-        <table class="nk-wp-tbl" id="nkUserTbl">
-          <thead>
-            <tr>
-              <th style="width:28px;"><input type="checkbox" id="nkUserSelectAll" class="nk-wp-cb" aria-label="Select all users"></th>
-              <th>Username</th>
-              <th>License Key</th>
-              <th>Tier</th>
-              <th>HWID</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($all_users as $u):
-              $uid = (int)$u['id'];
-              $uname = (string)$u['username'];
-              $is_self = ($uid === (int)$current_user['id']);
-              $is_active = ($u['status'] === 'active');
-              $initial = $uname !== '' ? strtoupper(substr($uname, 0, 1)) : '?';
-            ?>
-            <tr class="nk-wp-row"
-                data-status="<?= htmlspecialchars((string)$u['status']) ?>"
-                data-tier="<?= htmlspecialchars((string)$u['tier']) ?>"
-                data-q="<?= htmlspecialchars(strtolower($uname . ' ' . $u['license_key'] . ' ' . $u['tier'])) ?>">
-              <td><input type="checkbox" name="bulk_uids[]" value="<?= $uid ?>" class="nk-wp-cb nk-user-cb"></td>
-              <td>
-                <div class="nk-wp-user-cell">
-                  <span class="nk-wp-av"><?= htmlspecialchars($initial) ?></span>
-                  <div>
-                    <div class="nk-wp-uname"><?= htmlspecialchars($uname) ?></div>
-                    <div class="nk-wp-acts">
-                      <button type="button" class="nk-wp-act" data-uid="<?= $uid ?>" data-op="reset_hwid">Reset HWID</button>
-                      <span>|</span>
-                      <button type="button" class="nk-wp-act" data-uid="<?= $uid ?>" data-op="regen_key">New Key</button>
-                      <?php if (!empty($u['totp_enabled'])): ?>
-                        <span>|</span>
-                        <button type="button" class="nk-wp-act" data-uid="<?= $uid ?>" data-op="reset_2fa">Reset 2FA</button>
-                      <?php endif; ?>
-                      <?php if (!$is_self): ?>
-                        <span>|</span>
-                        <button type="button" class="nk-wp-act danger" data-uid="<?= $uid ?>" data-op="toggle_status"><?= $is_active ? 'Suspend' : 'Activate' ?></button>
-                        <span>|</span>
-                        <button type="button" class="nk-wp-act danger" data-uid="<?= $uid ?>" data-op="delete_user">Delete</button>
-                      <?php endif; ?>
-                    </div>
-                  </div>
-                </div>
-              </td>
-              <td style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;"><?= htmlspecialchars($u['license_key']) ?></td>
-              <td style="font-weight:500;color:<?= $u['tier'] === 'Enterprise' ? 'var(--gold)' : 'var(--text)' ?>;"><?= htmlspecialchars($u['tier']) ?></td>
-              <td style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;" title="<?= htmlspecialchars((string)($u['hwid'] ?? '')) ?>"><?= $u['hwid'] ? htmlspecialchars(substr($u['hwid'], 0, 10)) . '…' : '<span style="color:var(--dim)">Unbound</span>' ?></td>
-              <td>
-                <span class="nk-wp-st" style="color:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;">
-                  <span class="nk-wp-st-dot" style="background:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;"></span>
-                  <span><?= htmlspecialchars($u['status']) ?></span>
-                </span>
-              </td>
-            </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
-      </div>
-    </form>
-
-    <form id="nkSingleUserActForm" method="post" action="/client/admin/users/update" style="display:none;">
-      <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-      <input type="hidden" name="form_action" value="admin_user_action">
-      <input type="hidden" name="return_tab" value="users">
-      <input type="hidden" name="target_uid" id="nkSingleUid" value="">
-      <input type="hidden" name="op" id="nkSingleOp" value="">
-    </form>
-
-    <script>
-    (function(){
-      var addBtn=document.getElementById('nkToggleAddUser'), cancelBtn=document.getElementById('nkCancelAddUser'), addBox=document.getElementById('nkAddUserBox');
-      if(addBtn&&addBox){
-        addBtn.addEventListener('click',function(){ addBox.classList.toggle('open'); });
-      }
-      if(cancelBtn&&addBox){
-        cancelBtn.addEventListener('click',function(){ addBox.classList.remove('open'); });
-      }
-
-      var selAll=document.getElementById('nkUserSelectAll');
-      var tbl=document.getElementById('nkUserTbl');
-      if(selAll&&tbl){
-        selAll.addEventListener('change',function(){
-          tbl.querySelectorAll('.nk-wp-row').forEach(function(r){
-            if(r.style.display!=='none'){
-              var cb=r.querySelector('.nk-user-cb');
-              if(cb) cb.checked=selAll.checked;
-            }
-          });
-        });
-      }
-
-      var curView='all';
-      var searchEl=document.getElementById('nkUserSearch');
-      var viewsBar=document.getElementById('nkUserViews');
-      var countEl=document.getElementById('nkUserCount');
-      function applyUserFilter(){
-        if(!tbl)return;
-        var q=(searchEl?searchEl.value:'').trim().toLowerCase();
-        var vis=0;
-        tbl.querySelectorAll('.nk-wp-row').forEach(function(r){
-          var st=r.getAttribute('data-status')||'';
-          var tr=r.getAttribute('data-tier')||'';
-          var dq=r.getAttribute('data-q')||'';
-          var okView=(curView==='all'||(curView==='active'&&st==='active')||tr===curView);
-          var okQ=(!q||dq.indexOf(q)!==-1);
-          var show=(okView&&okQ);
-          r.style.display=show?'':'none';
-          if(show) vis++;
-        });
-        if(countEl) countEl.textContent=vis+(vis===1?' item':' items');
-      }
-      if(viewsBar){
-        viewsBar.addEventListener('click',function(e){
-          var b=e.target.closest('.nk-wp-view');
-          if(!b)return;
-          curView=b.getAttribute('data-uf')||'all';
-          viewsBar.querySelectorAll('.nk-wp-view').forEach(function(x){ x.classList.toggle('active', x===b); });
-          applyUserFilter();
-        });
-      }
-      if(searchEl) searchEl.addEventListener('input', applyUserFilter);
-
-      var singleForm=document.getElementById('nkSingleUserActForm'), sUid=document.getElementById('nkSingleUid'), sOp=document.getElementById('nkSingleOp');
-      if(tbl&&singleForm){
-        tbl.addEventListener('click',function(e){
-          var b=e.target.closest('.nk-wp-act');
-          if(!b)return;
-          sUid.value=b.getAttribute('data-uid')||'';
-          sOp.value=b.getAttribute('data-op')||'';
-          singleForm.submit();
-        });
-      }
-
-      var bulkForm=document.getElementById('nkBulkUserForm'), bOp=document.getElementById('nkBulkOpVal'), bTier=document.getElementById('nkBulkTierVal');
-      var actSel=document.getElementById('nkBulkActionSel'), applyBtn=document.getElementById('nkBulkApplyBtn');
-      var tierSel=document.getElementById('nkBulkTierSel'), tierBtn=document.getElementById('nkBulkTierBtn');
-      if(applyBtn&&bulkForm&&actSel){
-        applyBtn.addEventListener('click',function(){
-          if(!actSel.value)return;
-          bOp.value=actSel.value;
-          bTier.value='';
-          bulkForm.submit();
-        });
-      }
-      if(tierBtn&&bulkForm&&tierSel){
-        tierBtn.addEventListener('click',function(){
-          if(!tierSel.value)return;
-          bOp.value='set_tier';
-          bTier.value=tierSel.value;
-          bulkForm.submit();
-        });
-      }
-    })();
-    </script>
+      <form id="nkEdActForm" method="post" action="/client/admin/users/update">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+        <input type="hidden" name="form_action" value="admin_user_action">
+        <input type="hidden" name="return_tab" value="users">
+        <input type="hidden" name="target_uid" id="nkEdActUid" value="">
+        <input type="hidden" name="op" id="nkEdActOp" value="">
+        <div class="nk-modal-acts" id="nkEdActBtns"></div>
+      </form>
+    </div>
   </div>
+
+  <script>
+  (function(){
+    function openModal(id){ var m=document.getElementById(id); if(m) m.classList.add('open'); }
+    function closeModal(id){ var m=document.getElementById(id); if(m) m.classList.remove('open'); }
+
+    var addBtn=document.getElementById('nkOpenAddModal');
+    if(addBtn) addBtn.addEventListener('click',function(){ openModal('nkAddUserModal'); });
+
+    document.addEventListener('click',function(e){
+      var cm=e.target.closest('[data-close-modal]');
+      if(cm){ closeModal(cm.getAttribute('data-close-modal')); return; }
+      if(e.target.classList && e.target.classList.contains('nk-modal-bg')){ e.target.classList.remove('open'); }
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){ document.querySelectorAll('.nk-modal-bg.open').forEach(function(m){ m.classList.remove('open'); }); }
+    });
+
+    var tbl=document.getElementById('nkUserTbl');
+    var edActForm=document.getElementById('nkEdActForm'), edActOp=document.getElementById('nkEdActOp'), edActBtns=document.getElementById('nkEdActBtns');
+    if(tbl){
+      tbl.addEventListener('click',function(e){
+        var btn=e.target.closest('.nk-edit-user-btn');
+        if(!btn)return;
+        var uid=btn.getAttribute('data-uid');
+        var uname=btn.getAttribute('data-username');
+        var key=btn.getAttribute('data-key');
+        var tier=btn.getAttribute('data-tier');
+        var hwid=btn.getAttribute('data-hwid');
+        var st=btn.getAttribute('data-status');
+        var totp=btn.getAttribute('data-totp')==='1';
+        var isSelf=btn.getAttribute('data-self')==='1';
+
+        document.getElementById('nkEdName').textContent=uname;
+        document.getElementById('nkEdKey').textContent=key;
+        document.getElementById('nkEdHwid').textContent=hwid;
+        document.getElementById('nkEdStatus').textContent=st;
+        document.getElementById('nkEdTierUid').value=uid;
+        document.getElementById('nkEdTierSel').value=tier;
+        document.getElementById('nkEdActUid').value=uid;
+
+        var html='<button type="button" class="btn btn-outline btn-sm" data-edop="reset_hwid">Reset HWID</button>'
+                +'<button type="button" class="btn btn-outline btn-sm" data-edop="regen_key">New License Key</button>';
+        if(totp) html+='<button type="button" class="btn btn-outline btn-sm" data-edop="reset_2fa">Reset 2FA</button>';
+        if(!isSelf){
+          html+='<button type="button" class="btn btn-danger btn-sm" data-edop="toggle_status">'+(st==='active'?'Suspend User':'Activate User')+'</button>'
+              +'<button type="button" class="btn btn-danger btn-sm" data-edop="delete_user">Delete User</button>';
+        }
+        edActBtns.innerHTML=html;
+        openModal('nkEditUserModal');
+      });
+    }
+    if(edActBtns&&edActForm){
+      edActBtns.addEventListener('click',function(e){
+        var b=e.target.closest('button[data-edop]');
+        if(!b)return;
+        edActOp.value=b.getAttribute('data-edop');
+        edActForm.submit();
+      });
+    }
+
+    var selAll=document.getElementById('nkUserSelectAll'), bulkBar=document.getElementById('nkBulkBar'), selCnt=document.getElementById('nkSelCount');
+    function syncBulkBar(){
+      if(!tbl||!bulkBar)return;
+      var c=tbl.querySelectorAll('.nk-user-cb:checked').length;
+      bulkBar.classList.toggle('show', c>0);
+      if(selCnt) selCnt.textContent=c+' selected';
+    }
+    if(selAll&&tbl){
+      selAll.addEventListener('change',function(){
+        tbl.querySelectorAll('.nk-wp-row').forEach(function(r){
+          if(r.style.display!=='none'){ var cb=r.querySelector('.nk-user-cb'); if(cb) cb.checked=selAll.checked; }
+        });
+        syncBulkBar();
+      });
+      tbl.addEventListener('change',function(e){ if(e.target.classList.contains('nk-user-cb')) syncBulkBar(); });
+    }
+
+    var curView='all', searchEl=document.getElementById('nkUserSearch'), viewsBar=document.getElementById('nkUserViews');
+    function applyUserFilter(){
+      if(!tbl)return;
+      var q=(searchEl?searchEl.value:'').trim().toLowerCase();
+      tbl.querySelectorAll('.nk-wp-row').forEach(function(r){
+        var st=r.getAttribute('data-status')||'', tr=r.getAttribute('data-tier')||'', dq=r.getAttribute('data-q')||'';
+        var okView=(curView==='all'||(curView==='active'&&st==='active')||tr===curView);
+        var okQ=(!q||dq.indexOf(q)!==-1);
+        r.style.display=(okView&&okQ)?'':'none';
+      });
+    }
+    if(viewsBar){
+      viewsBar.addEventListener('click',function(e){
+        var b=e.target.closest('.nk-u-view'); if(!b)return;
+        curView=b.getAttribute('data-uf')||'all';
+        viewsBar.querySelectorAll('.nk-u-view').forEach(function(x){ x.classList.toggle('active', x===b); });
+        applyUserFilter();
+      });
+    }
+    if(searchEl) searchEl.addEventListener('input', applyUserFilter);
+
+    var bulkForm=document.getElementById('nkBulkUserForm'), bOp=document.getElementById('nkBulkOpVal'), bTier=document.getElementById('nkBulkTierVal');
+    var actSel=document.getElementById('nkBulkActionSel'), applyBtn=document.getElementById('nkBulkApplyBtn');
+    var tierSel=document.getElementById('nkBulkTierSel'), tierBtn=document.getElementById('nkBulkTierBtn');
+    if(applyBtn&&bulkForm&&actSel){
+      applyBtn.addEventListener('click',function(){ if(!actSel.value)return; bOp.value=actSel.value; bTier.value=''; bulkForm.submit(); });
+    }
+    if(tierBtn&&bulkForm&&tierSel){
+      tierBtn.addEventListener('click',function(){ if(!tierSel.value)return; bOp.value='set_tier'; bTier.value=tierSel.value; bulkForm.submit(); });
+    }
+  })();
+  </script>
 
   <div class="card" style="margin-top:22px;">
     <h3>Plan Upgrade Orders (<?= count($all_orders) ?>)</h3>
