@@ -69,8 +69,8 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
 
 <div class="grid-3" style="margin-bottom:24px;">
   <div class="card price-card">
+    <span class="nk-plan-ribbon" data-ribbon="Standard"></span>
     <div>
-      <span class="pill">Standard</span>
       <div class="price-num">$0 <span>/ month</span></div>
       <ul class="feat-list">
         <li>1 HWID-bound Windows device</li>
@@ -87,8 +87,8 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
   </div>
 
   <div class="card price-card featured">
+    <span class="nk-plan-ribbon is-pro" data-ribbon="Pro · 1 Month"></span>
     <div>
-      <span class="pill pill-gold">Pro &middot; Full Features</span>
       <div class="price-num">$9 <span>/ 1 month</span></div>
       <ul class="feat-list">
         <li>Full access to all features &amp; payloads</li>
@@ -107,8 +107,8 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
   </div>
 
   <div class="card price-card">
+    <span class="nk-plan-ribbon is-ult" data-ribbon="Ultimate +2M"></span>
     <div>
-      <span class="pill pill-ok">Ultimate &middot; +2 Bonus Months</span>
       <div class="price-num">$20 <span>/ 3 months</span></div>
       <ul class="feat-list">
         <li>Everything in Pro (Full Features)</li>

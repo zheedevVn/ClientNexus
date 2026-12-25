@@ -703,9 +703,19 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .card-meta span { display: inline-flex; align-items: center; gap: 6px; }
   .card-meta span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: 0.7; }
   .step-num { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
-  .price-card { display: flex; flex-direction: column; justify-content: space-between; }
-  .price-card.featured { border-color: rgba(200,164,93,0.55); background: linear-gradient(180deg, rgba(200,164,93,0.11), rgba(16, 23, 42, 0.58)); }
-  .price-num { font-size: 32px; font-weight: 700; margin: 12px 0; }
+  /* From Uiverse.io by mrhyddenn - https://uiverse.io/mrhyddenn/massive-earwig-94
+     MIT License, Copyright (c) mrhyddenn */
+  .price-card { display: flex; flex-direction: column; justify-content: space-between; border-radius: 18px; overflow: visible; box-shadow: 0 22px 46px rgba(0,0,0,0.45); transition: all 0.3s ease; }
+  .price-card:hover { transform: scale(0.975); }
+  .price-card.featured { border-color: rgba(255,177,68,0.52); background: linear-gradient(170deg, rgba(255,177,68,0.12) 0%, rgba(16, 23, 42, 0.72) 100%); }
+  .nk-plan-ribbon { position: absolute; overflow: hidden; width: 136px; height: 136px; top: -9px; left: -9px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2; }
+  .nk-plan-ribbon::before { content: attr(data-ribbon); position: absolute; width: 150%; height: 34px; background-image: linear-gradient(45deg, #3b4661 0%, #5b6a8c 51%, #3b4661 100%); transform: rotate(-45deg) translateY(-18px); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; box-shadow: 0 5px 10px rgba(0,0,0,0.28); }
+  .nk-plan-ribbon::after { content: ''; position: absolute; width: 9px; height: 9px; bottom: 0; left: 0; z-index: -1; box-shadow: 127px -127px #262e42; background-image: linear-gradient(45deg, #262e42 0%, #4b5876 51%, #262e42 100%); }
+  .nk-plan-ribbon.is-pro::before { background-image: linear-gradient(45deg, #ff6547 0%, #ffb144 51%, #ff7053 100%); }
+  .nk-plan-ribbon.is-pro::after { box-shadow: 127px -127px #cc3f47; background-image: linear-gradient(45deg, #FF512F 0%, #F09819 51%, #FF512F 100%); }
+  .nk-plan-ribbon.is-ult::before { background-image: linear-gradient(45deg, #059669 0%, #34d399 51%, #10b981 100%); color: #052e16; }
+  .nk-plan-ribbon.is-ult::after { box-shadow: 127px -127px #065f46; background-image: linear-gradient(45deg, #047857 0%, #10b981 51%, #047857 100%); }
+  .price-num { font-size: 34px; font-weight: 700; margin: 28px 0 12px; padding-left: 36px; }
   .price-num span { font-size: 13px; color: var(--muted); font-weight: 400; }
   .feat-list { list-style: none; margin: 16px 0 24px; display: grid; gap: 9px; font-size: 13.5px; color: var(--muted); }
   .feat-list li::before { content: "\2713  "; color: var(--gold); font-weight: 700; }
