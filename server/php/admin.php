@@ -459,7 +459,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             <tr>
               <td><strong><?= htmlspecialchars($u['username']) ?></strong></td>
               <td class="mono"><?= htmlspecialchars($u['tier']) ?></td>
-              <td><span class="pill <?= $u['status'] === 'active' ? 'pill-ok' : 'pill-warn' ?>" style="padding:2px 8px;font-size:11px;"><?= htmlspecialchars($u['status']) ?></span></td>
+              <td><span class="nk-u-st" style="color:<?= $u['status'] === 'active' ? 'var(--ok)' : 'var(--warn)' ?>;"><span class="nk-u-dot" style="background:<?= $u['status'] === 'active' ? 'var(--ok)' : 'var(--warn)' ?>;"></span><span><?= htmlspecialchars($u['status']) ?></span></span></td>
             </tr>
             <?php endforeach; ?>
           </tbody>
@@ -480,7 +480,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             <?php foreach (array_slice($all_audits, 0, 5) as $a): ?>
             <tr>
               <td><?= htmlspecialchars((string)($a['username'] ?? '-')) ?></td>
-              <td><span class="pill" style="padding:2px 8px;font-size:11px;"><?= htmlspecialchars($a['action']) ?></span></td>
+              <td class="mono" style="font-size:12px;color:var(--text);font-weight:500;"><?= htmlspecialchars($a['action']) ?></td>
               <td class="mono"><?= gmdate('m-d H:i', (int)$a['created_at']) ?></td>
             </tr>
             <?php endforeach; ?>
@@ -497,7 +497,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         <div class="card-tag">Access Control</div>
         <h3 style="margin-bottom:0;">Phân cấp &amp; Đặc quyền hệ thống (4 Cấp)</h3>
       </div>
-      <span class="pill pill-gold" style="padding:4px 10px;font-size:11.5px;">Vai trò của bạn: <?= htmlspecialchars(nk_role_label($actor_role)) ?></span>
+      <span style="font-size:12.5px;font-weight:600;color:var(--gold);">Vai trò của bạn: <?= htmlspecialchars(nk_role_label($actor_role)) ?></span>
     </div>
     <div class="table-wrap">
       <table>
@@ -510,22 +510,22 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         </thead>
         <tbody>
           <tr style="<?= $actor_role === 'super_admin' ? 'background:rgba(200,164,93,0.08);' : '' ?>">
-            <td><span class="pill pill-gold" style="padding:2px 8px;font-size:11px;">Super Admin</span></td>
+            <td><span style="font-size:12.5px;font-weight:600;color:var(--gold);">Super Admin</span></td>
             <td>Toàn hệ thống (<code>hoducminh</code>)</td>
             <td style="font-size:12.5px;color:var(--muted);">Toàn quyền tuyệt đối: Tạo/quản lý Admin con, Đại lý, User; Site, Thanh toán, API, Bot, Cron, Audit. Không thể bị hạ quyền hay xóa.</td>
           </tr>
           <tr style="<?= $actor_role === 'admin' ? 'background:rgba(108,154,232,0.08);' : '' ?>">
-            <td><span class="pill" style="padding:2px 8px;font-size:11px;border-color:rgba(108,154,232,0.35);color:#6C9AE8;">Admin</span></td>
+            <td><span style="font-size:12.5px;font-weight:600;color:#6C9AE8;">Admin</span></td>
             <td>Đại lý, Thành viên, Orders, Payloads</td>
             <td style="font-size:12.5px;color:var(--muted);">Tạo/sửa Đại lý &amp; User, duyệt đơn nâng cấp, quản lý Server Payloads &amp; xem Global Audit. Không can thiệp Super Admin, Admin khác hoặc cấu hình hệ thống.</td>
           </tr>
           <tr style="<?= $actor_role === 'reseller' ? 'background:rgba(61,213,152,0.08);' : '' ?>">
-            <td><span class="pill pill-ok" style="padding:2px 8px;font-size:11px;">Đại lý</span></td>
+            <td><span style="font-size:12.5px;font-weight:600;color:var(--ok);">Đại lý</span></td>
             <td>Khách hàng do mình tạo</td>
             <td style="font-size:12.5px;color:var(--muted);">Tạo tài khoản User, cấp/đổi License Key, Reset HWID, đổi Tier, tạm khóa/mở khóa khách của mình. Không xóa user, không duyệt đơn, không vào hệ thống.</td>
           </tr>
           <tr>
-            <td><span class="pill" style="padding:2px 8px;font-size:11px;">Thành viên</span></td>
+            <td><span style="font-size:12.5px;font-weight:500;color:var(--muted);">Thành viên</span></td>
             <td>Tài khoản cá nhân</td>
             <td style="font-size:12.5px;color:var(--muted);">Sử dụng Client Portal (Dashboard, Payloads, Downloads, Plans, Security, Settings). Bị chặn hoàn toàn khỏi khu vực Admin.</td>
           </tr>
@@ -668,8 +668,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
               $initial = $uname !== '' ? strtoupper(substr($uname, 0, 1)) : '?';
               $hwid_str = (string)($u['hwid'] ?? '');
               $hwid_disp = $hwid_str !== '' ? substr($hwid_str, 0, 10) . '…' : 'Unbound';
-              $role_pill_cls = $urole === 'super_admin' ? 'pill-gold' : ($urole === 'reseller' ? 'pill-ok' : '');
-              $role_pill_sty = $urole === 'admin' ? 'border-color:rgba(108,154,232,0.35);color:#6C9AE8;' : '';
+              $role_col = $urole === 'super_admin' ? 'var(--gold)' : ($urole === 'admin' ? '#6C9AE8' : ($urole === 'reseller' ? 'var(--ok)' : 'var(--muted)'));
             ?>
             <tr class="nk-wp-row"
                 data-status="<?= htmlspecialchars((string)$u['status']) ?>"
@@ -686,7 +685,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
                   </div>
                 </div>
               </td>
-              <td class="nk-col-hide-sm"><span class="pill <?= $role_pill_cls ?>" style="padding:2px 8px;font-size:11px;<?= $role_pill_sty ?>"><?= htmlspecialchars($urole_lbl) ?></span></td>
+              <td class="nk-col-hide-sm" style="font-size:12.5px;font-weight:600;color:<?= $role_col ?>;"><?= htmlspecialchars($urole_lbl) ?></td>
               <td class="nk-col-hide-sm" style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;"><?= htmlspecialchars($u['license_key']) ?></td>
               <td class="nk-col-hide-sm" style="font-weight:500;color:<?= $u['tier'] === 'Enterprise' ? 'var(--gold)' : 'var(--text)' ?>;"><?= htmlspecialchars($u['tier']) ?></td>
               <td class="nk-col-hide-sm" style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;" title="<?= htmlspecialchars($hwid_str) ?>"><?= htmlspecialchars($hwid_disp) ?></td>
@@ -710,7 +709,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
                   data-totp="<?= !empty($u['totp_enabled']) ? '1' : '0' ?>"
                   data-self="<?= $is_self ? '1' : '0' ?>">Edit</button>
                 <?php else: ?>
-                <span class="pill" style="padding:2px 8px;font-size:11px;color:var(--muted);"><?= $is_self ? 'You' : 'Protected' ?></span>
+                <span style="font-size:12px;color:var(--muted);font-weight:500;"><?= $is_self ? 'You' : 'Protected' ?></span>
                 <?php endif; ?>
               </td>
             </tr>
@@ -991,8 +990,8 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
               <td><?= htmlspecialchars($o['payment_method']) ?></td>
               <td class="mono"><?= htmlspecialchars((string)($o['note'] ?? '-')) ?></td>
               <td>
-                <?php $cls = $o['status'] === 'approved' ? 'pill-ok' : ($o['status'] === 'rejected' ? 'pill-warn' : 'pill-gold'); ?>
-                <span class="pill <?= $cls ?>" style="padding:2px 8px;font-size:11px;"><?= htmlspecialchars($o['status']) ?></span>
+                <?php $st_col = $o['status'] === 'approved' ? 'var(--ok)' : ($o['status'] === 'rejected' ? 'var(--warn)' : 'var(--gold)'); ?>
+                <span class="nk-u-st" style="color:<?= $st_col ?>;"><span class="nk-u-dot" style="background:<?= $st_col ?>;"></span><span><?= htmlspecialchars($o['status']) ?></span></span>
               </td>
               <td>
                 <?php if ($o['status'] === 'pending'): ?>
@@ -1072,7 +1071,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
               <td class="mono"><?= htmlspecialchars($pl['id']) ?></td>
               <td><?= htmlspecialchars($pl['title']) ?></td>
               <td class="mono"><?= htmlspecialchars($pl['version']) ?></td>
-              <td><span class="pill pill-gold" style="padding:2px 8px;font-size:11px;"><?= htmlspecialchars($pl['min_tier']) ?></span></td>
+              <td style="font-size:12.5px;font-weight:600;color:var(--gold);"><?= htmlspecialchars($pl['min_tier']) ?></td>
               <td>
                 <form method="post" action="/client/admin/payloads/delete" style="display:inline;">
                   <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
@@ -1173,7 +1172,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
                   <span><?= htmlspecialchars((string)($a['username'] ?? '-')) ?></span>
                 </span>
               </td>
-              <td><span class="pill <?= $pill_cls ?>" style="padding:2px 9px;font-size:11px;font-weight:600;"><?= htmlspecialchars($label) ?></span></td>
+              <td style="font-size:12.5px;font-weight:600;color:<?= $tone_col ?>;"><?= htmlspecialchars($label) ?></td>
               <td class="nk-audit-detail"><?= $disp_detail !== '' ? htmlspecialchars($disp_detail) : '<span style="color:var(--dim);">—</span>' ?></td>
               <td class="nk-audit-ip" title="<?= htmlspecialchars($raw_ip) ?>"><?= $raw_ip !== '' ? htmlspecialchars($disp_ip) : '—' ?></td>
               <td class="nk-audit-tm"><?= gmdate('M j, H:i', (int)$a['created_at']) ?></td>
