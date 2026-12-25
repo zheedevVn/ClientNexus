@@ -80,46 +80,7 @@ nk_render_app_shell_start('dashboard', 'Dashboard Overview', $payload_count);
       </div>
       <span class="mono" style="font-size:11.5px;color:var(--muted);">UTC</span>
     </div>
-    <?php
-      $svgW = 440; $svgH = 152; $padL = 28; $padR = 12; $padT = 18; $padB = 24;
-      $plotW = $svgW - $padL - $padR; $plotH = $svgH - $padT - $padB;
-      $barSlot = $plotW / 7; $barW = min(28, $barSlot * 0.56);
-      $upts = [];
-    ?>
-    <svg viewBox="0 0 <?= $svgW ?> <?= $svgH ?>" style="width:100%;height:auto;display:block;" role="img" aria-label="User 7-Day Activity Chart">
-      <defs>
-        <linearGradient id="nkUserBar" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#DFBE7B"/>
-          <stop offset="100%" stop-color="rgba(200,164,93,0.16)"/>
-        </linearGradient>
-      </defs>
-      <?php for ($g = 0; $g <= 2; $g++):
-        $gy = $padT + ($plotH * $g / 2);
-        $gval = (int)round($umax_day * (1 - $g / 2));
-      ?>
-        <line x1="<?= $padL ?>" y1="<?= $gy ?>" x2="<?= $svgW - $padR ?>" y2="<?= $gy ?>" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-        <text x="<?= $padL - 6 ?>" y="<?= $gy + 3 ?>" text-anchor="end" fill="#5B6375" font-size="9" font-family="JetBrains Mono, monospace"><?= $gval ?></text>
-      <?php endfor; ?>
-      <?php foreach ($uday_list as $idx => $d):
-        $bh = $d['count'] > 0 ? max(4, ($d['count'] / $umax_day) * $plotH) : 2;
-        $bx = $padL + $idx * $barSlot + ($barSlot - $barW) / 2;
-        $by = $padT + $plotH - $bh;
-        $cx = $bx + $barW / 2;
-        $upts[] = ['x' => round($cx, 1), 'y' => round($by, 1), 'c' => $d['count']];
-      ?>
-        <rect class="nk-bar" style="animation-delay:<?= round($idx * 0.06, 2) ?>s;" x="<?= round($bx, 1) ?>" y="<?= round($by, 1) ?>" width="<?= round($barW, 1) ?>" height="<?= round($bh, 1) ?>" rx="4" fill="<?= $d['count'] > 0 ? 'url(#nkUserBar)' : 'rgba(255,255,255,0.06)' ?>">
-          <title><?= htmlspecialchars($d['label']) ?>: <?= $d['count'] ?> events</title>
-        </rect>
-        <?php if ($d['count'] > 0): ?>
-          <text x="<?= round($cx, 1) ?>" y="<?= round($by - 6, 1) ?>" text-anchor="middle" fill="#EEF1F7" font-size="10" font-family="JetBrains Mono, monospace"><?= $d['count'] ?></text>
-        <?php endif; ?>
-        <text x="<?= round($cx, 1) ?>" y="<?= $svgH - 6 ?>" text-anchor="middle" fill="#8F98AA" font-size="10" font-family="Inter, sans-serif"><?= htmlspecialchars($d['label']) ?></text>
-      <?php endforeach; ?>
-      <polyline class="nk-line-draw" fill="none" stroke="rgba(108,154,232,0.85)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="<?= implode(' ', array_map(static fn($p) => $p['x'] . ',' . $p['y'], $upts)) ?>"/>
-      <?php foreach ($upts as $p): ?>
-        <circle cx="<?= $p['x'] ?>" cy="<?= $p['y'] ?>" r="<?= $p['c'] > 0 ? '3.5' : '2.2' ?>" fill="<?= $p['c'] > 0 ? '#6C9AE8' : '#3B465C' ?>" stroke="#0D1017" stroke-width="1.5"/>
-      <?php endforeach; ?>
-    </svg>
+    <?= nk_render_activity_chart_svg($uday_list, $umax_day, 'nkUsrChart', 440, 164) ?>
   </div>
 
   <div class="card">

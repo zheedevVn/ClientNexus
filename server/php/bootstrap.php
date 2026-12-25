@@ -278,6 +278,103 @@ function nk_try_reset_hwid(PDO $pdo, array &$user, string $ip, string $source = 
     return ['ok' => true, 'msg' => "HWID binding cleared. {$rem_txt}"];
 }
 
+function nk_render_activity_chart_svg(array $day_list, int $max_day, string $id = 'nkChart', int $svgW = 460, int $svgH = 182): string {
+    $padL = 30; $padR = 14; $padT = 24; $padB = 26;
+    $plotW = $svgW - $padL - $padR;
+    $plotH = $svgH - $padT - $padB;
+    $baseY = $padT + $plotH;
+    $n = max(1, count($day_list));
+    $slot = $plotW / $n;
+    $barW = min(18, $slot * 0.34);
+
+    $pts = [];
+    foreach (array_values($day_list) as $idx => $d) {
+        $cx = $padL + $idx * $slot + $slot / 2;
+        $bh = $d['count'] > 0 ? max(5, ($d['count'] / max(1, $max_day)) * $plotH) : 0;
+        $cy = $baseY - $bh;
+        $pts[] = [
+            'x' => round($cx, 1),
+            'y' => round($cy, 1),
+            'bh' => round($bh, 1),
+            'c' => (int)$d['count'],
+            'lbl' => (string)$d['label'],
+        ];
+    }
+
+    // Smooth cubic bezier path (monotone-friendly tension)
+    $lineD = '';
+    $areaD = '';
+    $cnt = count($pts);
+    if ($cnt > 0) {
+        $lineD = 'M ' . $pts[0]['x'] . ',' . $pts[0]['y'];
+        for ($i = 0; $i < $cnt - 1; $i++) {
+            $p0 = $pts[$i];
+            $p1 = $pts[$i + 1];
+            $dx = ($p1['x'] - $p0['x']) * 0.42;
+            $c1x = round($p0['x'] + $dx, 1);
+            $c2x = round($p1['x'] - $dx, 1);
+            $lineD .= " C {$c1x},{$p0['y']} {$c2x},{$p1['y']} {$p1['x']},{$p1['y']}";
+        }
+        $areaD = $lineD . ' L ' . $pts[$cnt - 1]['x'] . ',' . $baseY . ' L ' . $pts[0]['x'] . ',' . $baseY . ' Z';
+    }
+
+    $out = '<svg viewBox="0 0 ' . $svgW . ' ' . $svgH . '" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="7-Day Activity Chart">';
+    $out .= '<defs>'
+        . '<linearGradient id="' . $id . 'Area" x1="0" y1="0" x2="0" y2="1">'
+        . '<stop offset="0%" stop-color="rgba(110,168,254,0.30)"/>'
+        . '<stop offset="75%" stop-color="rgba(110,168,254,0.06)"/>'
+        . '<stop offset="100%" stop-color="rgba(110,168,254,0)"/>'
+        . '</linearGradient>'
+        . '<linearGradient id="' . $id . 'Line" x1="0" y1="0" x2="1" y2="0">'
+        . '<stop offset="0%" stop-color="#60A5FA"/>'
+        . '<stop offset="55%" stop-color="#93C5FD"/>'
+        . '<stop offset="100%" stop-color="#DFBE7B"/>'
+        . '</linearGradient>'
+        . '<linearGradient id="' . $id . 'Bar" x1="0" y1="0" x2="0" y2="1">'
+        . '<stop offset="0%" stop-color="rgba(223,190,123,0.42)"/>'
+        . '<stop offset="100%" stop-color="rgba(200,164,93,0.04)"/>'
+        . '</linearGradient>'
+        . '</defs>';
+
+    for ($g = 0; $g <= 3; $g++) {
+        $gy = round($padT + ($plotH * $g / 3), 1);
+        $gval = (int)round($max_day * (1 - $g / 3));
+        $dash = $g < 3 ? ' stroke-dasharray="3 4"' : '';
+        $out .= '<line x1="' . $padL . '" y1="' . $gy . '" x2="' . ($svgW - $padR) . '" y2="' . $gy . '" stroke="rgba(140,172,240,0.12)" stroke-width="1"' . $dash . '/>';
+        $out .= '<text x="' . ($padL - 7) . '" y="' . ($gy + 3) . '" text-anchor="end" fill="#66738E" font-size="9" font-family="JetBrains Mono, monospace">' . $gval . '</text>';
+    }
+
+    if ($areaD !== '') {
+        $out .= '<path d="' . $areaD . '" fill="url(#' . $id . 'Area)"/>';
+    }
+
+    foreach ($pts as $idx => $p) {
+        $bx = round($p['x'] - $barW / 2, 1);
+        if ($p['bh'] > 0) {
+            $out .= '<rect class="nk-bar" style="animation-delay:' . round($idx * 0.05, 2) . 's;" x="' . $bx . '" y="' . $p['y'] . '" width="' . round($barW, 1) . '" height="' . $p['bh'] . '" rx="4" fill="url(#' . $id . 'Bar)">'
+                . '<title>' . htmlspecialchars($p['lbl']) . ': ' . $p['c'] . ' events</title></rect>';
+        }
+        $out .= '<text x="' . $p['x'] . '" y="' . ($svgH - 6) . '" text-anchor="middle" fill="#8F98AA" font-size="10" font-family="Inter, sans-serif">' . htmlspecialchars($p['lbl']) . '</text>';
+    }
+
+    if ($lineD !== '') {
+        $out .= '<path class="nk-line-draw" d="' . $lineD . '" fill="none" stroke="url(#' . $id . 'Line)" stroke-width="2.4" stroke-linecap="round"/>';
+    }
+
+    foreach ($pts as $p) {
+        if ($p['c'] > 0) {
+            $out .= '<circle cx="' . $p['x'] . '" cy="' . $p['y'] . '" r="6" fill="rgba(147,197,253,0.18)"/>';
+            $out .= '<circle cx="' . $p['x'] . '" cy="' . $p['y'] . '" r="3.4" fill="#F8FAFC" stroke="#60A5FA" stroke-width="2"/>';
+            $out .= '<text x="' . $p['x'] . '" y="' . round($p['y'] - 10, 1) . '" text-anchor="middle" fill="#F2F5FC" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">' . $p['c'] . '</text>';
+        } else {
+            $out .= '<circle cx="' . $p['x'] . '" cy="' . $p['y'] . '" r="2.2" fill="#334155" stroke="#0B1020" stroke-width="1.2"/>';
+        }
+    }
+
+    $out .= '</svg>';
+    return $out;
+}
+
 function nk_verify_csrf(): bool {
     $csrf = (string)($_POST['csrf'] ?? '');
     return hash_equals($_SESSION['csrf'], $csrf);
