@@ -49,12 +49,6 @@ nk_render_public_nav();
           </a>
           <a href="/client/auth/login" class="btn btn-outline" id="ctaSignIn">Sign In to Portal</a>
           <a href="/client/auth/register" class="btn btn-outline" id="ctaRegister">Create Account</a>
-          <a href="#features" class="nk-learn-more" id="ctaLearnMore">
-            <span class="nk-lm-circle" aria-hidden="true">
-              <span class="nk-lm-icon nk-lm-arrow"></span>
-            </span>
-            <span class="nk-lm-text">Learn More</span>
-          </a>
         </div>
         <div class="hero-metrics">
           <div><div class="metric-val">Multi-Tab</div><div class="metric-lbl">Concurrent Instances</div></div>
@@ -146,6 +140,29 @@ nk_render_public_nav();
           <div class="card-meta"><span>TLS 1.3</span><span>HWID Verified</span></div>
         </div>
       </div>
+      <div style="display:flex;justify-content:center;margin-top:28px;">
+        <a href="#workflow" class="nk-learn-more" id="ctaLearnMore">
+          <span class="nk-lm-circle" aria-hidden="true">
+            <span class="nk-lm-icon nk-lm-arrow"></span>
+          </span>
+          <span class="nk-lm-text">Learn More</span>
+        </a>
+      </div>
+      <script>
+      (function(){
+        var btn=document.getElementById('ctaLearnMore');
+        if(!btn)return;
+        btn.addEventListener('click',function(e){
+          e.preventDefault();
+          btn.classList.add('is-anim');
+          setTimeout(function(){
+            var target=document.getElementById('workflow');
+            if(target) target.scrollIntoView({behavior:'smooth'});
+            setTimeout(function(){ btn.classList.remove('is-anim'); }, 500);
+          }, 380);
+        });
+      })();
+      </script>
     </section>
 
     <section id="workflow" class="band reveal">
