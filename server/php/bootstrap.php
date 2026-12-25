@@ -769,13 +769,14 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .nav-inner { padding: 10px 12px; gap: 8px; }
     .brand { font-size: 14.5px; gap: 7px; }
     .brand svg { width: 24px; height: 24px; }
-    .nav-actions { gap: 6px; }
+    .nav-actions { gap: 6px; align-items: center; }
     .nav-actions .pill, .nav-hide-sm { display: none; }
-    .nav-actions .btn-sm { padding: 5px 10px; font-size: 11.5px; }
-    .lang-switch { padding: 2px; }
+    .nav-actions .btn-sm { height: 30px; padding: 0 11px; font-size: 11.5px; line-height: 1; border-radius: 8px; }
+    .lang-switch { height: 30px; padding: 2px; }
     .lang-switch::before { top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); }
-    .lang-btn { padding: 3px 7px; min-width: 26px; font-size: 10px; }
-    .nav-toggle { width: 32px; height: 32px; }
+    .lang-btn { height: 24px; padding: 0 7px; min-width: 26px; font-size: 10px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+    .nav-toggle { width: 30px; height: 30px; border-radius: 8px; }
+    .btn:hover { transform: none; }
     .container { padding: 0 16px; }
     .hero { padding: 28px 0 36px; gap: 24px; }
     .hero p { font-size: 15px; }
