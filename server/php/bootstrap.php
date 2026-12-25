@@ -1082,7 +1082,10 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-cookie-pref:hover { color: var(--text); }
   .nk-cookie-accept { font-size: 12px; line-height: 1; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); font-weight: 700; border-radius: 8px; color: #0B0D11; padding: 9px 16px; border: none; cursor: pointer; transition: filter 0.15s ease, transform 0.15s ease; }
   .nk-cookie-accept:hover { filter: brightness(1.06); transform: translateY(-1px); }
-  @media (max-width: 860px) { .nk-cookie-card { left: 14px; right: 14px; width: auto; bottom: calc(74px + env(safe-area-inset-bottom)); } }
+  @media (max-width: 860px) {
+    .nk-cookie-card { left: 12px; right: 12px; width: auto; bottom: max(12px, env(safe-area-inset-bottom)); padding: 12px 14px; }
+    .nk-cookie-card.has-tabbar { bottom: calc(66px + env(safe-area-inset-bottom)); }
+  }
   @media (max-width: 640px) {
     .nav-inner { padding: 10px 12px; gap: 8px; }
     .brand { font-size: 14.5px; gap: 7px; }
@@ -2117,22 +2120,23 @@ function nk_render_i18n_script(): void {
 (function(){
   try{ if(localStorage.getItem('nk_cookie_consent')) return; }catch(e){ return; }
   var card=document.createElement('div');
-  card.className='nk-cookie-card';
+  card.className='nk-cookie-card'+(document.querySelector('.mob-tabbar')?' has-tabbar':'');
   card.setAttribute('role','dialog');
   card.setAttribute('aria-label','Cookie Notice');
+  var isVi=(document.documentElement.lang==='vi');
   card.innerHTML=''
     +'<span class="nk-cookie-title">'
     +  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg>'
-    +  '<span>Cookie Notice</span>'
+    +  '<span>'+(isVi?'Thông báo Cookie':'Cookie Notice')+'</span>'
     +'</span>'
-    +'<p class="nk-cookie-desc">We use cookies to ensure you get the best experience on NexusKing. <a href="/#faq">Read cookies policies</a>.</p>'
+    +'<p class="nk-cookie-desc">'+(isVi?'Chúng tôi dùng cookie để đảm bảo trải nghiệm tốt nhất trên NexusKing. <a href="/#faq">Xem chính sách cookie</a>.':'We use cookies to ensure you get the best experience on NexusKing. <a href="/#faq">Read cookies policies</a>.')+'</p>'
     +'<div class="nk-cookie-prefs" id="nkCookiePrefs">'
-    +  '<label class="nk-cookie-opt"><span>Essential &amp; Security</span><input type="checkbox" checked disabled></label>'
-    +  '<label class="nk-cookie-opt"><span>Language &amp; UI Preferences</span><input type="checkbox" id="nkCookiePrefUi" checked></label>'
+    +  '<label class="nk-cookie-opt"><span>'+(isVi?'Cookie thiết yếu &amp; Bảo mật':'Essential &amp; Security')+'</span><input type="checkbox" checked disabled></label>'
+    +  '<label class="nk-cookie-opt"><span>'+(isVi?'Ngôn ngữ &amp; Giao diện':'Language &amp; UI Preferences')+'</span><input type="checkbox" id="nkCookiePrefUi" checked></label>'
     +'</div>'
     +'<div class="nk-cookie-actions">'
-    +  '<button type="button" class="nk-cookie-pref" id="nkCookiePrefBtn">Manage your preferences</button>'
-    +  '<button type="button" class="nk-cookie-accept" id="nkCookieAcceptBtn">Accept</button>'
+    +  '<button type="button" class="nk-cookie-pref" id="nkCookiePrefBtn">'+(isVi?'Tùy chỉnh':'Manage your preferences')+'</button>'
+    +  '<button type="button" class="nk-cookie-accept" id="nkCookieAcceptBtn">'+(isVi?'Chấp nhận':'Accept')+'</button>'
     +'</div>';
   document.body.appendChild(card);
   var prefs=card.querySelector('#nkCookiePrefs');
@@ -2141,7 +2145,8 @@ function nk_render_i18n_script(): void {
   var uiChk=card.querySelector('#nkCookiePrefUi');
   prefBtn.addEventListener('click',function(){
     var open=prefs.classList.toggle('open');
-    accBtn.textContent=open?'Save':'Accept';
+    var v=(document.documentElement.lang==='vi');
+    accBtn.textContent=open?(v?'Lưu':'Save'):(v?'Chấp nhận':'Accept');
   });
   accBtn.addEventListener('click',function(){
     try{
