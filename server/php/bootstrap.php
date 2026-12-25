@@ -706,6 +706,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .foot-copy { color: var(--muted); }
   .foot-status { display: inline-flex; align-items: center; gap: 7px; color: var(--ok); font-size: 12px; font-weight: 500; white-space: nowrap; }
   .side-backdrop { display: none; }
+  .mob-tabbar { display: none; }
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; padding: 40px 0; gap: 32px; }
     .nav-links { display: none; }
@@ -735,6 +736,13 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .side-body { display: block; }
     .side-foot { display: block; }
     .topbar { padding: 10px 14px; }
+    .content { padding-bottom: calc(82px + env(safe-area-inset-bottom)); animation: none; }
+    .mob-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(16, 23, 44, 0.72), rgba(9, 13, 27, 0.88)); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border-top: 1px solid rgba(140, 172, 240, 0.18); box-shadow: 0 -10px 30px rgba(4, 8, 20, 0.45); }
+    .mob-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 2px; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1px; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .mob-tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+    .mob-tab[aria-current="page"] { color: var(--gold); }
+    .mob-tab-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+    .mob-tab-badge { position: absolute; top: -4px; right: -9px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #E14D58; color: #FFFFFF; font-size: 9.5px; font-weight: 700; line-height: 16px; text-align: center; border: 1.5px solid #0B1020; }
   }
   @media (max-width: 640px) {
     .nav-inner { padding: 10px 12px; gap: 8px; }
@@ -1610,6 +1618,14 @@ function nk_render_public_nav(): void {
 
 function nk_render_app_shell_start(string $active, string $heading, int $payload_count = 0): void {
     global $current_user, $is_admin;
+    $is_set = str_starts_with($active, 'settings');
+    $badge  = $payload_count > 0 ? '<span class="mob-tab-badge">' . ($payload_count > 99 ? '99+' : $payload_count) . '</span>' : '';
+    $GLOBALS['nk_mob_tabbar'] = '<nav class="mob-tabbar" aria-label="Bottom Navigation">'
+        . '<a class="mob-tab" href="/client/user/dashboard"' . ($active === 'dashboard' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span>Overview</span></a>'
+        . '<a class="mob-tab" href="/client/user/payloads"' . ($active === 'payloads' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>' . $badge . '</span><span>Payloads</span></a>'
+        . '<a class="mob-tab" href="/client/user/plans"' . ($active === 'plans' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span><span>Plans</span></a>'
+        . '<a class="mob-tab" href="/client/user/settings"' . ($is_set ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>Settings</span></a>'
+        . '</nav>';
 ?>
   <div class="app-shell">
     <div class="side-backdrop" aria-hidden="true"></div>
@@ -1716,6 +1732,13 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
 
 function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $payload_count = 0, string $active_tab = 'overview'): void {
     global $current_user;
+    $ubadge = $user_count > 0 ? '<span class="mob-tab-badge">' . ($user_count > 99 ? '99+' : $user_count) . '</span>' : '';
+    $GLOBALS['nk_mob_tabbar'] = '<nav class="mob-tabbar" aria-label="Bottom Navigation">'
+        . '<a class="mob-tab" href="/client/admin/overview" data-admin-tab="overview"' . ($active_tab === 'overview' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span><span>Overview</span></a>'
+        . '<a class="mob-tab" href="/client/admin/users" data-admin-tab="users"' . ($active_tab === 'users' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' . $ubadge . '</span><span>Users</span></a>'
+        . '<a class="mob-tab" href="/client/admin/site" data-admin-tab="site"' . ($active_tab === 'site' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span>Site</span></a>'
+        . '<a class="mob-tab" href="/client/admin/audit" data-admin-tab="audit"' . ($active_tab === 'audit' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><span>Audit</span></a>'
+        . '</nav>';
 ?>
   <div class="app-shell">
     <div class="side-backdrop" aria-hidden="true"></div>
@@ -1819,6 +1842,7 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
 function nk_render_app_shell_end(): void {
 ?>
 </main></div></div>
+<?= $GLOBALS['nk_mob_tabbar'] ?? '' ?>
 <script>
 (function(){
   var shell=document.querySelector('.app-shell');

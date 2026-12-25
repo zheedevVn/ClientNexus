@@ -1046,6 +1046,10 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     document.querySelectorAll('.side-link[data-admin-tab]').forEach(function(a){
       a.classList.toggle('active',a.getAttribute('data-admin-tab')===name);
     });
+    document.querySelectorAll('.mob-tab[data-admin-tab]').forEach(function(a){
+      if(a.getAttribute('data-admin-tab')===name)a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    });
     if(headEl)headEl.textContent=titles[name];
     document.title=titles[name]+' \u2014 NexusKing';
     if(push&&window.history&&history.pushState){
