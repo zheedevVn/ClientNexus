@@ -615,6 +615,17 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .btn-danger { background: var(--warn-dim); color: var(--warn); border-color: rgba(196,91,91,0.35); }
   .btn-danger:hover { background: rgba(196,91,91,0.24); }
   .btn-sm { padding: 6px 12px; font-size: 12px; }
+  /* From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/massive-mayfly-74
+     MIT License, Copyright (c) cssbuttons-io (cssbuttons.io) */
+  .nk-learn-more { position: relative; display: inline-block; cursor: pointer; outline: none; border: 0; vertical-align: middle; text-decoration: none; background: transparent; padding: 0; font-size: 13.5px; font-family: inherit; width: 11.5rem; height: 2.75rem; flex-shrink: 0; }
+  .nk-learn-more .nk-lm-circle { transition: all 0.45s cubic-bezier(0.65, 0, 0.076, 1); position: relative; display: block; margin: 0; width: 2.75rem; height: 2.75rem; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); border-radius: 1.625rem; }
+  .nk-learn-more .nk-lm-circle .nk-lm-icon { transition: all 0.45s cubic-bezier(0.65, 0, 0.076, 1); position: absolute; top: 0; bottom: 0; margin: auto; background: #0B0D11; }
+  .nk-learn-more .nk-lm-circle .nk-lm-icon.nk-lm-arrow { transition: all 0.45s cubic-bezier(0.65, 0, 0.076, 1); left: 0.55rem; width: 1.125rem; height: 0.125rem; background: none; }
+  .nk-learn-more .nk-lm-circle .nk-lm-icon.nk-lm-arrow::before { position: absolute; content: ""; top: -0.29rem; right: 0.0625rem; width: 0.625rem; height: 0.625rem; border-top: 0.125rem solid #0B0D11; border-right: 0.125rem solid #0B0D11; transform: rotate(45deg); }
+  .nk-learn-more .nk-lm-text { transition: all 0.45s cubic-bezier(0.65, 0, 0.076, 1); position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 0.62rem 0; margin: 0 0 0 1.85rem; color: var(--text); font-weight: 700; font-size: 12.5px; letter-spacing: 0.6px; line-height: 1.5; text-align: center; text-transform: uppercase; white-space: nowrap; }
+  .nk-learn-more:hover .nk-lm-circle, .nk-learn-more:focus-visible .nk-lm-circle { width: 100%; }
+  .nk-learn-more:hover .nk-lm-circle .nk-lm-icon.nk-lm-arrow, .nk-learn-more:focus-visible .nk-lm-circle .nk-lm-icon.nk-lm-arrow { background: #0B0D11; transform: translate(0.9rem, 0); }
+  .nk-learn-more:hover .nk-lm-text, .nk-learn-more:focus-visible .nk-lm-text { color: #0B0D11; }
   .pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid var(--border); background: var(--surface); }
   .pill-ok { color: var(--ok); border-color: rgba(79,157,105,0.35); background: var(--ok-dim); }
   .pill-gold { color: var(--gold); border-color: rgba(200,164,93,0.35); background: var(--gold-dim); }

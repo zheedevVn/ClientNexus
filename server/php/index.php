@@ -49,6 +49,12 @@ nk_render_public_nav();
           </a>
           <a href="/client/auth/login" class="btn btn-outline" id="ctaSignIn">Sign In to Portal</a>
           <a href="/client/auth/register" class="btn btn-outline" id="ctaRegister">Create Account</a>
+          <a href="#features" class="nk-learn-more" id="ctaLearnMore">
+            <span class="nk-lm-circle" aria-hidden="true">
+              <span class="nk-lm-icon nk-lm-arrow"></span>
+            </span>
+            <span class="nk-lm-text">Learn More</span>
+          </a>
         </div>
         <div class="hero-metrics">
           <div><div class="metric-val">Multi-Tab</div><div class="metric-lbl">Concurrent Instances</div></div>
