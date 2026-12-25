@@ -200,7 +200,7 @@ function nk_b64url_decode(string $str): string {
 
 $current_user = null;
 if (!empty($_SESSION['nk_uid'])) {
-    $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, hwid, status, client_hash, last_login, created_at, totp_enabled, totp_secret, recovery_codes, notify_email_login, notify_telegram, api_token, session_version, hwid_reset_count, hwid_reset_date FROM users WHERE id = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, role, created_by, hwid, status, client_hash, last_login, created_at, totp_enabled, totp_secret, recovery_codes, notify_email_login, notify_telegram, api_token, session_version, hwid_reset_count, hwid_reset_date FROM users WHERE id = ? LIMIT 1');
     $stmt->execute([(int)$_SESSION['nk_uid']]);
     $current_user = $stmt->fetch() ?: null;
     $sv_ok = !$current_user || !isset($_SESSION['nk_sv']) || (int)$_SESSION['nk_sv'] === (int)($current_user['session_version'] ?? 1);
