@@ -770,9 +770,12 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-toast-x { flex-shrink: 0; width: 22px; height: 22px; border: none; border-radius: 6px; background: transparent; color: currentColor; opacity: 0.65; cursor: pointer; display: grid; place-items: center; font-size: 15px; line-height: 1; }
   .nk-toast-x:hover { opacity: 1; background: rgba(255,255,255,0.08); }
   .nk-pag-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft); font-size: 12px; color: var(--muted); }
-  .nk-pag-info { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  .nk-pag-info { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
   .nk-pag-size { width: auto; padding: 4px 8px; font-size: 12px; border-radius: 7px; }
-  nav.nk-pag { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  nav.nk-pag { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
+  @media (max-width: 680px) {
+    .nk-pag-bar { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 10px; }
+  }
   .nk-pag-btn { min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease; }
   .nk-pag-btn:hover:not([aria-disabled="true"]):not([aria-current="page"]) { background: rgba(255,255,255,0.06); color: var(--text); border-color: var(--border-soft); }
   .nk-pag-btn[aria-current="page"] { background: linear-gradient(135deg, var(--gold-hov), var(--gold)); color: #0B0D11; font-weight: 700; border-color: transparent; }
