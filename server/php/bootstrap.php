@@ -586,7 +586,8 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   main, footer, .app-shell { position: relative; z-index: 1; }
   a { color: inherit; text-decoration: none; }
   code, .mono { font-family: "JetBrains Mono", Consolas, "Cascadia Code", monospace; }
-  .navbar { position: sticky; top: 0; z-index: 50; background: rgba(10, 15, 28, 0.56); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border-soft); }
+  .navbar { position: sticky; top: 0; z-index: 50; background: rgba(10, 15, 28, 0.56); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border-soft); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+  .navbar.nk-hdr-hide, .topbar.nk-hdr-hide { transform: translateY(-100%); }
   .nav-inner { max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16.5px; letter-spacing: 0.4px; flex-shrink: 0; white-space: nowrap; }
   .brand-mark { width: 28px; height: 28px; border-radius: 4px; background: linear-gradient(135deg, var(--gold), #8C7341); color: #0B0D11; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
@@ -709,8 +710,24 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   @keyframes nkFaqOpen { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
   .faq-item[open] .faq-body { animation: nkFaqOpen 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
   .faq-body { padding: 0 20px 16px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--border-soft); padding-top: 12px; }
-  .reveal { opacity: 0; transform: translateY(18px) scale(0.985); transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1); }
-  .reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+  .reveal { opacity: 1; transform: none; transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  html.nk-reveal-js .reveal:not(.visible) { opacity: 0; transform: translateY(24px); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  @keyframes nkScrollReveal {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: nkScrollReveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 24%;
+        transition: none;
+      }
+      html.nk-reveal-js .reveal:not(.visible) { opacity: 1; transform: none; }
+    }
+  }
   .grid-3 .reveal:nth-child(2), .grid-2 .reveal:nth-child(2), .faq-list .reveal:nth-child(2) { transition-delay: 0.07s; }
   .grid-3 .reveal:nth-child(3), .grid-2 .reveal:nth-child(3), .faq-list .reveal:nth-child(3) { transition-delay: 0.14s; }
   .grid-3 .reveal:nth-child(4), .grid-2 .reveal:nth-child(4), .faq-list .reveal:nth-child(4) { transition-delay: 0.21s; }
@@ -719,7 +736,9 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .hero-copy, .preview-win { animation: none; }
-    .reveal { opacity: 1; transform: none; transition: none; transition-delay: 0s !important; }
+    .reveal, html.nk-reveal-js .reveal:not(.visible) { opacity: 1; transform: none; transition: none; animation: none; transition-delay: 0s !important; }
+    .navbar, .topbar { transition: none; }
+    .navbar.nk-hdr-hide, .topbar.nk-hdr-hide { transform: none; }
   }
   label { display: block; font-size: 12.5px; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
   input[type="text"], input[type="email"], input[type="password"], select, textarea { width: 100%; max-width: 100%; min-width: 0; padding: 11px 13px; border-radius: var(--radius); background: var(--editor); border: 1px solid var(--border); color: var(--text); font-size: 16px; line-height: 1.4; outline: none; transition: border-color 0.18s ease, box-shadow 0.18s ease; }
@@ -784,7 +803,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .side-user { display: flex; align-items: center; gap: 10px; padding: 6px 6px 12px; }
   .side-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--gold-dim); border: 1px solid rgba(200,164,93,0.4); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
   .main-pane { display: flex; flex-direction: column; min-width: 0; }
-  .topbar { min-height: 56px; position: sticky; top: 0; z-index: 20; background: linear-gradient(180deg, rgba(16, 23, 44, 0.72), rgba(9, 13, 27, 0.86)); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border-bottom: 1px solid rgba(140, 172, 240, 0.16); padding: 10px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 12px; }
+  .topbar { min-height: 56px; position: sticky; top: 0; z-index: 20; background: linear-gradient(180deg, rgba(16, 23, 44, 0.72), rgba(9, 13, 27, 0.86)); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border-bottom: 1px solid rgba(140, 172, 240, 0.16); padding: 10px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 12px; transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
   .topbar-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
   .topbar-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar-r { display: flex; align-items: center; gap: 10px; flex-shrink: 0; font-size: 12px; color: var(--muted); }
@@ -1640,6 +1659,56 @@ function nk_render_i18n_script(): void {
     document.addEventListener('DOMContentLoaded',function(){applyLang(getLang(),false);});
   }else{
     applyLang(getLang(),false);
+  }
+})();
+(function(){
+  var hdr=document.querySelector('header.navbar, header.topbar');
+  if(hdr){
+    var lastY=window.scrollY||0, ticking=false;
+    window.addEventListener('scroll',function(){
+      if(ticking)return;
+      ticking=true;
+      requestAnimationFrame(function(){
+        var y=window.scrollY||0;
+        var drawerOpen=document.querySelector('.nav-drawer.open, .app-shell.mob-open');
+        if(drawerOpen||y<=16||y<lastY-2){
+          hdr.classList.remove('nk-hdr-hide');
+        }else if(y>64&&y>lastY+6){
+          hdr.classList.add('nk-hdr-hide');
+        }
+        lastY=y;
+        ticking=false;
+      });
+    },{passive:true});
+  }
+
+  var revs=document.querySelectorAll('.reveal');
+  if(!revs.length)return;
+  var supportsView=typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('animation-timeline','view()');
+  if(supportsView){
+    revs.forEach(function(el){el.classList.add('visible');});
+    return;
+  }
+  if('IntersectionObserver' in window){
+    document.documentElement.classList.add('nk-reveal-js');
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          en.target.classList.add('visible');
+          io.unobserve(en.target);
+        }
+      });
+    },{threshold:0.08,rootMargin:'0px 0px -24px 0px'});
+    revs.forEach(function(el){io.observe(el);});
+    setTimeout(function(){
+      revs.forEach(function(el){
+        var r=el.getBoundingClientRect();
+        if(r.top<window.innerHeight+120) el.classList.add('visible');
+      });
+    },400);
+    setTimeout(function(){
+      revs.forEach(function(el){el.classList.add('visible');});
+    },2200);
   }
 })();
 </script>
