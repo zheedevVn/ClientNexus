@@ -645,6 +645,17 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .alert { padding: 11px 15px; border-radius: var(--radius); margin-bottom: 18px; font-size: 13px; }
   .alert-err { background: var(--warn-dim); border: 1px solid rgba(196,91,91,0.45); color: #F1A6A6; }
   .alert-ok { background: var(--ok-dim); border: 1px solid rgba(79,157,105,0.45); color: #9DE0B4; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  @keyframes nkSkelShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @keyframes nkSpin { to { transform: rotate(360deg); } }
+  .nk-skel { background: linear-gradient(90deg, rgba(28, 39, 68, 0.42) 25%, rgba(64, 88, 145, 0.36) 50%, rgba(28, 39, 68, 0.42) 75%); background-size: 200% 100%; animation: nkSkelShimmer 1.4s ease-in-out infinite; border-radius: 8px; }
+  .nk-skel-kpi { height: 86px; border: 1px solid var(--border-soft); border-radius: var(--radius); }
+  .nk-skel-card { height: 220px; border: 1px solid var(--border-soft); border-radius: 12px; padding: 22px; display: grid; gap: 12px; align-content: start; background: rgba(18, 26, 46, 0.36); }
+  .nk-skel-line { height: 14px; border-radius: 6px; }
+  .nk-spinner-wrap { display: grid; place-items: center; padding: 56px 20px; gap: 12px; color: var(--muted); font-size: 13px; }
+  .nk-spinner { width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid rgba(140, 172, 240, 0.22); border-top-color: var(--gold); animation: nkSpin 0.75s linear infinite; }
+  main.content[aria-busy="true"] > :not(.nk-busy-layer) { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .nk-skel { animation: none; } }
   .app-shell { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; transition: grid-template-columns 0.2s ease; }
   .app-shell.collapsed { grid-template-columns: 68px 1fr; }
   .sidebar { position: sticky; top: 0; height: 100vh; background: linear-gradient(180deg, rgba(14, 20, 38, 0.78), rgba(8, 12, 24, 0.90)); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border-right: 1px solid rgba(140, 172, 240, 0.16); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
@@ -1891,6 +1902,41 @@ function nk_render_app_shell_end(): void {
     lnk.addEventListener('click',function(){
       if(shell&&isMob())shell.classList.remove('mob-open');
     });
+  });
+
+  window.nkSetBusy=function(el,busy,mode){
+    if(!el)return;
+    var old=el.querySelector(':scope > .nk-busy-layer');
+    if(!busy){
+      el.removeAttribute('aria-busy');
+      if(old)old.remove();
+      return;
+    }
+    el.setAttribute('aria-busy','true');
+    if(old)old.remove();
+    var layer=document.createElement('div');
+    layer.className='nk-busy-layer';
+    if(mode==='skeleton'){
+      layer.setAttribute('aria-hidden','true');
+      layer.innerHTML='<div class="kpi-grid"><div class="nk-skel nk-skel-kpi"></div><div class="nk-skel nk-skel-kpi"></div><div class="nk-skel nk-skel-kpi"></div><div class="nk-skel nk-skel-kpi"></div></div>'
+        +'<div class="grid-2"><div class="nk-skel-card"><div class="nk-skel nk-skel-line" style="width:45%;height:18px;"></div><div class="nk-skel nk-skel-line" style="width:90%;"></div><div class="nk-skel nk-skel-line" style="width:76%;"></div><div class="nk-skel nk-skel-line" style="width:62%;"></div></div>'
+        +'<div class="nk-skel-card"><div class="nk-skel nk-skel-line" style="width:48%;height:18px;"></div><div class="nk-skel nk-skel-line" style="width:88%;"></div><div class="nk-skel nk-skel-line" style="width:72%;"></div><div class="nk-skel nk-skel-line" style="width:55%;"></div></div></div>';
+    }else{
+      layer.innerHTML='<div class="nk-spinner-wrap"><div class="nk-spinner" role="status"><span class="sr-only">Loading...</span></div><span>Loading...</span></div>';
+    }
+    el.prepend(layer);
+  };
+
+  var mainEl=document.querySelector('main.content');
+  window.addEventListener('pageshow',function(){nkSetBusy(mainEl,false);});
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('.mob-tabbar a, .sidebar a.side-link');
+    if(!a||a.hasAttribute('data-admin-tab')||e.metaKey||e.ctrlKey||e.shiftKey)return;
+    var href=a.getAttribute('href')||'';
+    if(!href||href.charAt(0)==='#')return;
+    var knownCardRoutes=['/client/user/dashboard','/client/user/plans','/client/user/settings','/client/admin/overview'];
+    var useSkel=knownCardRoutes.some(function(r){return href.indexOf(r)===0;});
+    nkSetBusy(mainEl,true,useSkel?'skeleton':'spinner');
   });
 })();
 </script>
