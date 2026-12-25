@@ -13,12 +13,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!nk_verify_csrf()) {
         $err = 'Invalid security token.';
     } elseif (($_GET['act'] ?? $_POST['form_action'] ?? '') === 'reset_hwid') {
-        $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
-        $pdo->prepare('UPDATE users SET hwid = NULL WHERE id = ?')->execute([(int)$current_user['id']]);
-        $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
-            ->execute([$current_user['username'], $ip, 'hwid_reset', 'self_service', time()]);
-        $current_user['hwid'] = null;
-        $msg = 'HWID binding cleared. Your next desktop client login will bind to the new machine.';
+        $res = nk_try_reset_hwid($pdo, $current_user, nk_client_ip_web(), 'dashboard');
+        if ($res['ok']) {
+            $msg = $res['msg'];
+        } else {
+            $err = $res['msg'];
+        }
     }
 }
 
@@ -167,6 +167,7 @@ nk_render_app_shell_start('dashboard', 'Dashboard Overview', $payload_count);
     <div class="kv"><span class="k">Bound HWID</span><span class="v"><?= $current_user['hwid'] ? htmlspecialchars(substr($current_user['hwid'], 0, 24) . '...') : 'Unbound (locks on first client login)' ?></span></div>
     <div class="kv"><span class="k">Last Client Hash</span><span class="v"><?= $current_user['client_hash'] ? htmlspecialchars(substr($current_user['client_hash'], 0, 24) . '...') : 'No client sync yet' ?></span></div>
     <div class="kv"><span class="k">Last Client Login</span><span class="v"><?= $current_user['last_login'] ? gmdate('Y-m-d H:i:s \U\T\C', (int)$current_user['last_login']) : 'Never' ?></span></div>
+    <div class="kv"><span class="k">Daily HWID Resets</span><span class="v" style="color:var(--gold);"><?= htmlspecialchars(nk_hwid_reset_status($current_user)['label']) ?></span></div>
     <form method="post" action="/client/user/dashboard/hwid-reset" style="margin-top:16px;">
       <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
       <input type="hidden" name="form_action" value="reset_hwid">

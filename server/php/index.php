@@ -218,7 +218,7 @@ nk_render_public_nav();
               <li>1 HWID-bound Windows device</li>
               <li>Server-gated Core Runtime</li>
               <li>Attach-triggered session logging</li>
-              <li>Web portal HWID self-reset</li>
+              <li>1 HWID reset / day</li>
             </ul>
           </div>
           <a href="/client/auth/register" class="btn btn-outline">Create Free Account</a>
@@ -231,7 +231,7 @@ nk_render_public_nav();
               <li>Full access to all features &amp; payloads</li>
               <li>Encrypted AES-256-GCM bundles</li>
               <li>Multi-tab instance presets</li>
-              <li>30-day audit telemetry retention</li>
+              <li>5 HWID resets / day</li>
             </ul>
           </div>
           <a href="/client/auth/login" class="btn">Get Pro (1 Month)</a>
@@ -244,7 +244,7 @@ nk_render_public_nav();
               <li>Everything in Pro (Full Features)</li>
               <li>Includes +2 bonus months (3 months total)</li>
               <li>Priority zero-queue cloud sync</li>
-              <li>Priority support &amp; fast HWID recovery</li>
+              <li>Unlimited HWID resets</li>
             </ul>
           </div>
           <a href="/client/auth/login" class="btn btn-outline">Get Ultimate (3 Months)</a>

@@ -112,6 +112,12 @@ function nk_ensure_extended_schema(PDO $pdo): void {
     if (!isset($cols['session_version'])) {
         $pdo->exec('ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 1');
     }
+    if (!isset($cols['hwid_reset_count'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN hwid_reset_count INTEGER NOT NULL DEFAULT 0');
+    }
+    if (!isset($cols['hwid_reset_date'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN hwid_reset_date TEXT DEFAULT NULL');
+    }
     $pdo->exec('
         CREATE TABLE IF NOT EXISTS plan_orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,

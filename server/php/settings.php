@@ -135,11 +135,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } elseif ($act === 'reset_hwid') {
             $sec = 'devices';
-            $pdo->prepare('UPDATE users SET hwid = NULL WHERE id = ?')->execute([(int)$current_user['id']]);
-            $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
-                ->execute([$current_user['username'], $ip, 'hwid_reset', 'self_service', time()]);
-            $current_user['hwid'] = null;
-            $msg = 'HWID binding cleared.';
+            $res = nk_try_reset_hwid($pdo, $current_user, $ip, 'settings_devices');
+            if ($res['ok']) {
+                $msg = $res['msg'];
+            } else {
+                $err = $res['msg'];
+            }
         } elseif ($act === 'logout_all') {
             $sec = 'devices';
             $new_sv = (int)($current_user['session_version'] ?? 1) + 1;
@@ -563,6 +564,7 @@ nk_render_app_shell_start('settings:' . $sec, $headings[$sec], $payload_count);
     <div class="kv"><span class="k">Current HWID</span><span class="v"><?= $current_user['hwid'] ? htmlspecialchars($current_user['hwid']) : 'Unbound' ?></span></div>
     <div class="kv"><span class="k">Last Client Hash</span><span class="v"><?= $current_user['client_hash'] ? htmlspecialchars(substr($current_user['client_hash'], 0, 16)) . '...' : 'N/A' ?></span></div>
     <div class="kv"><span class="k">Last Client Login</span><span class="v"><?= $current_user['last_login'] ? date('Y-m-d H:i', (int)$current_user['last_login']) : 'Never' ?></span></div>
+    <div class="kv"><span class="k">Daily HWID Resets</span><span class="v" style="color:var(--gold);"><?= htmlspecialchars(nk_hwid_reset_status($current_user)['label']) ?></span></div>
     <form method="post" action="/client/user/settings/hwid-reset" style="margin-top:16px;">
       <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
       <input type="hidden" name="form_action" value="reset_hwid">

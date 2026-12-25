@@ -200,7 +200,7 @@ function nk_b64url_decode(string $str): string {
 
 $current_user = null;
 if (!empty($_SESSION['nk_uid'])) {
-    $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, hwid, status, client_hash, last_login, created_at, totp_enabled, totp_secret, recovery_codes, notify_email_login, notify_telegram, api_token, session_version FROM users WHERE id = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, hwid, status, client_hash, last_login, created_at, totp_enabled, totp_secret, recovery_codes, notify_email_login, notify_telegram, api_token, session_version, hwid_reset_count, hwid_reset_date FROM users WHERE id = ? LIMIT 1');
     $stmt->execute([(int)$_SESSION['nk_uid']]);
     $current_user = $stmt->fetch() ?: null;
     $sv_ok = !$current_user || !isset($_SESSION['nk_sv']) || (int)$_SESSION['nk_sv'] === (int)($current_user['session_version'] ?? 1);
@@ -237,6 +237,45 @@ function nk_tier_rank_web(string $tier): int {
         'Pro'        => 2,
         default      => 1,
     };
+}
+
+function nk_hwid_daily_limit(string $tier): int {
+    return match ($tier) {
+        'Enterprise', 'Ultimate' => -1, // Unlimited
+        'Pro'                    => 5,
+        default                  => 1,  // Standard (Free)
+    };
+}
+
+function nk_hwid_reset_status(array $user): array {
+    $tier  = (string)($user['tier'] ?? 'Standard');
+    $limit = nk_hwid_daily_limit($tier);
+    $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d');
+    $used  = ((string)($user['hwid_reset_date'] ?? '') === $today) ? (int)($user['hwid_reset_count'] ?? 0) : 0;
+    $rem   = ($limit === -1) ? null : max(0, $limit - $used);
+    $label = ($limit === -1) ? 'Unlimited' : ($rem . ' / ' . $limit . ' left today');
+    return ['limit' => $limit, 'used' => $used, 'remaining' => $rem, 'today' => $today, 'label' => $label];
+}
+
+function nk_try_reset_hwid(PDO $pdo, array &$user, string $ip, string $source = 'self_service'): array {
+    $st = nk_hwid_reset_status($user);
+    $tier = (string)($user['tier'] ?? 'Standard');
+    if ($st['limit'] !== -1 && $st['used'] >= $st['limit']) {
+        return [
+            'ok'  => false,
+            'msg' => "Daily HWID reset limit reached ({$st['used']}/{$st['limit']} today for {$tier} tier). Upgrade your plan for more resets.",
+        ];
+    }
+    $new_count = $st['used'] + 1;
+    $pdo->prepare('UPDATE users SET hwid = NULL, hwid_reset_count = ?, hwid_reset_date = ? WHERE id = ?')
+        ->execute([$new_count, $st['today'], (int)$user['id']]);
+    $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+        ->execute([$user['username'], $ip, 'hwid_reset', $source . " ({$new_count}/" . ($st['limit'] === -1 ? 'unlim' : $st['limit']) . ')', time()]);
+    $user['hwid'] = null;
+    $user['hwid_reset_count'] = $new_count;
+    $user['hwid_reset_date']  = $st['today'];
+    $rem_txt = ($st['limit'] === -1) ? 'Unlimited resets remaining.' : (max(0, $st['limit'] - $new_count) . "/{$st['limit']} resets left today.");
+    return ['ok' => true, 'msg' => "HWID binding cleared. {$rem_txt}"];
 }
 
 function nk_verify_csrf(): bool {
@@ -1350,6 +1389,11 @@ function nk_render_i18n_script(): void {
     "Last Client Hash":"Hash Client gần nhất",
     "Last Client Login":"Đăng nhập Client gần nhất",
     "Reset HWID Binding":"Đặt lại khóa HWID",
+    "Daily HWID Resets":"Lượt Reset HWID hôm nay",
+    "1 HWID reset / day":"Reset HWID: 1 lần / ngày",
+    "5 HWID resets / day":"Reset HWID: 5 lần / ngày",
+    "Unlimited HWID resets":"Reset HWID không giới hạn",
+    "Unlimited":"Không giới hạn",
     "Desktop Client Quick Sync":"Đồng bộ nhanh Desktop Client",
     "Portal Host":"Máy chủ Portal",
     "Auth Mode":"Phương thức xác thực",

@@ -76,7 +76,7 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
         <li>1 HWID-bound Windows device</li>
         <li>Server-gated Core Runtime</li>
         <li>Attach-triggered session logging</li>
-        <li>Web portal HWID self-reset</li>
+        <li>1 HWID reset / day</li>
       </ul>
     </div>
     <?php if ($current_user['tier'] === 'Standard'): ?>
@@ -94,7 +94,7 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
         <li>Full access to all features &amp; payloads</li>
         <li>Encrypted AES-256-GCM bundles</li>
         <li>Multi-tab instance presets</li>
-        <li>30-day audit telemetry retention</li>
+        <li>5 HWID resets / day</li>
       </ul>
     </div>
     <?php if ($current_user['tier'] === 'Pro'): ?>
@@ -114,7 +114,7 @@ nk_render_app_shell_start('plans', 'Plans & Billing', $payload_count);
         <li>Everything in Pro (Full Features)</li>
         <li>Includes +2 bonus months (3 months total)</li>
         <li>Priority zero-queue cloud sync</li>
-        <li>Priority support &amp; fast HWID recovery</li>
+        <li>Unlimited HWID resets</li>
       </ul>
     </div>
     <?php if (nk_tier_rank_web($current_user['tier']) >= 3): ?>
