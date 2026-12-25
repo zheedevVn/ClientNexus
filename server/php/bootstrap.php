@@ -946,20 +946,12 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   }
   /* From Uiverse.io by mobinkakei - https://uiverse.io/mobinkakei/proud-ladybug-46
      MIT License, Copyright (c) Aaron Iker - https://codepen.io/aaroniker/pen/omvYNZ */
-  .nk-preloader { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; background: #070A15; transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s ease; }
+  .nk-preloader { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; background: #070A15; transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease; }
   .nk-preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
-  .nk-shape-loader { --path: rgba(140, 172, 240, 0.28); --dot: #C8A45D; --duration: 3s; width: 44px; height: 44px; position: relative; display: inline-block; margin: 0 16px; }
-  .nk-shape-loader:before { content: ""; width: 6px; height: 6px; border-radius: 50%; position: absolute; display: block; background: var(--dot); top: 37px; left: 19px; transform: translate(-18px, -18px); animation: nkDotRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite; }
+  .nk-shape-loader { --path: rgba(140, 172, 240, 0.36); --dot: #E7C278; --duration: 3s; width: 44px; height: 44px; position: relative; display: inline-block; transform: scale(1.3); }
+  .nk-shape-loader:before { content: ""; width: 6px; height: 6px; border-radius: 50%; position: absolute; display: block; background: var(--dot); box-shadow: 0 0 10px rgba(231, 194, 120, 0.75); top: 37px; left: 19px; transform: translate(-18px, -18px); animation: nkDotRect var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite; }
   .nk-shape-loader svg { display: block; width: 100%; height: 100%; }
-  .nk-shape-loader svg rect, .nk-shape-loader svg polygon, .nk-shape-loader svg circle { fill: none; stroke: var(--path); stroke-width: 10px; stroke-linejoin: round; stroke-linecap: round; }
-  .nk-shape-loader svg polygon { stroke-dasharray: 145 76 145 76; stroke-dashoffset: 0; animation: nkPathTriangle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite; }
-  .nk-shape-loader svg rect { stroke-dasharray: 192 64 192 64; stroke-dashoffset: 0; animation: nkPathRect 3s cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite; }
-  .nk-shape-loader svg circle { stroke-dasharray: 150 50 150 50; stroke-dashoffset: 75; animation: nkPathCircle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite; }
-  .nk-shape-loader.nk-tri { width: 48px; }
-  .nk-shape-loader.nk-tri:before { left: 21px; transform: translate(-10px, -18px); animation: nkDotTriangle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite; }
-  @keyframes nkPathTriangle { 33% { stroke-dashoffset: 74; } 66% { stroke-dashoffset: 147; } 100% { stroke-dashoffset: 221; } }
-  @keyframes nkDotTriangle { 33% { transform: translate(0, 0); } 66% { transform: translate(10px, -18px); } 100% { transform: translate(-10px, -18px); } }
-  @keyframes nkPathRect { 25% { stroke-dashoffset: 64; } 50% { stroke-dashoffset: 128; } 75% { stroke-dashoffset: 192; } 100% { stroke-dashoffset: 256; } }
+  .nk-shape-loader svg circle { fill: none; stroke: var(--path); stroke-width: 10px; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 150 50 150 50; stroke-dashoffset: 75; animation: nkPathCircle var(--duration) cubic-bezier(0.785, 0.135, 0.15, 0.86) infinite; }
   @keyframes nkDotRect { 25% { transform: translate(0, 0); } 50% { transform: translate(18px, -18px); } 75% { transform: translate(0, -36px); } 100% { transform: translate(-18px, -18px); } }
   @keyframes nkPathCircle { 25% { stroke-dashoffset: 125; } 50% { stroke-dashoffset: 175; } 75% { stroke-dashoffset: 225; } 100% { stroke-dashoffset: 275; } }
   @media (prefers-reduced-motion: reduce) { .nk-preloader { display: none !important; } }
@@ -968,26 +960,25 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
 <body>
 <div id="nkPreloader" class="nk-preloader" role="status" aria-label="Loading">
   <div class="nk-shape-loader"><svg viewBox="0 0 80 80"><circle r="32" cy="40" cx="40"></circle></svg></div>
-  <div class="nk-shape-loader nk-tri"><svg viewBox="0 0 86 80"><polygon points="43 8 79 72 7 72"></polygon></svg></div>
-  <div class="nk-shape-loader"><svg viewBox="0 0 80 80"><rect height="64" width="64" y="8" x="8"></rect></svg></div>
 </div>
 <script>
 (function(){
   var pl=document.getElementById('nkPreloader');
   if(!pl)return;
-  var t0=Date.now();
+  var t0=Date.now(), scheduled=false;
   function hidePl(){
-    if(pl.classList.contains('is-done'))return;
-    var wait=Math.max(0, 420-(Date.now()-t0));
+    if(scheduled||pl.classList.contains('is-done'))return;
+    scheduled=true;
+    var wait=Math.max(0, 900-(Date.now()-t0));
     setTimeout(function(){ pl.classList.add('is-done'); }, wait);
   }
   if(document.readyState==='complete'){ hidePl(); }
   else{
     window.addEventListener('load', hidePl);
-    document.addEventListener('DOMContentLoaded', function(){ setTimeout(hidePl, 260); });
+    document.addEventListener('DOMContentLoaded', hidePl);
   }
-  window.addEventListener('pageshow', function(){ pl.classList.add('is-done'); });
-  setTimeout(function(){ pl.classList.add('is-done'); }, 1500);
+  window.addEventListener('pageshow', function(e){ if(e.persisted) pl.classList.add('is-done'); });
+  setTimeout(function(){ pl.classList.add('is-done'); }, 2200);
 })();
 </script>
 <canvas id="nkNebula" aria-hidden="true"></canvas>
