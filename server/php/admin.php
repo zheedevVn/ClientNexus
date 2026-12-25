@@ -462,90 +462,132 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
   </div>
 
   <div class="card">
+    <style>
+      .nk-dir-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .nk-dir-tbl thead th { padding: 10px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.65px; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+      .nk-dir-tbl tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; }
+      .nk-dir-tbl tbody tr:last-child td { border-bottom: none; }
+      .nk-dir-tbl tbody tr:hover { background: rgba(255,255,255,0.025); }
+      .nk-dir-tier { width: auto; padding: 4px 8px; font-size: 12.5px; font-weight: 500; background: transparent; border: 1px solid transparent; border-radius: 7px; color: var(--text); cursor: pointer; transition: border-color 0.14s ease, background-color 0.14s ease; }
+      .nk-dir-tier:hover, .nk-dir-tier:focus { border-color: var(--border); background: rgba(255,255,255,0.04); outline: none; }
+      .nk-dir-st { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; text-transform: capitalize; }
+      .nk-dir-st-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+      .nk-dir-more { width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease; }
+      .nk-dir-more:hover { background: rgba(255,255,255,0.06); border-color: var(--border); color: var(--text); }
+      .nk-act-pop { position: fixed; z-index: 9999; min-width: 168px; padding: 6px; border-radius: 11px; background: #101626; border: 1px solid var(--border); box-shadow: 0 14px 36px rgba(0,0,0,0.48); display: none; flex-direction: column; gap: 2px; }
+      .nk-act-pop.open { display: flex; }
+      .nk-act-item { width: 100%; text-align: left; padding: 8px 10px; border: none; border-radius: 7px; background: transparent; color: var(--text); font-size: 12.5px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background-color 0.12s ease; }
+      .nk-act-item:hover { background: rgba(255,255,255,0.06); }
+      .nk-act-item.danger { color: #f87171; }
+      .nk-act-item.danger:hover { background: rgba(239,68,68,0.12); }
+      .nk-act-sep { height: 1px; background: var(--border-soft); margin: 4px 2px; }
+    </style>
     <h3>User &amp; License Directory (<?= count($all_users) ?>)</h3>
     <div class="table-wrap" style="margin-top:12px;">
-      <table>
+      <table class="nk-dir-tbl">
         <thead>
-          <tr><th>User</th><th>License Key</th><th>Tier</th><th>HWID</th><th>Status</th><th>Controls</th></tr>
+          <tr><th>User</th><th>License Key</th><th>Tier</th><th>HWID</th><th>Status</th><th style="text-align:right;">Actions</th></tr>
         </thead>
         <tbody>
-          <?php foreach ($all_users as $u): ?>
+          <?php foreach ($all_users as $u):
+            $is_self = ((int)$u['id'] === (int)$current_user['id']);
+            $is_active = ($u['status'] === 'active');
+          ?>
           <tr>
             <td><strong><?= htmlspecialchars($u['username']) ?></strong></td>
-            <td class="mono"><?= htmlspecialchars($u['license_key']) ?></td>
+            <td style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;"><?= htmlspecialchars($u['license_key']) ?></td>
             <td>
-              <form method="post" action="/client/admin/users/update" style="display:inline-flex;gap:4px;">
+              <form method="post" action="/client/admin/users/update" style="display:inline;">
                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
                 <input type="hidden" name="form_action" value="admin_user_action">
                 <input type="hidden" name="return_tab" value="users">
                 <input type="hidden" name="target_uid" value="<?= (int)$u['id'] ?>">
                 <input type="hidden" name="op" value="set_tier">
-                <select name="new_tier" onchange="this.form.submit()" style="padding:4px 6px;font-size:11.5px;width:auto;">
+                <select name="new_tier" onchange="this.form.submit()" class="nk-dir-tier">
                   <?php foreach (['Standard','Pro','Ultimate','Enterprise'] as $tr): ?>
                     <option value="<?= $tr ?>" <?= $u['tier'] === $tr ? 'selected' : '' ?>><?= $tr ?></option>
                   <?php endforeach; ?>
                 </select>
               </form>
             </td>
-            <td class="mono"><?= $u['hwid'] ? htmlspecialchars(substr($u['hwid'], 0, 10)) . '...' : '<span style="color:var(--muted)">Unbound</span>' ?></td>
+            <td style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;" title="<?= htmlspecialchars((string)($u['hwid'] ?? '')) ?>"><?= $u['hwid'] ? htmlspecialchars(substr($u['hwid'], 0, 10)) . '…' : '<span style="color:var(--dim)">Unbound</span>' ?></td>
             <td>
-              <span class="pill <?= $u['status'] === 'active' ? 'pill-ok' : 'pill-warn' ?>" style="padding:2px 8px;font-size:11px;">
-                <?= htmlspecialchars($u['status']) ?>
+              <span class="nk-dir-st" style="color:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;">
+                <span class="nk-dir-st-dot" style="background:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;"></span>
+                <span><?= htmlspecialchars($u['status']) ?></span>
               </span>
             </td>
-            <td>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <form method="post" action="/client/admin/users/update" style="display:inline;">
-                  <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-                  <input type="hidden" name="form_action" value="admin_user_action">
-                  <input type="hidden" name="return_tab" value="users">
-                  <input type="hidden" name="target_uid" value="<?= (int)$u['id'] ?>">
-                  <input type="hidden" name="op" value="reset_hwid">
-                  <button type="submit" class="btn btn-outline btn-sm">Reset HWID</button>
-                </form>
-                <form method="post" action="/client/admin/users/update" style="display:inline;">
-                  <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-                  <input type="hidden" name="form_action" value="admin_user_action">
-                  <input type="hidden" name="return_tab" value="users">
-                  <input type="hidden" name="target_uid" value="<?= (int)$u['id'] ?>">
-                  <input type="hidden" name="op" value="regen_key">
-                  <button type="submit" class="btn btn-outline btn-sm">New Key</button>
-                </form>
-                <?php if (!empty($u['totp_enabled'])): ?>
-                <form method="post" action="/client/admin/users/update" style="display:inline;">
-                  <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-                  <input type="hidden" name="form_action" value="admin_user_action">
-                  <input type="hidden" name="return_tab" value="users">
-                  <input type="hidden" name="target_uid" value="<?= (int)$u['id'] ?>">
-                  <input type="hidden" name="op" value="reset_2fa">
-                  <button type="submit" class="btn btn-outline btn-sm">Reset 2FA</button>
-                </form>
-                <?php endif; ?>
-                <?php if ((int)$u['id'] !== (int)$current_user['id']): ?>
-                <form method="post" action="/client/admin/users/update" style="display:inline;">
-                  <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-                  <input type="hidden" name="form_action" value="admin_user_action">
-                  <input type="hidden" name="return_tab" value="users">
-                  <input type="hidden" name="target_uid" value="<?= (int)$u['id'] ?>">
-                  <input type="hidden" name="op" value="toggle_status">
-                  <button type="submit" class="btn btn-danger btn-sm"><?= $u['status'] === 'active' ? 'Suspend' : 'Activate' ?></button>
-                </form>
-                <form method="post" action="/client/admin/users/update" style="display:inline;">
-                  <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-                  <input type="hidden" name="form_action" value="admin_user_action">
-                  <input type="hidden" name="return_tab" value="users">
-                  <input type="hidden" name="target_uid" value="<?= (int)$u['id'] ?>">
-                  <input type="hidden" name="op" value="delete_user">
-                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                </form>
-                <?php endif; ?>
-              </div>
+            <td style="text-align:right;">
+              <button type="button" class="nk-dir-more" aria-label="User actions"
+                data-uid="<?= (int)$u['id'] ?>"
+                data-totp="<?= !empty($u['totp_enabled']) ? '1' : '0' ?>"
+                data-self="<?= $is_self ? '1' : '0' ?>"
+                data-active="<?= $is_active ? '1' : '0' ?>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+              </button>
             </td>
           </tr>
           <?php endforeach; ?>
         </tbody>
       </table>
     </div>
+    <form id="nkUserActForm" method="post" action="/client/admin/users/update" style="display:none;">
+      <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+      <input type="hidden" name="form_action" value="admin_user_action">
+      <input type="hidden" name="return_tab" value="users">
+      <input type="hidden" name="target_uid" id="nkActUid" value="">
+      <input type="hidden" name="op" id="nkActOp" value="">
+    </form>
+    <div id="nkUserActPop" class="nk-act-pop" role="menu"></div>
+    <script>
+    (function(){
+      var pop=document.getElementById('nkUserActPop'), form=document.getElementById('nkUserActForm');
+      var uidEl=document.getElementById('nkActUid'), opEl=document.getElementById('nkActOp');
+      if(!pop||!form)return;
+      var curBtn=null;
+      function closePop(){ pop.classList.remove('open'); curBtn=null; }
+      function runOp(uid, op){ uidEl.value=uid; opEl.value=op; form.submit(); }
+      document.addEventListener('click',function(e){
+        var btn=e.target.closest('.nk-dir-more');
+        if(btn){
+          e.stopPropagation();
+          if(curBtn===btn && pop.classList.contains('open')){ closePop(); return; }
+          curBtn=btn;
+          var uid=btn.getAttribute('data-uid');
+          var totp=btn.getAttribute('data-totp')==='1';
+          var isSelf=btn.getAttribute('data-self')==='1';
+          var isAct=btn.getAttribute('data-active')==='1';
+          var html='<button type="button" class="nk-act-item" data-op="reset_hwid">Reset HWID</button>'
+                  +'<button type="button" class="nk-act-item" data-op="regen_key">New License Key</button>';
+          if(totp) html+='<button type="button" class="nk-act-item" data-op="reset_2fa">Reset 2FA</button>';
+          if(!isSelf){
+            html+='<div class="nk-act-sep"></div>'
+                +'<button type="button" class="nk-act-item danger" data-op="toggle_status">'+(isAct?'Suspend User':'Activate User')+'</button>'
+                +'<button type="button" class="nk-act-item danger" data-op="delete_user">Delete User</button>';
+          }
+          pop.innerHTML=html;
+          pop.querySelectorAll('.nk-act-item').forEach(function(item){
+            item.addEventListener('click',function(){
+              var op=item.getAttribute('data-op');
+              closePop();
+              runOp(uid, op);
+            });
+          });
+          pop.classList.add('open');
+          var r=btn.getBoundingClientRect();
+          var pw=pop.offsetWidth||168, ph=pop.offsetHeight||160;
+          var left=Math.min(window.innerWidth-pw-12, Math.max(12, r.right-pw));
+          var top=(r.bottom+ph+10>window.innerHeight)?Math.max(12, r.top-ph-6):r.bottom+6;
+          pop.style.left=left+'px';
+          pop.style.top=top+'px';
+          return;
+        }
+        if(!e.target.closest('#nkUserActPop')) closePop();
+      });
+      window.addEventListener('scroll', closePop, true);
+      window.addEventListener('resize', closePop);
+    })();
+    </script>
   </div>
 
   <div class="card" style="margin-top:22px;">
