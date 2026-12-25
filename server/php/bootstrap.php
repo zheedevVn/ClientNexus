@@ -209,7 +209,77 @@ if (!empty($_SESSION['nk_uid'])) {
         $current_user = null;
     }
 }
-$is_admin = $current_user && in_array($current_user['username'], ['mmovn1', 'hoducminh'], true);
+function nk_user_role(?array $u): string {
+    if (!$u) return 'user';
+    if (($u['username'] ?? '') === 'hoducminh') return 'super_admin';
+    $r = strtolower(trim((string)($u['role'] ?? '')));
+    if (in_array($r, ['super_admin', 'admin', 'reseller', 'user'], true)) return $r;
+    if (($u['username'] ?? '') === 'mmovn1') return 'admin';
+    return 'user';
+}
+
+function nk_role_rank(string $role): int {
+    return match ($role) {
+        'super_admin' => 4,
+        'admin'       => 3,
+        'reseller'    => 2,
+        default       => 1,
+    };
+}
+
+function nk_role_label(string $role): string {
+    return match ($role) {
+        'super_admin' => function_exists('nk_t') ? nk_t('Super Admin', 'Super Admin') : 'Super Admin',
+        'admin'       => function_exists('nk_t') ? nk_t('Admin', 'Admin') : 'Admin',
+        'reseller'    => function_exists('nk_t') ? nk_t('Reseller', 'Đại lý') : 'Đại lý',
+        default       => function_exists('nk_t') ? nk_t('Member', 'Thành viên') : 'Thành viên',
+    };
+}
+
+function nk_allowed_admin_tabs(?array $u): array {
+    $role = nk_user_role($u);
+    if ($role === 'super_admin') {
+        return ['overview', 'users', 'payloads', 'files', 'site', 'contact', 'api', 'bot', 'cron', 'audit'];
+    }
+    if ($role === 'admin') {
+        return ['overview', 'users', 'payloads', 'audit'];
+    }
+    if ($role === 'reseller') {
+        return ['overview', 'users'];
+    }
+    return [];
+}
+
+function nk_assignable_roles(?array $actor): array {
+    $role = nk_user_role($actor);
+    if ($role === 'super_admin') return ['admin', 'reseller', 'user'];
+    if ($role === 'admin')       return ['reseller', 'user'];
+    if ($role === 'reseller')    return ['user'];
+    return [];
+}
+
+function nk_can_manage_target(?array $actor, ?array $target): bool {
+    if (!$actor || !$target) return false;
+    if (($target['username'] ?? '') === 'hoducminh') return false;
+    $actorRole  = nk_user_role($actor);
+    $targetRole = nk_user_role($target);
+    if ($actorRole === 'super_admin') {
+        return (int)($actor['id'] ?? 0) !== (int)($target['id'] ?? -1);
+    }
+    if ($actorRole === 'admin') {
+        return in_array($targetRole, ['reseller', 'user'], true);
+    }
+    if ($actorRole === 'reseller') {
+        return $targetRole === 'user' && (int)($target['created_by'] ?? 0) === (int)($actor['id'] ?? -1);
+    }
+    return false;
+}
+
+$nk_role        = nk_user_role($current_user);
+$is_super_admin = ($current_user && $nk_role === 'super_admin');
+$is_sub_admin   = ($current_user && $nk_role === 'admin');
+$is_reseller    = ($current_user && $nk_role === 'reseller');
+$is_admin       = ($current_user && nk_role_rank($nk_role) >= 2);
 
 if (nk_get_setting('maintenance_mode', '0') === '1' && !$is_admin) {
     $script = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
@@ -2332,9 +2402,11 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
             <a class="side-link" href="/client/admin/overview" title="Admin Console">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span>Admin Console</span></span>
             </a>
+            <?php if (nk_user_role($current_user) === 'super_admin'): ?>
             <a class="side-link" href="/client/admin/site" title="Site &amp; Maintenance">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Site &amp; Config</span></span>
             </a>
+            <?php endif; ?>
           </nav>
           <?php endif; ?>
         </div>
@@ -2375,14 +2447,25 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
 }
 
 function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $payload_count = 0, string $active_tab = 'overview'): void {
-    global $current_user;
+    global $current_user, $nk_role;
+    $allowed_tabs = nk_allowed_admin_tabs($current_user);
+    $role_label = nk_role_label($nk_role ?? nk_user_role($current_user));
     $ubadge = $user_count > 0 ? '<span class="mob-tab-badge">' . ($user_count > 99 ? '99+' : $user_count) . '</span>' : '';
-    $GLOBALS['nk_mob_tabbar'] = '<nav class="mob-tabbar" aria-label="Bottom Navigation">'
+    $mob_tabs = '<nav class="mob-tabbar" aria-label="Bottom Navigation">'
         . '<a class="mob-tab" href="/client/admin/overview" data-admin-tab="overview"' . ($active_tab === 'overview' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span><span>Overview</span></a>'
-        . '<a class="mob-tab" href="/client/admin/users" data-admin-tab="users"' . ($active_tab === 'users' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' . $ubadge . '</span><span>Users</span></a>'
-        . '<a class="mob-tab" href="/client/admin/site" data-admin-tab="site"' . ($active_tab === 'site' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span>Site</span></a>'
-        . '<a class="mob-tab" href="/client/admin/audit" data-admin-tab="audit"' . ($active_tab === 'audit' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><span>Audit</span></a>'
-        . '</nav>';
+        . '<a class="mob-tab" href="/client/admin/users" data-admin-tab="users"' . ($active_tab === 'users' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' . $ubadge . '</span><span>Users</span></a>';
+    if (in_array('site', $allowed_tabs, true)) {
+        $mob_tabs .= '<a class="mob-tab" href="/client/admin/site" data-admin-tab="site"' . ($active_tab === 'site' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span>Site</span></a>';
+    } elseif (in_array('payloads', $allowed_tabs, true)) {
+        $mob_tabs .= '<a class="mob-tab" href="/client/admin/payloads" data-admin-tab="payloads"' . ($active_tab === 'payloads' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span><span>Payloads</span></a>';
+    }
+    if (in_array('audit', $allowed_tabs, true)) {
+        $mob_tabs .= '<a class="mob-tab" href="/client/admin/audit" data-admin-tab="audit"' . ($active_tab === 'audit' ? ' aria-current="page"' : '') . '><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><span>Audit</span></a>';
+    } else {
+        $mob_tabs .= '<a class="mob-tab" href="/client/user/dashboard"><span class="mob-tab-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span>Portal</span></a>';
+    }
+    $mob_tabs .= '</nav>';
+    $GLOBALS['nk_mob_tabbar'] = $mob_tabs;
 ?>
   <div class="app-shell">
     <div class="side-backdrop" aria-hidden="true"></div>
@@ -2407,40 +2490,58 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Users &amp; Keys</span></span>
               <span class="mono" style="font-size:11px;opacity:0.85;"><?= $user_count ?></span>
             </a>
+            <?php if (in_array('payloads', $allowed_tabs, true)): ?>
             <a class="side-link <?= $active_tab === 'payloads' ? 'active' : '' ?>" href="/client/admin/payloads" data-admin-tab="payloads" title="Server Payloads">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>Server Payloads</span></span>
               <span class="mono" style="font-size:11px;opacity:0.85;"><?= $payload_count ?></span>
             </a>
+            <?php endif; ?>
+            <?php if (in_array('files', $allowed_tabs, true)): ?>
             <a class="side-link <?= $active_tab === 'files' ? 'active' : '' ?>" href="/client/admin/files" data-admin-tab="files" title="File Manager">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>File Manager</span></span>
             </a>
+            <?php endif; ?>
           </nav>
 
+          <?php if (array_intersect(['site', 'contact', 'api', 'bot', 'cron'], $allowed_tabs)): ?>
           <div class="side-lbl">System &amp; Config</div>
           <nav class="side-nav">
+            <?php if (in_array('site', $allowed_tabs, true)): ?>
             <a class="side-link <?= $active_tab === 'site' ? 'active' : '' ?>" href="/client/admin/site" data-admin-tab="site" title="Site &amp; Maintenance">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Site &amp; Maintenance</span></span>
             </a>
+            <?php endif; ?>
+            <?php if (in_array('contact', $allowed_tabs, true)): ?>
             <a class="side-link <?= $active_tab === 'contact' ? 'active' : '' ?>" href="/client/admin/contact" data-admin-tab="contact" title="Contact &amp; Payment">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>Contact &amp; Payment</span></span>
             </a>
+            <?php endif; ?>
+            <?php if (in_array('api', $allowed_tabs, true)): ?>
             <a class="side-link <?= $active_tab === 'api' ? 'active' : '' ?>" href="/client/admin/api" data-admin-tab="api" title="API &amp; Security">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>API &amp; Security</span></span>
             </a>
+            <?php endif; ?>
+            <?php if (in_array('bot', $allowed_tabs, true)): ?>
             <a class="side-link <?= $active_tab === 'bot' ? 'active' : '' ?>" href="/client/admin/bot" data-admin-tab="bot" title="Telegram Bot">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Telegram Bot</span></span>
             </a>
+            <?php endif; ?>
+            <?php if (in_array('cron', $allowed_tabs, true)): ?>
             <a class="side-link <?= $active_tab === 'cron' ? 'active' : '' ?>" href="/client/admin/cron" data-admin-tab="cron" title="Cron &amp; Tasks">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Cron &amp; Tasks</span></span>
             </a>
+            <?php endif; ?>
           </nav>
+          <?php endif; ?>
 
+          <?php if (in_array('audit', $allowed_tabs, true)): ?>
           <div class="side-lbl">Monitoring</div>
           <nav class="side-nav">
             <a class="side-link <?= $active_tab === 'audit' ? 'active' : '' ?>" href="/client/admin/audit" data-admin-tab="audit" title="Global Audit">
               <span class="side-link-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Global Audit</span></span>
             </a>
           </nav>
+          <?php endif; ?>
 
           <div class="side-lbl">User Portal</div>
           <nav class="side-nav">
@@ -2455,7 +2556,7 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
           <div class="side-avatar" title="<?= htmlspecialchars($current_user['username']) ?>"><?= htmlspecialchars(strtoupper(substr($current_user['username'], 0, 1))) ?></div>
           <div style="min-width:0;">
             <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($current_user['username']) ?></div>
-            <div style="font-size:11px;color:var(--gold);">Administrator</div>
+            <div style="font-size:11px;color:var(--gold);"><?= htmlspecialchars($role_label) ?></div>
           </div>
         </div>
         <form method="post" action="/client/auth/logout">
@@ -2476,7 +2577,7 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
           <?= nk_lang_switcher_html() ?>
           <span class="topbar-ver">
             <span class="dot" style="width:6px;height:6px;"></span>
-            <span>Admin</span>
+            <span><?= htmlspecialchars($role_label) ?></span>
             <span class="mono" style="color:var(--muted);font-weight:500;">&middot; <?= htmlspecialchars(nk_get_setting('client_version', NK_CLIENT_VERSION)) ?></span>
           </span>
         </div>

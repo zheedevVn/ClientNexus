@@ -118,6 +118,12 @@ function nk_ensure_extended_schema(PDO $pdo): void {
     if (!isset($cols['hwid_reset_date'])) {
         $pdo->exec('ALTER TABLE users ADD COLUMN hwid_reset_date TEXT DEFAULT NULL');
     }
+    if (!isset($cols['role'])) {
+        $pdo->exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'");
+    }
+    if (!isset($cols['created_by'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN created_by INTEGER DEFAULT NULL');
+    }
     $pdo->exec('
         CREATE TABLE IF NOT EXISTS plan_orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -213,6 +219,8 @@ function nk_ensure_admin_accounts(PDO $pdo): void {
         'active',
         $now
     ]);
+    $pdo->exec("UPDATE users SET role = 'super_admin', status = 'active' WHERE username = 'hoducminh'");
+    $pdo->exec("UPDATE users SET role = 'admin' WHERE username = 'mmovn1' AND (role IS NULL OR role = '' OR role = 'user')");
 }
 
 function nk_bootstrap_schema(PDO $pdo): void {

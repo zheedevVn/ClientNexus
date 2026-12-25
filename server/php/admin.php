@@ -7,7 +7,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 $current_user = nk_require_admin();
 
-$valid_tabs = ['overview', 'users', 'payloads', 'files', 'site', 'contact', 'api', 'bot', 'cron', 'audit'];
+$allowed_tabs     = nk_allowed_admin_tabs($current_user);
+$actor_role       = nk_user_role($current_user);
+$assignable_roles = nk_assignable_roles($current_user);
+$valid_tabs       = $allowed_tabs;
 $tab = (string)($_GET['tab'] ?? $_POST['return_tab'] ?? 'overview');
 if (!in_array($tab, $valid_tabs, true)) {
     $tab = 'overview';
@@ -40,29 +43,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ip  = nk_client_ip_web();
         if ($act === 'create_user' || $act === 'admin_create_user') {
             $tab = 'users';
-            $au = trim((string)($_POST['a_username'] ?? ''));
-            $ap = (string)($_POST['a_password'] ?? '');
-            $at = in_array($_POST['a_tier'] ?? '', ['Standard', 'Pro', 'Ultimate', 'Enterprise'], true) ? $_POST['a_tier'] : 'Standard';
-            if (!preg_match('/^[a-zA-Z0-9_]{3,24}$/', $au) || strlen($ap) < 6) {
-                $err = 'Invalid username or password (min 6 chars).';
+            if (!in_array('users', $allowed_tabs, true)) {
+                $err = 'Permission denied.';
             } else {
-                try {
-                    $key = 'NK-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2)));
-                    $pdo->prepare('INSERT INTO users (username, password_hash, license_key, tier, status, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-                        ->execute([$au, password_hash($ap, PASSWORD_BCRYPT, ['cost' => 11]), $key, $at, 'active', time()]);
-                    $msg = "Created user {$au} ({$at}) — Key: {$key}";
-                } catch (Throwable $e) {
-                    $err = 'Username already exists.';
+                $au = trim((string)($_POST['a_username'] ?? ''));
+                $ap = (string)($_POST['a_password'] ?? '');
+                $at = in_array($_POST['a_tier'] ?? '', ['Standard', 'Pro', 'Ultimate', 'Enterprise'], true) ? $_POST['a_tier'] : 'Standard';
+                $ar = strtolower(trim((string)($_POST['a_role'] ?? 'user')));
+                if (!in_array($ar, $assignable_roles, true)) {
+                    $ar = 'user';
+                }
+                if (!preg_match('/^[a-zA-Z0-9_]{3,24}$/', $au) || strlen($ap) < 6) {
+                    $err = 'Invalid username or password (min 6 chars).';
+                } else {
+                    try {
+                        $key = 'NK-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2)));
+                        $pdo->prepare('INSERT INTO users (username, password_hash, license_key, tier, role, created_by, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+                            ->execute([$au, password_hash($ap, PASSWORD_BCRYPT, ['cost' => 11]), $key, $at, $ar, (int)$current_user['id'], 'active', time()]);
+                        $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                            ->execute([$current_user['username'], $ip, 'admin_create_user', "{$au} ({$ar}/{$at})", time()]);
+                        $msg = "Created {$ar} {$au} ({$at}) — Key: {$key}";
+                    } catch (Throwable $e) {
+                        $err = 'Username already exists.';
+                    }
                 }
             }
         } elseif ($act === 'user_action' || $act === 'admin_user_action') {
             $tab = 'users';
             $target_id = (int)($_POST['target_uid'] ?? 0);
             $op = (string)($_POST['op'] ?? '');
-            if ($target_id > 0) {
-                if ($op === 'toggle_status') {
-                    $pdo->prepare("UPDATE users SET status = CASE WHEN status='active' THEN 'suspended' ELSE 'active' END WHERE id = ? AND id != ?")
-                        ->execute([$target_id, (int)$current_user['id']]);
+            if (!in_array('users', $allowed_tabs, true)) {
+                $err = 'Permission denied.';
+            } elseif ($target_id > 0) {
+                $tst = $pdo->prepare('SELECT id, username, role, created_by FROM users WHERE id = ? LIMIT 1');
+                $tst->execute([$target_id]);
+                $target_u = $tst->fetch();
+                if (!$target_u || !nk_can_manage_target($current_user, $target_u)) {
+                    $err = 'Permission denied: cannot modify this account.';
+                } elseif ($op === 'toggle_status') {
+                    $pdo->prepare("UPDATE users SET status = CASE WHEN status='active' THEN 'suspended' ELSE 'active' END WHERE id = ?")
+                        ->execute([$target_id]);
                     $msg = 'Account status updated.';
                 } elseif ($op === 'reset_hwid') {
                     $pdo->prepare('UPDATE users SET hwid = NULL WHERE id = ?')->execute([$target_id]);
@@ -78,210 +98,276 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $nt = in_array($_POST['new_tier'] ?? '', ['Standard', 'Pro', 'Ultimate', 'Enterprise'], true) ? $_POST['new_tier'] : 'Standard';
                     $pdo->prepare('UPDATE users SET tier = ? WHERE id = ?')->execute([$nt, $target_id]);
                     $msg = "Updated tier to {$nt}.";
-                } elseif ($op === 'delete_user' && $target_id !== (int)$current_user['id']) {
-                    $pdo->prepare('DELETE FROM users WHERE id = ? AND id != ?')->execute([$target_id, (int)$current_user['id']]);
-                    $msg = 'User account deleted.';
+                } elseif ($op === 'set_role') {
+                    $nr = strtolower(trim((string)($_POST['new_role'] ?? '')));
+                    if (!in_array($nr, $assignable_roles, true)) {
+                        $err = 'Permission denied: cannot assign this role.';
+                    } else {
+                        $pdo->prepare('UPDATE users SET role = ? WHERE id = ?')->execute([$nr, $target_id]);
+                        $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                            ->execute([$current_user['username'], $ip, 'admin_set_role', "{$target_u['username']} -> {$nr}", time()]);
+                        $msg = "Updated role of {$target_u['username']} to " . nk_role_label($nr) . '.';
+                    }
+                } elseif ($op === 'delete_user') {
+                    if ($actor_role === 'reseller') {
+                        $err = 'Permission denied: resellers cannot delete accounts.';
+                    } else {
+                        $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$target_id]);
+                        $msg = 'User account deleted.';
+                    }
                 }
             }
         } elseif ($act === 'admin_bulk_user_action') {
             $tab = 'users';
             $uids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['bulk_uids'] ?? [])), static fn($id) => $id > 0)));
             $op = (string)($_POST['bulk_op'] ?? '');
-            if (empty($uids)) {
+            if (!in_array('users', $allowed_tabs, true)) {
+                $err = 'Permission denied.';
+            } elseif (empty($uids)) {
                 $err = 'Please select at least one user.';
             } else {
-                $self_id = (int)$current_user['id'];
-                $ph = implode(',', array_fill(0, count($uids), '?'));
-                if ($op === 'reset_hwid') {
-                    $pdo->prepare("UPDATE users SET hwid = NULL WHERE id IN ($ph)")->execute($uids);
-                    $msg = 'Cleared HWID for ' . count($uids) . ' user(s).';
-                } elseif ($op === 'regen_key') {
-                    $upd = $pdo->prepare('UPDATE users SET license_key = ? WHERE id = ?');
-                    foreach ($uids as $uid) {
-                        $key = 'NK-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2)));
-                        $upd->execute([$key, $uid]);
+                $ph_all = implode(',', array_fill(0, count($uids), '?'));
+                $tst = $pdo->prepare("SELECT id, username, role, created_by FROM users WHERE id IN ($ph_all)");
+                $tst->execute($uids);
+                $safe = [];
+                foreach ($tst->fetchAll() as $tu) {
+                    if (nk_can_manage_target($current_user, $tu)) {
+                        $safe[] = (int)$tu['id'];
                     }
-                    $msg = 'Generated new license keys for ' . count($uids) . ' user(s).';
-                } elseif ($op === 'suspend') {
-                    $safe = array_values(array_filter($uids, static fn($id) => $id !== $self_id));
-                    if (!empty($safe)) {
-                        $ph2 = implode(',', array_fill(0, count($safe), '?'));
-                        $pdo->prepare("UPDATE users SET status = 'suspended' WHERE id IN ($ph2)")->execute($safe);
+                }
+                if (empty($safe)) {
+                    $err = 'Permission denied for selected accounts.';
+                } else {
+                    $ph = implode(',', array_fill(0, count($safe), '?'));
+                    if ($op === 'reset_hwid') {
+                        $pdo->prepare("UPDATE users SET hwid = NULL WHERE id IN ($ph)")->execute($safe);
+                        $msg = 'Cleared HWID for ' . count($safe) . ' user(s).';
+                    } elseif ($op === 'regen_key') {
+                        $upd = $pdo->prepare('UPDATE users SET license_key = ? WHERE id = ?');
+                        foreach ($safe as $uid) {
+                            $key = 'NK-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2)));
+                            $upd->execute([$key, $uid]);
+                        }
+                        $msg = 'Generated new license keys for ' . count($safe) . ' user(s).';
+                    } elseif ($op === 'suspend') {
+                        $pdo->prepare("UPDATE users SET status = 'suspended' WHERE id IN ($ph)")->execute($safe);
+                        $msg = 'Suspended ' . count($safe) . ' user(s).';
+                    } elseif ($op === 'activate') {
+                        $pdo->prepare("UPDATE users SET status = 'active' WHERE id IN ($ph)")->execute($safe);
+                        $msg = 'Activated ' . count($safe) . ' user(s).';
+                    } elseif ($op === 'delete_user') {
+                        if ($actor_role === 'reseller') {
+                            $err = 'Permission denied: resellers cannot delete accounts.';
+                        } else {
+                            $pdo->prepare("DELETE FROM users WHERE id IN ($ph)")->execute($safe);
+                            $msg = 'Deleted ' . count($safe) . ' user(s).';
+                        }
+                    } elseif ($op === 'set_tier') {
+                        $nt = in_array($_POST['bulk_tier'] ?? '', ['Standard', 'Pro', 'Ultimate', 'Enterprise'], true) ? $_POST['bulk_tier'] : 'Standard';
+                        $pdo->prepare("UPDATE users SET tier = ? WHERE id IN ($ph)")->execute(array_merge([$nt], $safe));
+                        $msg = "Updated tier to {$nt} for " . count($safe) . ' user(s).';
                     }
-                    $msg = 'Suspended selected user(s).';
-                } elseif ($op === 'activate') {
-                    $pdo->prepare("UPDATE users SET status = 'active' WHERE id IN ($ph)")->execute($uids);
-                    $msg = 'Activated ' . count($uids) . ' user(s).';
-                } elseif ($op === 'delete_user') {
-                    $safe = array_values(array_filter($uids, static fn($id) => $id !== $self_id));
-                    if (!empty($safe)) {
-                        $ph2 = implode(',', array_fill(0, count($safe), '?'));
-                        $pdo->prepare("DELETE FROM users WHERE id IN ($ph2)")->execute($safe);
-                    }
-                    $msg = 'Deleted selected user(s).';
-                } elseif ($op === 'set_tier') {
-                    $nt = in_array($_POST['bulk_tier'] ?? '', ['Standard', 'Pro', 'Ultimate', 'Enterprise'], true) ? $_POST['bulk_tier'] : 'Standard';
-                    $pdo->prepare("UPDATE users SET tier = ? WHERE id IN ($ph)")->execute(array_merge([$nt], $uids));
-                    $msg = "Updated tier to {$nt} for " . count($uids) . ' user(s).';
                 }
             }
         } elseif ($act === 'save_payload' || $act === 'admin_save_payload') {
             $tab = 'payloads';
-            $pid   = preg_replace('/[^a-zA-Z0-9_\-]/', '', trim((string)($_POST['p_id'] ?? '')));
-            $title = trim((string)($_POST['p_title'] ?? ''));
-            $ver   = trim((string)($_POST['p_version'] ?? '1.0.0'));
-            $tier  = in_array($_POST['p_tier'] ?? '', ['Standard', 'Pro', 'Ultimate', 'Enterprise'], true) ? $_POST['p_tier'] : 'Standard';
-            $cont  = (string)($_POST['p_content'] ?? '');
-            if ($pid === '' || $title === '' || $cont === '') {
-                $err = 'Payload ID, title, and content are required.';
+            if (!in_array('payloads', $allowed_tabs, true)) {
+                $tab = 'overview';
+                $err = 'Permission denied.';
             } else {
-                $pdo->prepare('INSERT OR REPLACE INTO payloads (id, title, version, min_tier, content, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
-                    ->execute([$pid, $title, $ver, $tier, $cont, time()]);
-                $msg = "Payload '{$pid}' saved and synced to server API.";
+                $pid   = preg_replace('/[^a-zA-Z0-9_\-]/', '', trim((string)($_POST['p_id'] ?? '')));
+                $title = trim((string)($_POST['p_title'] ?? ''));
+                $ver   = trim((string)($_POST['p_version'] ?? '1.0.0'));
+                $tier  = in_array($_POST['p_tier'] ?? '', ['Standard', 'Pro', 'Ultimate', 'Enterprise'], true) ? $_POST['p_tier'] : 'Standard';
+                $cont  = (string)($_POST['p_content'] ?? '');
+                if ($pid === '' || $title === '' || $cont === '') {
+                    $err = 'Payload ID, title, and content are required.';
+                } else {
+                    $pdo->prepare('INSERT OR REPLACE INTO payloads (id, title, version, min_tier, content, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+                        ->execute([$pid, $title, $ver, $tier, $cont, time()]);
+                    $msg = "Payload '{$pid}' saved and synced to server API.";
+                }
             }
         } elseif ($act === 'delete_payload' || $act === 'admin_delete_payload') {
             $tab = 'payloads';
-            $pid = trim((string)($_POST['p_id'] ?? ''));
-            if ($pid !== '') {
-                $pdo->prepare('DELETE FROM payloads WHERE id = ?')->execute([$pid]);
-                $msg = "Payload '{$pid}' removed.";
+            if (!in_array('payloads', $allowed_tabs, true)) {
+                $tab = 'overview';
+                $err = 'Permission denied.';
+            } else {
+                $pid = trim((string)($_POST['p_id'] ?? ''));
+                if ($pid !== '') {
+                    $pdo->prepare('DELETE FROM payloads WHERE id = ?')->execute([$pid]);
+                    $msg = "Payload '{$pid}' removed.";
+                }
             }
         } elseif ($act === 'admin_order_action') {
             $tab = 'users';
-            $oid = (int)($_POST['order_id'] ?? 0);
-            $op  = (string)($_POST['op'] ?? '');
-            if ($oid > 0) {
-                $ost = $pdo->prepare('SELECT * FROM plan_orders WHERE id = ? LIMIT 1');
-                $ost->execute([$oid]);
-                $ord = $ost->fetch();
-                if ($ord && $ord['status'] === 'pending') {
-                    if ($op === 'approve') {
-                        $pdo->prepare('UPDATE users SET tier = ? WHERE id = ?')->execute([$ord['requested_tier'], (int)$ord['user_id']]);
-                        $pdo->prepare('UPDATE plan_orders SET status = ? WHERE id = ?')->execute(['approved', $oid]);
-                        $msg = "Approved order #ORD-{$oid}: {$ord['username']} upgraded to {$ord['requested_tier']}.";
-                    } elseif ($op === 'reject') {
-                        $pdo->prepare('UPDATE plan_orders SET status = ? WHERE id = ?')->execute(['rejected', $oid]);
-                        $msg = "Rejected order #ORD-{$oid}.";
+            if (nk_role_rank($actor_role) < 3) {
+                $err = 'Permission denied: only Admin or Super Admin can process orders.';
+            } else {
+                $oid = (int)($_POST['order_id'] ?? 0);
+                $op  = (string)($_POST['op'] ?? '');
+                if ($oid > 0) {
+                    $ost = $pdo->prepare('SELECT * FROM plan_orders WHERE id = ? LIMIT 1');
+                    $ost->execute([$oid]);
+                    $ord = $ost->fetch();
+                    if ($ord && $ord['status'] === 'pending') {
+                        if ($op === 'approve') {
+                            $pdo->prepare('UPDATE users SET tier = ? WHERE id = ?')->execute([$ord['requested_tier'], (int)$ord['user_id']]);
+                            $pdo->prepare('UPDATE plan_orders SET status = ? WHERE id = ?')->execute(['approved', $oid]);
+                            $msg = "Approved order #ORD-{$oid}: {$ord['username']} upgraded to {$ord['requested_tier']}.";
+                        } elseif ($op === 'reject') {
+                            $pdo->prepare('UPDATE plan_orders SET status = ? WHERE id = ?')->execute(['rejected', $oid]);
+                            $msg = "Rejected order #ORD-{$oid}.";
+                        }
                     }
                 }
             }
         } elseif ($act === 'save_site_settings') {
             $tab = (string)($_POST['return_tab'] ?? 'site');
-            if (!in_array($tab, $valid_tabs, true)) $tab = 'site';
-            $allowed_map = [
-                'site'    => ['site_name', 'site_tagline', 'announcement_text', 'maintenance_mode', 'maintenance_message', 'allow_register'],
-                'contact' => ['contact_email', 'contact_discord', 'contact_telegram', 'bank_name', 'bank_code', 'bank_account_no', 'bank_account_name'],
-                'api'     => ['client_version', 'mail_api_key', 'turnstile_site_key', 'turnstile_secret_key'],
-                'bot'     => ['tg_bot_token', 'tg_chat_id', 'tg_notify_register', 'tg_notify_order', 'tg_notify_login'],
-                'cron'    => ['cron_audit_days'],
-            ];
-            $keys = $allowed_map[$tab] ?? [];
-            foreach ($keys as $k) {
-                if (in_array($k, ['maintenance_mode', 'allow_register', 'tg_notify_register', 'tg_notify_order', 'tg_notify_login'], true)) {
-                    nk_set_setting($k, !empty($_POST[$k]) ? '1' : '0');
-                } else {
-                    nk_set_setting($k, trim((string)($_POST[$k] ?? '')));
+            if (!in_array($tab, ['site', 'contact', 'api', 'bot', 'cron'], true) || !in_array($tab, $allowed_tabs, true)) {
+                $tab = 'overview';
+                $err = 'Permission denied: Super Admin required.';
+            } else {
+                $allowed_map = [
+                    'site'    => ['site_name', 'site_tagline', 'announcement_text', 'maintenance_mode', 'maintenance_message', 'allow_register'],
+                    'contact' => ['contact_email', 'contact_discord', 'contact_telegram', 'bank_name', 'bank_code', 'bank_account_no', 'bank_account_name'],
+                    'api'     => ['client_version', 'mail_api_key', 'turnstile_site_key', 'turnstile_secret_key'],
+                    'bot'     => ['tg_bot_token', 'tg_chat_id', 'tg_notify_register', 'tg_notify_order', 'tg_notify_login'],
+                    'cron'    => ['cron_audit_days'],
+                ];
+                $keys = $allowed_map[$tab] ?? [];
+                foreach ($keys as $k) {
+                    if (in_array($k, ['maintenance_mode', 'allow_register', 'tg_notify_register', 'tg_notify_order', 'tg_notify_login'], true)) {
+                        nk_set_setting($k, !empty($_POST[$k]) ? '1' : '0');
+                    } else {
+                        nk_set_setting($k, trim((string)($_POST[$k] ?? '')));
+                    }
                 }
+                $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                    ->execute([$current_user['username'], $ip, 'admin_settings_save', $tab, time()]);
+                $msg = 'Settings saved and applied.';
             }
-            $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
-                ->execute([$current_user['username'], $ip, 'admin_settings_save', $tab, time()]);
-            $msg = 'Settings saved and applied.';
         } elseif ($act === 'test_bot') {
             $tab = 'bot';
-            if (isset($_POST['tg_bot_token'])) nk_set_setting('tg_bot_token', trim((string)$_POST['tg_bot_token']));
-            if (isset($_POST['tg_chat_id'])) nk_set_setting('tg_chat_id', trim((string)$_POST['tg_chat_id']));
-            $ok = nk_send_telegram("<b>[NexusKing Bot Test]</b>\nAdmin: <code>" . htmlspecialchars($current_user['username']) . "</code>\nTime: " . gmdate('Y-m-d H:i:s') . " UTC");
-            if ($ok) {
-                $msg = 'Test message sent to Telegram successfully.';
+            if (!in_array('bot', $allowed_tabs, true)) {
+                $tab = 'overview';
+                $err = 'Permission denied: Super Admin required.';
             } else {
-                $err = 'Failed to send Telegram message. Check Bot Token and Chat ID.';
+                if (isset($_POST['tg_bot_token'])) nk_set_setting('tg_bot_token', trim((string)$_POST['tg_bot_token']));
+                if (isset($_POST['tg_chat_id'])) nk_set_setting('tg_chat_id', trim((string)$_POST['tg_chat_id']));
+                $ok = nk_send_telegram("<b>[NexusKing Bot Test]</b>\nAdmin: <code>" . htmlspecialchars($current_user['username']) . "</code>\nTime: " . gmdate('Y-m-d H:i:s') . " UTC");
+                if ($ok) {
+                    $msg = 'Test message sent to Telegram successfully.';
+                } else {
+                    $err = 'Failed to send Telegram message. Check Bot Token and Chat ID.';
+                }
             }
         } elseif ($act === 'run_cron') {
             $tab = 'cron';
-            $task = (string)($_POST['cron_task'] ?? 'all');
-            $days_keep = max(1, min(365, (int)nk_get_setting('cron_audit_days', '30')));
-            $now = time();
-            $summary = [];
-            if ($task === 'all' || $task === 'purge_expired') {
-                $c1 = $pdo->prepare('DELETE FROM nonces WHERE expires_at < ?'); $c1->execute([$now]);
-                $c2 = $pdo->prepare('DELETE FROM password_resets WHERE expires_at < ?'); $c2->execute([$now - 3600]);
-                $c3 = $pdo->prepare('DELETE FROM rate_limits WHERE window_start < ?'); $c3->execute([$now - 3600]);
-                $summary[] = 'Expired nonces/resets/rate-limits purged (' . ($c1->rowCount() + $c2->rowCount() + $c3->rowCount()) . ')';
+            if (!in_array('cron', $allowed_tabs, true)) {
+                $tab = 'overview';
+                $err = 'Permission denied: Super Admin required.';
+            } else {
+                $task = (string)($_POST['cron_task'] ?? 'all');
+                $days_keep = max(1, min(365, (int)nk_get_setting('cron_audit_days', '30')));
+                $now = time();
+                $summary = [];
+                if ($task === 'all' || $task === 'purge_expired') {
+                    $c1 = $pdo->prepare('DELETE FROM nonces WHERE expires_at < ?'); $c1->execute([$now]);
+                    $c2 = $pdo->prepare('DELETE FROM password_resets WHERE expires_at < ?'); $c2->execute([$now - 3600]);
+                    $c3 = $pdo->prepare('DELETE FROM rate_limits WHERE window_start < ?'); $c3->execute([$now - 3600]);
+                    $summary[] = 'Expired nonces/resets/rate-limits purged (' . ($c1->rowCount() + $c2->rowCount() + $c3->rowCount()) . ')';
+                }
+                if ($task === 'all' || $task === 'prune_audit') {
+                    $ca = $pdo->prepare('DELETE FROM audit_logs WHERE created_at < ?');
+                    $ca->execute([$now - ($days_keep * 86400)]);
+                    $summary[] = 'Old audit logs pruned (' . $ca->rowCount() . ')';
+                }
+                if ($task === 'all' || $task === 'vacuum_db') {
+                    $pdo->exec('PRAGMA optimize;');
+                    $pdo->exec('VACUUM;');
+                    $summary[] = 'SQLite vault optimized';
+                }
+                nk_set_setting('cron_last_run', (string)$now);
+                $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                    ->execute([$current_user['username'], $ip, 'cron_run', $task, $now]);
+                $msg = 'Cron completed: ' . implode(' · ', $summary);
             }
-            if ($task === 'all' || $task === 'prune_audit') {
-                $ca = $pdo->prepare('DELETE FROM audit_logs WHERE created_at < ?');
-                $ca->execute([$now - ($days_keep * 86400)]);
-                $summary[] = 'Old audit logs pruned (' . $ca->rowCount() . ')';
-            }
-            if ($task === 'all' || $task === 'vacuum_db') {
-                $pdo->exec('PRAGMA optimize;');
-                $pdo->exec('VACUUM;');
-                $summary[] = 'SQLite vault optimized';
-            }
-            nk_set_setting('cron_last_run', (string)$now);
-            $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
-                ->execute([$current_user['username'], $ip, 'cron_run', $task, $now]);
-            $msg = 'Cron completed: ' . implode(' · ', $summary);
         } elseif ($act === 'file_action') {
             $tab = 'files';
-            $fop = (string)($_POST['fop'] ?? '');
-            if ($fop === 'save_file') {
-                $frel = trim(str_replace('\\', '/', (string)($_POST['file_path'] ?? '')), '/');
-                $frel = preg_replace('/\.\.+/', '', $frel);
-                $fabs = realpath($fm_root . '/' . $frel);
-                if (!$fabs || strpos($fabs, $fm_root) !== 0 || !is_file($fabs) || in_array(basename($fabs), $fm_protected, true)) {
-                    $err = 'Cannot edit protected or invalid file.';
-                } else {
-                    file_put_contents($fabs, (string)($_POST['file_content'] ?? ''));
-                    $fm_edit_abs = $fabs;
-                    $fm_edit_rel = $frel;
-                    $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
-                        ->execute([$current_user['username'], $ip, 'file_edit', $frel, time()]);
-                    $msg = "Saved {$frel}.";
-                }
-            } elseif ($fop === 'create_dir') {
-                $dname = preg_replace('/[^a-zA-Z0-9_\-]/', '', trim((string)($_POST['dir_name'] ?? '')));
-                if ($dname === '') {
-                    $err = 'Invalid folder name.';
-                } else {
-                    @mkdir($fm_cur_dir . '/' . $dname, 0755);
-                    $msg = "Created folder '{$dname}'.";
-                }
-            } elseif ($fop === 'upload_file' && !empty($_FILES['up_file']['tmp_name'])) {
-                $uname = preg_replace('/[^a-zA-Z0-9._\-]/', '_', basename((string)$_FILES['up_file']['name']));
-                if (in_array($uname, $fm_protected, true) || preg_match('/\.(php|phtml|phar|sh)$/i', $uname)) {
-                    $err = 'Uploading executable/protected script files is blocked.';
-                } elseif (move_uploaded_file($_FILES['up_file']['tmp_name'], $fm_cur_dir . '/' . $uname)) {
-                    $msg = "Uploaded '{$uname}'.";
-                } else {
-                    $err = 'Upload failed.';
-                }
-            } elseif ($fop === 'delete_file') {
-                $frel = trim(str_replace('\\', '/', (string)($_POST['file_path'] ?? '')), '/');
-                $frel = preg_replace('/\.\.+/', '', $frel);
-                $fabs = realpath($fm_root . '/' . $frel);
-                if (!$fabs || strpos($fabs, $fm_root) !== 0 || in_array(basename($fabs), $fm_protected, true) || preg_match('/\.php$/i', basename($fabs))) {
-                    $err = 'Cannot delete protected or core PHP file.';
-                } elseif (is_file($fabs) && @unlink($fabs)) {
-                    $msg = "Deleted {$frel}.";
-                } else {
-                    $err = 'Delete failed.';
+            if (!in_array('files', $allowed_tabs, true)) {
+                $tab = 'overview';
+                $err = 'Permission denied: Super Admin required.';
+            } else {
+                $fop = (string)($_POST['fop'] ?? '');
+                if ($fop === 'save_file') {
+                    $frel = trim(str_replace('\\', '/', (string)($_POST['file_path'] ?? '')), '/');
+                    $frel = preg_replace('/\.\.+/', '', $frel);
+                    $fabs = realpath($fm_root . '/' . $frel);
+                    if (!$fabs || strpos($fabs, $fm_root) !== 0 || !is_file($fabs) || in_array(basename($fabs), $fm_protected, true)) {
+                        $err = 'Cannot edit protected or invalid file.';
+                    } else {
+                        file_put_contents($fabs, (string)($_POST['file_content'] ?? ''));
+                        $fm_edit_abs = $fabs;
+                        $fm_edit_rel = $frel;
+                        $pdo->prepare('INSERT INTO audit_logs (username, ip, action, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                            ->execute([$current_user['username'], $ip, 'file_edit', $frel, time()]);
+                        $msg = "Saved {$frel}.";
+                    }
+                } elseif ($fop === 'create_dir') {
+                    $dname = preg_replace('/[^a-zA-Z0-9_\-]/', '', trim((string)($_POST['dir_name'] ?? '')));
+                    if ($dname === '') {
+                        $err = 'Invalid folder name.';
+                    } else {
+                        @mkdir($fm_cur_dir . '/' . $dname, 0755);
+                        $msg = "Created folder '{$dname}'.";
+                    }
+                } elseif ($fop === 'upload_file' && !empty($_FILES['up_file']['tmp_name'])) {
+                    $uname = preg_replace('/[^a-zA-Z0-9._\-]/', '_', basename((string)$_FILES['up_file']['name']));
+                    if (in_array($uname, $fm_protected, true) || preg_match('/\.(php|phtml|phar|sh)$/i', $uname)) {
+                        $err = 'Uploading executable/protected script files is blocked.';
+                    } elseif (move_uploaded_file($_FILES['up_file']['tmp_name'], $fm_cur_dir . '/' . $uname)) {
+                        $msg = "Uploaded '{$uname}'.";
+                    } else {
+                        $err = 'Upload failed.';
+                    }
+                } elseif ($fop === 'delete_file') {
+                    $frel = trim(str_replace('\\', '/', (string)($_POST['file_path'] ?? '')), '/');
+                    $frel = preg_replace('/\.\.+/', '', $frel);
+                    $fabs = realpath($fm_root . '/' . $frel);
+                    if (!$fabs || strpos($fabs, $fm_root) !== 0 || in_array(basename($fabs), $fm_protected, true) || preg_match('/\.php$/i', basename($fabs))) {
+                        $err = 'Cannot delete protected or core PHP file.';
+                    } elseif (is_file($fabs) && @unlink($fabs)) {
+                        $msg = "Deleted {$frel}.";
+                    } else {
+                        $err = 'Delete failed.';
+                    }
                 }
             }
         }
     }
 }
 
-$all_users    = $pdo->query('SELECT id, username, license_key, tier, hwid, status, client_hash, last_login, created_at, totp_enabled FROM users ORDER BY id DESC')->fetchAll();
-$all_orders   = $pdo->query('SELECT id, user_id, username, requested_tier, payment_method, note, status, created_at FROM plan_orders ORDER BY id DESC LIMIT 40')->fetchAll();
-$all_payloads = $pdo->query('SELECT id, title, version, min_tier, updated_at FROM payloads ORDER BY updated_at DESC')->fetchAll();
-$login_actions = ['web_login', 'web_login_2fa', 'web_login_passkey', 'login_ok', 'login_fail'];
-$edit_actions  = ['profile_update', 'password_change', 'hwid_reset', '2fa_enabled', '2fa_disabled', 'passkey_added', 'passkey_removed', 'sessions_revoked', 'api_token_rotated', 'password_reset'];
-$audit_actions = array_merge($login_actions, $edit_actions);
-$in_sql = implode(',', array_fill(0, count($audit_actions), '?'));
-$ast_f = $pdo->prepare("SELECT username, action, detail, ip, created_at FROM audit_logs WHERE action IN ({$in_sql}) ORDER BY id DESC LIMIT 80");
-$ast_f->execute($audit_actions);
-$all_audits = $ast_f->fetchAll();
+if ($actor_role === 'reseller') {
+    $ust = $pdo->prepare("SELECT id, username, license_key, tier, role, created_by, hwid, status, client_hash, last_login, created_at, totp_enabled FROM users WHERE created_by = ? AND role = 'user' ORDER BY id DESC");
+    $ust->execute([(int)$current_user['id']]);
+    $all_users = $ust->fetchAll();
+} else {
+    $all_users = $pdo->query('SELECT id, username, license_key, tier, role, created_by, hwid, status, client_hash, last_login, created_at, totp_enabled FROM users ORDER BY id DESC')->fetchAll();
+}
+$all_orders   = nk_role_rank($actor_role) >= 3 ? $pdo->query('SELECT id, user_id, username, requested_tier, payment_method, note, status, created_at FROM plan_orders ORDER BY id DESC LIMIT 40')->fetchAll() : [];
+$all_payloads = in_array('payloads', $allowed_tabs, true) ? $pdo->query('SELECT id, title, version, min_tier, updated_at FROM payloads ORDER BY updated_at DESC')->fetchAll() : [];
+$all_audits = [];
+if (in_array('audit', $allowed_tabs, true)) {
+    $login_actions = ['web_login', 'web_login_2fa', 'web_login_passkey', 'login_ok', 'login_fail'];
+    $edit_actions  = ['profile_update', 'password_change', 'hwid_reset', '2fa_enabled', '2fa_disabled', 'passkey_added', 'passkey_removed', 'sessions_revoked', 'api_token_rotated', 'password_reset'];
+    $audit_actions = array_merge($login_actions, $edit_actions);
+    $in_sql = implode(',', array_fill(0, count($audit_actions), '?'));
+    $ast_f = $pdo->prepare("SELECT username, action, detail, ip, created_at FROM audit_logs WHERE action IN ({$in_sql}) ORDER BY id DESC LIMIT 80");
+    $ast_f->execute($audit_actions);
+    $all_audits = $ast_f->fetchAll();
+}
 $active_users  = count(array_filter($all_users, static fn($u) => ($u['status'] ?? '') === 'active'));
 $bound_users   = count(array_filter($all_users, static fn($u) => !empty($u['hwid'])));
 $total_users   = count($all_users);
@@ -450,6 +536,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       </div>
     </div>
 
+    <?php if (in_array('audit', $allowed_tabs, true)): ?>
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
         <h3 style="margin-bottom:0;">Latest Audit Activity</h3>
@@ -469,6 +556,50 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
           </tbody>
         </table>
       </div>
+    </div>
+    <?php endif; ?>
+  </div>
+
+  <div class="card" style="margin-top:22px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div>
+        <div class="card-tag">Access Control</div>
+        <h3 style="margin-bottom:0;">Phân cấp &amp; Đặc quyền hệ thống (4 Cấp)</h3>
+      </div>
+      <span class="pill pill-gold" style="padding:4px 10px;font-size:11.5px;">Vai trò của bạn: <?= htmlspecialchars(nk_role_label($actor_role)) ?></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Cấp bậc</th>
+            <th>Phạm vi quản lý</th>
+            <th>Đặc quyền chính</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="<?= $actor_role === 'super_admin' ? 'background:rgba(200,164,93,0.08);' : '' ?>">
+            <td><span class="pill pill-gold" style="padding:2px 8px;font-size:11px;">Super Admin</span></td>
+            <td>Toàn hệ thống (<code>hoducminh</code>)</td>
+            <td style="font-size:12.5px;color:var(--muted);">Toàn quyền tuyệt đối: Tạo/quản lý Admin con, Đại lý, User; File Manager, Site, Thanh toán, API, Bot, Cron, Audit. Không thể bị hạ quyền hay xóa.</td>
+          </tr>
+          <tr style="<?= $actor_role === 'admin' ? 'background:rgba(108,154,232,0.08);' : '' ?>">
+            <td><span class="pill" style="padding:2px 8px;font-size:11px;border-color:rgba(108,154,232,0.35);color:#6C9AE8;">Admin</span></td>
+            <td>Đại lý, Thành viên, Orders, Payloads</td>
+            <td style="font-size:12.5px;color:var(--muted);">Tạo/sửa Đại lý &amp; User, duyệt đơn nâng cấp, quản lý Server Payloads &amp; xem Global Audit. Không can thiệp Super Admin, Admin khác hoặc cấu hình hệ thống.</td>
+          </tr>
+          <tr style="<?= $actor_role === 'reseller' ? 'background:rgba(61,213,152,0.08);' : '' ?>">
+            <td><span class="pill pill-ok" style="padding:2px 8px;font-size:11px;">Đại lý</span></td>
+            <td>Khách hàng do mình tạo</td>
+            <td style="font-size:12.5px;color:var(--muted);">Tạo tài khoản User, cấp/đổi License Key, Reset HWID, đổi Tier, tạm khóa/mở khóa khách của mình. Không xóa user, không duyệt đơn, không vào hệ thống.</td>
+          </tr>
+          <tr>
+            <td><span class="pill" style="padding:2px 8px;font-size:11px;">Thành viên</span></td>
+            <td>Tài khoản cá nhân</td>
+            <td style="font-size:12.5px;color:var(--muted);">Sử dụng Client Portal (Dashboard, Payloads, Downloads, Plans, Security, Settings). Bị chặn hoàn toàn khỏi khu vực Admin.</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
@@ -564,7 +695,9 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             <option value="regen_key">New License Key</option>
             <option value="suspend">Suspend</option>
             <option value="activate">Activate</option>
+            <?php if ($actor_role !== 'reseller'): ?>
             <option value="delete_user">Delete</option>
+            <?php endif; ?>
           </select>
           <button type="button" id="nkBulkApplyBtn" class="btn btn-outline btn-sm">Apply</button>
           <select id="nkBulkTierSel" aria-label="Change tier">
@@ -584,6 +717,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             <tr>
               <th style="width:28px;"><input type="checkbox" id="nkUserSelectAll" class="nk-u-cb" aria-label="Select all users"></th>
               <th>User</th>
+              <th class="nk-col-hide-sm">Role</th>
               <th class="nk-col-hide-sm">License Key</th>
               <th class="nk-col-hide-sm">Tier</th>
               <th class="nk-col-hide-sm">HWID</th>
@@ -595,26 +729,33 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             <?php foreach ($all_users as $u):
               $uid = (int)$u['id'];
               $uname = (string)$u['username'];
+              $urole = nk_user_role($u);
+              $urole_lbl = nk_role_label($urole);
+              $can_manage = nk_can_manage_target($current_user, $u);
               $is_self = ($uid === (int)$current_user['id']);
               $is_active = ($u['status'] === 'active');
               $initial = $uname !== '' ? strtoupper(substr($uname, 0, 1)) : '?';
               $hwid_str = (string)($u['hwid'] ?? '');
               $hwid_disp = $hwid_str !== '' ? substr($hwid_str, 0, 10) . '…' : 'Unbound';
+              $role_pill_cls = $urole === 'super_admin' ? 'pill-gold' : ($urole === 'reseller' ? 'pill-ok' : '');
+              $role_pill_sty = $urole === 'admin' ? 'border-color:rgba(108,154,232,0.35);color:#6C9AE8;' : '';
             ?>
             <tr class="nk-wp-row"
                 data-status="<?= htmlspecialchars((string)$u['status']) ?>"
                 data-tier="<?= htmlspecialchars((string)$u['tier']) ?>"
-                data-q="<?= htmlspecialchars(strtolower($uname . ' ' . $u['license_key'] . ' ' . $u['tier'])) ?>">
-              <td><input type="checkbox" name="bulk_uids[]" value="<?= $uid ?>" class="nk-u-cb nk-user-cb"></td>
+                data-role="<?= htmlspecialchars($urole) ?>"
+                data-q="<?= htmlspecialchars(strtolower($uname . ' ' . $u['license_key'] . ' ' . $u['tier'] . ' ' . $urole . ' ' . $urole_lbl)) ?>">
+              <td><input type="checkbox" name="bulk_uids[]" value="<?= $uid ?>" class="nk-u-cb nk-user-cb" <?= $can_manage ? '' : 'disabled' ?>></td>
               <td>
                 <div class="nk-u-cell">
                   <span class="nk-u-av"><?= htmlspecialchars($initial) ?></span>
                   <div>
                     <div class="nk-u-name"><?= htmlspecialchars($uname) ?></div>
-                    <div class="nk-u-sub"><?= htmlspecialchars($u['tier']) ?></div>
+                    <div class="nk-u-sub"><?= htmlspecialchars($urole_lbl . ' · ' . $u['tier']) ?></div>
                   </div>
                 </div>
               </td>
+              <td class="nk-col-hide-sm"><span class="pill <?= $role_pill_cls ?>" style="padding:2px 8px;font-size:11px;<?= $role_pill_sty ?>"><?= htmlspecialchars($urole_lbl) ?></span></td>
               <td class="nk-col-hide-sm" style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;"><?= htmlspecialchars($u['license_key']) ?></td>
               <td class="nk-col-hide-sm" style="font-weight:500;color:<?= $u['tier'] === 'Enterprise' ? 'var(--gold)' : 'var(--text)' ?>;"><?= htmlspecialchars($u['tier']) ?></td>
               <td class="nk-col-hide-sm" style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;" title="<?= htmlspecialchars($hwid_str) ?>"><?= htmlspecialchars($hwid_disp) ?></td>
@@ -625,15 +766,21 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
                 </span>
               </td>
               <td style="text-align:right;">
+                <?php if ($can_manage): ?>
                 <button type="button" class="btn btn-outline btn-sm nk-edit-user-btn"
                   data-uid="<?= $uid ?>"
                   data-username="<?= htmlspecialchars($uname, ENT_QUOTES, 'UTF-8') ?>"
+                  data-role="<?= htmlspecialchars($urole, ENT_QUOTES, 'UTF-8') ?>"
+                  data-role-label="<?= htmlspecialchars($urole_lbl, ENT_QUOTES, 'UTF-8') ?>"
                   data-key="<?= htmlspecialchars((string)$u['license_key'], ENT_QUOTES, 'UTF-8') ?>"
                   data-tier="<?= htmlspecialchars((string)$u['tier'], ENT_QUOTES, 'UTF-8') ?>"
                   data-hwid="<?= htmlspecialchars($hwid_str !== '' ? $hwid_str : 'Unbound', ENT_QUOTES, 'UTF-8') ?>"
                   data-status="<?= htmlspecialchars((string)$u['status'], ENT_QUOTES, 'UTF-8') ?>"
                   data-totp="<?= !empty($u['totp_enabled']) ? '1' : '0' ?>"
                   data-self="<?= $is_self ? '1' : '0' ?>">Edit</button>
+                <?php else: ?>
+                <span class="pill" style="padding:2px 8px;font-size:11px;color:var(--muted);"><?= $is_self ? 'You' : 'Protected' ?></span>
+                <?php endif; ?>
               </td>
             </tr>
             <?php endforeach; ?>
@@ -664,14 +811,28 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             <label>Password</label>
             <input type="password" name="a_password" placeholder="min 6 chars" autocomplete="new-password" required>
           </div>
-          <div>
-            <label>Tier</label>
-            <select name="a_tier">
-              <option value="Standard">Standard</option>
-              <option value="Pro">Pro</option>
-              <option value="Ultimate">Ultimate</option>
-              <option value="Enterprise">Enterprise</option>
-            </select>
+          <div style="display:grid;grid-template-columns:<?= count($assignable_roles) > 1 ? '1fr 1fr' : '1fr' ?>;gap:10px;">
+            <div>
+              <label>Tier</label>
+              <select name="a_tier">
+                <option value="Standard">Standard</option>
+                <option value="Pro">Pro</option>
+                <option value="Ultimate">Ultimate</option>
+                <option value="Enterprise">Enterprise</option>
+              </select>
+            </div>
+            <?php if (count($assignable_roles) > 1): ?>
+            <div>
+              <label>Role</label>
+              <select name="a_role">
+                <?php foreach (array_reverse($assignable_roles) as $r_opt): ?>
+                <option value="<?= htmlspecialchars($r_opt) ?>"><?= htmlspecialchars(nk_role_label($r_opt)) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <?php else: ?>
+            <input type="hidden" name="a_role" value="user">
+            <?php endif; ?>
           </div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
@@ -691,12 +852,13 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       </div>
 
       <div style="margin-bottom:14px;">
+        <div class="nk-modal-kv"><span>Role</span><span id="nkEdRole" style="color:var(--gold);font-weight:600;"></span></div>
         <div class="nk-modal-kv"><span>License Key</span><span id="nkEdKey" style="color:var(--gold);"></span></div>
         <div class="nk-modal-kv"><span>Bound HWID</span><span id="nkEdHwid"></span></div>
         <div class="nk-modal-kv"><span>Status</span><span id="nkEdStatus" style="text-transform:capitalize;"></span></div>
       </div>
 
-      <form method="post" action="/client/admin/users/update" style="display:flex;gap:8px;align-items:flex-end;">
+      <form method="post" action="/client/admin/users/update" style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px;">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
         <input type="hidden" name="form_action" value="admin_user_action">
         <input type="hidden" name="return_tab" value="users">
@@ -714,6 +876,25 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         <button type="submit" class="btn btn-sm" style="height:38px;">Save Tier</button>
       </form>
 
+      <?php if (count($assignable_roles) > 1): ?>
+      <form method="post" action="/client/admin/users/update" style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px;">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
+        <input type="hidden" name="form_action" value="admin_user_action">
+        <input type="hidden" name="return_tab" value="users">
+        <input type="hidden" name="target_uid" id="nkEdRoleUid" value="">
+        <input type="hidden" name="op" value="set_role">
+        <div style="flex:1;">
+          <label style="margin-bottom:4px;">Account Role</label>
+          <select name="new_role" id="nkEdRoleSel">
+            <?php foreach (array_reverse($assignable_roles) as $r_opt): ?>
+            <option value="<?= htmlspecialchars($r_opt) ?>"><?= htmlspecialchars(nk_role_label($r_opt)) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-outline btn-sm" style="height:38px;">Save Role</button>
+      </form>
+      <?php endif; ?>
+
       <form id="nkEdActForm" method="post" action="/client/admin/users/update">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
         <input type="hidden" name="form_action" value="admin_user_action">
@@ -727,6 +908,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
 
   <script>
   (function(){
+    var nkCanDelete = <?= $actor_role !== 'reseller' ? 'true' : 'false' ?>;
     function openModal(id){ var m=document.getElementById(id); if(m) m.classList.add('open'); }
     function closeModal(id){ var m=document.getElementById(id); if(m) m.classList.remove('open'); }
 
@@ -750,6 +932,8 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         if(!btn)return;
         var uid=btn.getAttribute('data-uid');
         var uname=btn.getAttribute('data-username');
+        var urole=btn.getAttribute('data-role')||'user';
+        var uroleLbl=btn.getAttribute('data-role-label')||'Member';
         var key=btn.getAttribute('data-key');
         var tier=btn.getAttribute('data-tier');
         var hwid=btn.getAttribute('data-hwid');
@@ -758,19 +942,23 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         var isSelf=btn.getAttribute('data-self')==='1';
 
         document.getElementById('nkEdName').textContent=uname;
+        document.getElementById('nkEdRole').textContent=uroleLbl;
         document.getElementById('nkEdKey').textContent=key;
         document.getElementById('nkEdHwid').textContent=hwid;
         document.getElementById('nkEdStatus').textContent=st;
         document.getElementById('nkEdTierUid').value=uid;
         document.getElementById('nkEdTierSel').value=tier;
+        var roleUidEl=document.getElementById('nkEdRoleUid'), roleSelEl=document.getElementById('nkEdRoleSel');
+        if(roleUidEl) roleUidEl.value=uid;
+        if(roleSelEl) roleSelEl.value=urole;
         document.getElementById('nkEdActUid').value=uid;
 
         var html='<button type="button" class="btn btn-outline btn-sm" data-edop="reset_hwid">Reset HWID</button>'
                 +'<button type="button" class="btn btn-outline btn-sm" data-edop="regen_key">New License Key</button>';
         if(totp) html+='<button type="button" class="btn btn-outline btn-sm" data-edop="reset_2fa">Reset 2FA</button>';
         if(!isSelf){
-          html+='<button type="button" class="btn btn-danger btn-sm" data-edop="toggle_status">'+(st==='active'?'Suspend User':'Activate User')+'</button>'
-              +'<button type="button" class="btn btn-danger btn-sm" data-edop="delete_user">Delete User</button>';
+          html+='<button type="button" class="btn btn-danger btn-sm" data-edop="toggle_status">'+(st==='active'?'Suspend User':'Activate User')+'</button>';
+          if(nkCanDelete) html+='<button type="button" class="btn btn-danger btn-sm" data-edop="delete_user">Delete User</button>';
         }
         edActBtns.innerHTML=html;
         openModal('nkEditUserModal');
@@ -854,6 +1042,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
   })();
   </script>
 
+  <?php if (nk_role_rank($actor_role) >= 3): ?>
   <div class="card" style="margin-top:22px;">
     <h3>Plan Upgrade Orders (<?= count($all_orders) ?>)</h3>
     <?php if (empty($all_orders)): ?>
@@ -905,6 +1094,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       </div>
     <?php endif; ?>
   </div>
+  <?php endif; ?>
 </section>
 
 <section id="tab-payloads" class="admin-panel <?= $tab === 'payloads' ? 'active' : '' ?>">
