@@ -1913,7 +1913,10 @@ function nk_render_i18n_script(): void {
       translateDom(lang);
       if(anchor){
         var delta=anchor.getBoundingClientRect().top-beforeTop;
-        if(Math.abs(delta)>1) window.scrollBy({top:delta,behavior:'instant'});
+        if(Math.abs(delta)>1){
+          window.__nkSuppressHdrHideUntil=Date.now()+400;
+          window.scrollBy({top:delta,behavior:'instant'});
+        }
       }
     }else{
       translateDom(lang);
@@ -1951,6 +1954,12 @@ function nk_render_i18n_script(): void {
       requestAnimationFrame(function(){
         var y=window.scrollY||0;
         var drawerOpen=document.querySelector('.nav-drawer.open, .app-shell.mob-open');
+        if(Date.now()<(window.__nkSuppressHdrHideUntil||0)){
+          hdr.classList.remove('nk-hdr-hide');
+          lastY=y;
+          ticking=false;
+          return;
+        }
         if(drawerOpen||y<=16||y<lastY-2){
           hdr.classList.remove('nk-hdr-hide');
         }else if(y>64&&y>lastY+6){
