@@ -792,7 +792,9 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .desk-side-toggle { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; flex-shrink: 0; transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; }
   .desk-side-toggle:hover { color: var(--gold); border-color: rgba(200,164,93,0.45); background: var(--surface-2); }
   .content { padding: 28px; max-width: 1280px; width: 100%; margin: 0 auto; animation: nkFadeIn 0.22s ease-out; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; margin-bottom: 24px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+  @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 420px) { .kpi-grid { grid-template-columns: 1fr; } }
   .kpi { contain: layout style; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; transition: border-color 0.16s ease, transform 0.15s ease; }
   .kpi:hover { border-color: rgba(200,164,93,0.35); transform: translateY(-2px); }
   .kpi-lbl { font-size: 12px; color: var(--muted); }
