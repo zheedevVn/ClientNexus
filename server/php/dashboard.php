@@ -66,24 +66,20 @@ $reset_label = nk_hwid_reset_status($current_user)['label'];
   .nk-kpi-ico { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.04); border: 1px solid var(--border-soft); color: var(--muted); flex-shrink: 0; }
   .nk-kpi-card .kpi-val { margin-top: 0; line-height: 1.15; }
 
-  .nk-pipe-grid { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
-  .nk-pipe-grid::before { content: ""; position: absolute; left: 10%; right: 10%; top: 50%; height: 2px; background: linear-gradient(90deg, rgba(200,164,93,0.35), rgba(79,157,105,0.6), rgba(200,164,93,0.45)); transform: translateY(-50%); z-index: 0; pointer-events: none; }
-  @media (max-width: 560px) {
-    .nk-pipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nk-pipe-grid { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 12px 0 8px; }
+  .nk-pipe-grid::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 31px; height: 2px; background: linear-gradient(90deg, rgba(200,164,93,0.45), rgba(79,157,105,0.55), rgba(200,164,93,0.45)); z-index: 0; pointer-events: none; }
+  @media (max-width: 520px) {
+    .nk-pipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
     .nk-pipe-grid::before { display: none; }
   }
-  .nk-pipe-node { position: relative; z-index: 1; background: rgba(11,14,22,0.88); border: 1px solid var(--border); border-radius: 11px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; backdrop-filter: blur(10px); transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
-  .nk-pipe-node:hover { transform: translateY(-2px); border-color: rgba(200,164,93,0.45); }
-  .nk-pipe-node.is-ok { border-color: rgba(79,157,105,0.45); box-shadow: 0 0 18px rgba(79,157,105,0.08); }
-  .nk-pipe-node.is-gold { border-color: rgba(200,164,93,0.45); box-shadow: 0 0 18px rgba(200,164,93,0.08); }
-  .nk-pipe-ico { width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.04); border: 1px solid var(--border-soft); color: var(--muted); }
-  .nk-pipe-node.is-ok .nk-pipe-ico { background: rgba(79,157,105,0.12); border-color: rgba(79,157,105,0.35); color: var(--ok); }
-  .nk-pipe-node.is-gold .nk-pipe-ico { background: rgba(200,164,93,0.12); border-color: rgba(200,164,93,0.35); color: var(--gold); }
-  .nk-pipe-tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--muted); }
-  .nk-pipe-node.is-ok .nk-pipe-tag { color: var(--ok); }
-  .nk-pipe-node.is-gold .nk-pipe-tag { color: var(--gold); }
-  .nk-pipe-val { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .nk-pipe-foot { margin-top: 14px; padding: 10px 12px; border-radius: 9px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+  .nk-pipe-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+  .nk-pipe-ico { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #0d1323; border: 1.5px solid var(--border); color: var(--muted); transition: transform 0.16s ease, border-color 0.16s ease; }
+  .nk-pipe-node:hover .nk-pipe-ico { transform: translateY(-2px); }
+  .nk-pipe-node.is-ok .nk-pipe-ico { border-color: rgba(79,157,105,0.55); color: var(--ok); }
+  .nk-pipe-node.is-gold .nk-pipe-ico { border-color: rgba(200,164,93,0.55); color: var(--gold); }
+  .nk-pipe-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .nk-pipe-val { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .nk-pipe-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 
   .nk-kv-clean .kv { align-items: center; }
   .nk-kv-clean .kv .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: normal; max-width: 62%; }
