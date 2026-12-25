@@ -559,18 +559,49 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     .nk-u-bulk.show { display: flex; }
     .nk-u-bulk-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .nk-u-bulk-l select { width: auto; padding: 5px 9px; font-size: 12px; }
+    @keyframes nkUserRowIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .nk-u-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
     .nk-u-tbl thead th { padding: 9px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); white-space: nowrap; text-align: left; }
-    .nk-u-tbl tbody td { padding: 10px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; }
+    .nk-u-tbl tbody td { padding: 11px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; transition: background-color 0.22s ease; }
     .nk-u-tbl tbody tr:last-child td { border-bottom: none; }
-    .nk-u-tbl tbody tr:hover { background: rgba(255,255,255,0.025); }
+    .nk-u-tbl tbody tr.nk-wp-row { animation: nkUserRowIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; transition: background 0.22s ease; }
+    .nk-u-tbl tbody tr.nk-wp-row:hover { background: linear-gradient(90deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.015) 60%, transparent 100%); }
+    .nk-u-tbl tbody tr.nk-wp-row td:first-child { position: relative; padding-left: 14px; }
+    .nk-u-tbl tbody tr.nk-wp-row td:first-child::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--nk-accent, rgba(255,255,255,0.18));
+      opacity: 0.72;
+      transform: scaleY(0.55);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, box-shadow 0.24s ease;
+    }
+    .nk-u-tbl tbody tr.nk-wp-row:hover td:first-child::before {
+      opacity: 1;
+      transform: scaleY(1);
+      box-shadow: 0 0 10px var(--nk-accent, rgba(200,164,93,0.45));
+    }
     .nk-u-cb { width: 15px; height: 15px; accent-color: var(--gold); cursor: pointer; margin: 0; }
     .nk-u-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .nk-u-av { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-soft); color: var(--gold); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; text-transform: uppercase; }
+    .nk-u-av { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-soft); color: var(--nk-accent, var(--gold)); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; text-transform: uppercase; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease; }
+    .nk-u-tbl tbody tr.nk-wp-row:hover .nk-u-av { transform: scale(1.06); border-color: var(--nk-accent, var(--gold)); box-shadow: 0 0 12px rgba(200,164,93,0.14); }
     .nk-u-name { font-weight: 600; color: var(--text); line-height: 1.25; }
     .nk-u-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; display: none; }
-    .nk-u-st { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; text-transform: capitalize; }
-    .nk-u-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .nk-u-st { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; position: relative; transition: letter-spacing 0.2s ease, filter 0.2s ease; }
+    .nk-u-tbl tbody tr.nk-wp-row:hover .nk-u-st { letter-spacing: 0.9px; filter: brightness(1.1); }
+    .nk-key-copy { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; background: none; border: none; padding: 2px 0; cursor: pointer; font-family: inherit; transition: color 0.18s ease; }
+    .nk-key-copy:hover { color: var(--gold); }
+    .nk-key-copy svg { width: 13px; height: 13px; opacity: 0.45; transition: opacity 0.18s ease, transform 0.18s ease; }
+    .nk-key-copy:hover svg { opacity: 1; transform: scale(1.08); }
+    .nk-edit-user-btn { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease; }
+    .nk-edit-user-btn:hover { transform: translateY(-1px); border-color: var(--gold); box-shadow: 0 4px 12px rgba(200,164,93,0.16); }
     @media (max-width: 720px) {
       .nk-col-hide-sm { display: none; }
       .nk-u-sub { display: block; }
@@ -657,7 +688,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             </tr>
           </thead>
           <tbody>
-            <?php foreach ($all_users as $u):
+            <?php foreach ($all_users as $u_idx => $u):
               $uid = (int)$u['id'];
               $uname = (string)$u['username'];
               $urole = nk_user_role($u);
@@ -669,8 +700,10 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
               $hwid_str = (string)($u['hwid'] ?? '');
               $hwid_disp = $hwid_str !== '' ? substr($hwid_str, 0, 10) . '…' : 'Unbound';
               $role_col = $urole === 'super_admin' ? 'var(--gold)' : ($urole === 'admin' ? '#6C9AE8' : ($urole === 'reseller' ? 'var(--ok)' : 'var(--muted)'));
+              $accent_col = $urole === 'super_admin' ? '#C8A45D' : ($urole === 'admin' ? '#6C9AE8' : ($urole === 'reseller' ? '#3DD598' : 'rgba(255,255,255,0.18)'));
             ?>
             <tr class="nk-wp-row"
+                style="--nk-accent:<?= $accent_col ?>;animation-delay:<?= min($u_idx * 28, 280) ?>ms;"
                 data-status="<?= htmlspecialchars((string)$u['status']) ?>"
                 data-tier="<?= htmlspecialchars((string)$u['tier']) ?>"
                 data-role="<?= htmlspecialchars($urole) ?>"
@@ -686,11 +719,16 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
                 </div>
               </td>
               <td class="nk-col-hide-sm" style="font-size:12.5px;font-weight:600;color:<?= $role_col ?>;"><?= htmlspecialchars($urole_lbl) ?></td>
-              <td class="nk-col-hide-sm" style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;"><?= htmlspecialchars($u['license_key']) ?></td>
+              <td class="nk-col-hide-sm">
+                <button type="button" class="nk-key-copy" data-copy-key="<?= htmlspecialchars((string)$u['license_key'], ENT_QUOTES, 'UTF-8') ?>" title="Copy License Key">
+                  <span class="mono"><?= htmlspecialchars($u['license_key']) ?></span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </td>
               <td class="nk-col-hide-sm" style="font-weight:500;color:<?= $u['tier'] === 'Enterprise' ? 'var(--gold)' : 'var(--text)' ?>;"><?= htmlspecialchars($u['tier']) ?></td>
               <td class="nk-col-hide-sm" style="font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;" title="<?= htmlspecialchars($hwid_str) ?>"><?= htmlspecialchars($hwid_disp) ?></td>
               <td>
-                <span class="nk-u-st" style="font-weight:600;color:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;">
+                <span class="nk-u-st" style="color:<?= $is_active ? 'var(--ok)' : 'var(--warn)' ?>;">
                   <?= htmlspecialchars($u['status']) ?>
                 </span>
               </td>
@@ -857,6 +895,17 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     var edActForm=document.getElementById('nkEdActForm'), edActOp=document.getElementById('nkEdActOp'), edActBtns=document.getElementById('nkEdActBtns');
     if(tbl){
       tbl.addEventListener('click',function(e){
+        var copyBtn=e.target.closest('.nk-key-copy');
+        if(copyBtn){
+          var k=copyBtn.getAttribute('data-copy-key')||'';
+          if(k&&navigator.clipboard){
+            navigator.clipboard.writeText(k).then(function(){
+              var sp=copyBtn.querySelector('span');
+              if(sp){ var orig=sp.textContent; sp.textContent='Copied!'; copyBtn.style.color='var(--ok)'; setTimeout(function(){ sp.textContent=orig; copyBtn.style.color=''; }, 1200); }
+            });
+          }
+          return;
+        }
         var btn=e.target.closest('.nk-edit-user-btn');
         if(!btn)return;
         var uid=btn.getAttribute('data-uid');
