@@ -757,16 +757,15 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .auth-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
   .auth-foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   textarea { font-family: "JetBrains Mono", Consolas, monospace; min-height: 130px; resize: vertical; }
-  @keyframes nkToastIn { from { opacity: 0; transform: translateY(-14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  .alert { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; z-index: 9999; width: min(380px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 12px; margin: 0; font-size: 13px; font-weight: 500; line-height: 1.45; display: flex; align-items: center; gap: 10px; box-shadow: 0 18px 44px rgba(0,0,0,0.52); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: nkToastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; transition: opacity 0.22s ease, transform 0.22s ease; }
-  .alert.nk-toast-out { opacity: 0; transform: translateY(-10px) scale(0.97); pointer-events: none; }
-  .alert-err { background: rgba(38, 16, 22, 0.92); border: 1px solid rgba(239, 68, 68, 0.45); color: #FCA5A5; }
-  .alert-ok { background: rgba(14, 34, 24, 0.92); border: 1px solid rgba(79, 157, 105, 0.5); color: #A7F3D0; }
+  @keyframes nkToastIn { from { opacity: 0; transform: translateX(18px) scale(0.97); } to { opacity: 1; transform: translateX(0) scale(1); } }
+  .alert { position: fixed; top: 68px; right: 16px; left: auto; z-index: 9999; width: auto; max-width: min(320px, calc(100vw - 32px)); padding: 10px 12px; border-radius: 10px; margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.4; display: flex; align-items: center; gap: 9px; box-shadow: 0 14px 36px rgba(0,0,0,0.48); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: nkToastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; transition: opacity 0.22s ease, transform 0.22s ease; }
+  .alert.nk-toast-out { opacity: 0; transform: translateX(14px) scale(0.97); pointer-events: none; }
+  .alert-err { background: rgba(38, 16, 22, 0.94); border: 1px solid rgba(239, 68, 68, 0.48); color: #FCA5A5; }
+  .alert-ok { background: rgba(14, 34, 24, 0.94); border: 1px solid rgba(79, 157, 105, 0.52); color: #A7F3D0; }
   .nk-toast-ico { flex-shrink: 0; display: grid; place-items: center; }
   .nk-toast-txt { flex: 1; min-width: 0; }
-  .nk-toast-x { flex-shrink: 0; width: 24px; height: 24px; border: none; border-radius: 6px; background: transparent; color: currentColor; opacity: 0.65; cursor: pointer; display: grid; place-items: center; font-size: 16px; line-height: 1; }
+  .nk-toast-x { flex-shrink: 0; width: 22px; height: 22px; border: none; border-radius: 6px; background: transparent; color: currentColor; opacity: 0.65; cursor: pointer; display: grid; place-items: center; font-size: 15px; line-height: 1; }
   .nk-toast-x:hover { opacity: 1; background: rgba(255,255,255,0.08); }
-  @media (max-width: 600px) { .alert { left: 16px; right: 16px; width: auto; } }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   @keyframes nkSkelShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
   @keyframes nkSpin { to { transform: rotate(360deg); } }
@@ -1722,14 +1721,16 @@ function nk_render_i18n_script(): void {
     if(!el||el.dataset.nkToastInit==='1')return;
     if(el.style.display==='none')return;
     el.dataset.nkToastInit='1';
+    if(el.parentNode!==document.body) document.body.appendChild(el);
     var isErr=el.classList.contains('alert-err');
     var txt=el.textContent.trim();
     var ico=isErr
-      ?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
-      :'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+      ?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      :'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
     el.innerHTML='<span class="nk-toast-ico">'+ico+'</span><span class="nk-toast-txt"></span><button type="button" class="nk-toast-x" aria-label="Dismiss">&times;</button>';
     el.querySelector('.nk-toast-txt').textContent=txt;
-    el.style.top='calc(max(16px, env(safe-area-inset-top)) + '+(idx*58)+'px)';
+    var baseTop=document.querySelector('header.topbar, header.navbar')?66:16;
+    el.style.top=(baseTop+(idx*52))+'px';
     function dismiss(){
       el.classList.add('nk-toast-out');
       setTimeout(function(){ if(el.parentNode) el.style.display='none'; },240);
