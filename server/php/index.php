@@ -141,7 +141,7 @@ nk_render_public_nav();
         </div>
       </div>
       <div style="display:flex;justify-content:center;margin-top:28px;">
-        <a href="#workflow" class="nk-learn-more" id="ctaLearnMore">
+        <a href="<?= $current_user ? '/client/user/dashboard' : '/client/auth/login' ?>" class="nk-learn-more" id="ctaLearnMore">
           <span class="nk-lm-circle" aria-hidden="true">
             <span class="nk-lm-icon nk-lm-arrow"></span>
           </span>
@@ -155,11 +155,7 @@ nk_render_public_nav();
         btn.addEventListener('click',function(e){
           e.preventDefault();
           btn.classList.add('is-anim');
-          setTimeout(function(){
-            var target=document.getElementById('workflow');
-            if(target) target.scrollIntoView({behavior:'smooth'});
-            setTimeout(function(){ btn.classList.remove('is-anim'); }, 500);
-          }, 380);
+          setTimeout(function(){ window.location.href=btn.href; }, 380);
         });
       })();
       </script>
