@@ -552,56 +552,48 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     .nk-u-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .nk-u-search { width: 190px; padding: 7px 11px; font-size: 12.5px; }
     @media (max-width: 520px) { .nk-u-search { width: 100%; } .nk-u-tools { width: 100%; justify-content: space-between; } }
-    .nk-u-views { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 12.5px; color: var(--dim); }
-    .nk-u-view { background: none; border: none; padding: 2px 0; color: var(--muted); font-size: 12.5px; cursor: pointer; font-weight: 500; }
-    .nk-u-view.active, .nk-u-view:hover { color: var(--gold); font-weight: 600; }
-    .nk-u-bulk { display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 10px; border-radius: 9px; background: rgba(200,164,93,0.08); border: 1px solid rgba(200,164,93,0.28); }
+    .nk-u-views { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nk-u-view { background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 5px 10px; color: var(--muted); font-size: 12px; cursor: pointer; font-weight: 500; transition: all 0.16s ease; }
+    .nk-u-view:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .nk-u-view.active { color: var(--gold); background: rgba(200,164,93,0.1); border-color: rgba(200,164,93,0.28); font-weight: 600; }
+    .nk-ra-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 14px; border-radius: 12px; background: rgba(255,255,255,0.025); border: 1px solid var(--border-soft); }
+    .nk-ra-title { display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: 0.4px; }
+    .nk-ra-brand { font-weight: 700; color: var(--text); }
+    .nk-ra-sep { color: var(--border); }
+    .nk-ra-sub { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+    .nk-ra-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .nk-ra-search-wrap { position: relative; flex: 1; min-width: 220px; max-width: 360px; }
+    .nk-ra-search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--muted); pointer-events: none; }
+    .nk-ra-search { width: 100%; padding: 8px 12px 8px 36px; font-size: 12.5px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-soft); color: var(--text); transition: border-color 0.16s ease, background 0.16s ease; }
+    .nk-ra-search:focus { outline: none; border-color: rgba(200,164,93,0.5); background: rgba(255,255,255,0.045); }
+    .nk-u-bulk { display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 12px; border-radius: 9px; background: rgba(200,164,93,0.08); border: 1px solid rgba(200,164,93,0.28); }
     .nk-u-bulk.show { display: flex; }
     .nk-u-bulk-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .nk-u-bulk-l select { width: auto; padding: 5px 9px; font-size: 12px; }
-    @keyframes nkUserRowIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
     .nk-u-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .nk-u-tbl thead th { padding: 9px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); white-space: nowrap; text-align: left; }
-    .nk-u-tbl tbody td { padding: 11px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; transition: background-color 0.22s ease; }
+    .nk-u-tbl thead tr { background: rgba(255,255,255,0.03); }
+    .nk-u-tbl thead th { padding: 10px 12px; font-size: 11.5px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border-soft); white-space: nowrap; text-align: left; }
+    .nk-u-tbl thead th:first-child { border-radius: 8px 0 0 8px; }
+    .nk-u-tbl thead th:last-child { border-radius: 0 8px 8px 0; }
+    .nk-u-tbl tbody td { padding: 12px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; transition: background-color 0.16s ease; }
     .nk-u-tbl tbody tr:last-child td { border-bottom: none; }
-    .nk-u-tbl tbody tr.nk-wp-row { animation: nkUserRowIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; transition: background 0.22s ease; }
-    .nk-u-tbl tbody tr.nk-wp-row:hover { background: linear-gradient(90deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.015) 60%, transparent 100%); }
-    .nk-u-tbl tbody tr.nk-wp-row td:first-child { position: relative; padding-left: 14px; }
-    .nk-u-tbl tbody tr.nk-wp-row td:first-child::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 8px;
-      bottom: 8px;
-      width: 3px;
-      border-radius: 0 3px 3px 0;
-      background: var(--nk-accent, rgba(255,255,255,0.18));
-      opacity: 0.72;
-      transform: scaleY(0.55);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, box-shadow 0.24s ease;
-    }
-    .nk-u-tbl tbody tr.nk-wp-row:hover td:first-child::before {
-      opacity: 1;
-      transform: scaleY(1);
-      box-shadow: 0 0 10px var(--nk-accent, rgba(200,164,93,0.45));
-    }
+    .nk-u-tbl tbody tr.nk-wp-row { transition: background-color 0.16s ease; }
+    .nk-u-tbl tbody tr.nk-wp-row:hover { background: rgba(255,255,255,0.03); }
     .nk-u-cb { width: 15px; height: 15px; accent-color: var(--gold); cursor: pointer; margin: 0; }
     .nk-u-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .nk-u-av { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-soft); color: var(--nk-accent, var(--gold)); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; text-transform: uppercase; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease; }
-    .nk-u-tbl tbody tr.nk-wp-row:hover .nk-u-av { transform: scale(1.06); border-color: var(--nk-accent, var(--gold)); box-shadow: 0 0 12px rgba(200,164,93,0.14); }
+    .nk-u-av { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-soft); color: var(--nk-accent, var(--gold)); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; text-transform: uppercase; transition: border-color 0.16s ease; }
+    .nk-u-tbl tbody tr.nk-wp-row:hover .nk-u-av { border-color: rgba(255,255,255,0.2); }
     .nk-u-name { font-weight: 600; color: var(--text); line-height: 1.25; }
     .nk-u-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; display: none; }
-    .nk-u-st { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; position: relative; transition: letter-spacing 0.2s ease, filter 0.2s ease; }
-    .nk-u-tbl tbody tr.nk-wp-row:hover .nk-u-st { letter-spacing: 0.9px; filter: brightness(1.1); }
-    .nk-key-copy { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; background: none; border: none; padding: 2px 0; cursor: pointer; font-family: inherit; transition: color 0.18s ease; }
+    .nk-ra-role { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+    .nk-ra-role svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .nk-u-st { display: inline-block; font-size: 12.5px; font-weight: 600; text-transform: capitalize; }
+    .nk-key-copy { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; background: none; border: none; padding: 2px 0; cursor: pointer; font-family: inherit; transition: color 0.16s ease; }
     .nk-key-copy:hover { color: var(--gold); }
-    .nk-key-copy svg { width: 13px; height: 13px; opacity: 0.45; transition: opacity 0.18s ease, transform 0.18s ease; }
-    .nk-key-copy:hover svg { opacity: 1; transform: scale(1.08); }
-    .nk-edit-user-btn { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease; }
-    .nk-edit-user-btn:hover { transform: translateY(-1px); border-color: var(--gold); box-shadow: 0 4px 12px rgba(200,164,93,0.16); }
+    .nk-key-copy svg { width: 13px; height: 13px; opacity: 0.45; transition: opacity 0.16s ease; }
+    .nk-key-copy:hover svg { opacity: 1; }
+    .nk-edit-user-btn { border-radius: 7px; transition: border-color 0.16s ease, background 0.16s ease; }
+    .nk-edit-user-btn:hover { border-color: var(--gold); background: rgba(200,164,93,0.08); }
     @media (max-width: 720px) {
       .nk-col-hide-sm { display: none; }
       .nk-u-sub { display: block; }
@@ -620,25 +612,29 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     .nk-modal-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
   </style>
 
-  <div class="card">
-    <div class="nk-u-top">
-      <div class="nk-u-title">
-        <h3>Users (<?= $cnt_all ?>)</h3>
-      </div>
-      <div class="nk-u-tools">
-        <input type="search" id="nkUserSearch" class="nk-u-search" placeholder="Search username or key..." autocomplete="off">
-        <button type="button" id="nkOpenAddModal" class="btn btn-sm">+ Add User</button>
-      </div>
+  <div class="nk-ra-head">
+    <div class="nk-ra-title">
+      <span class="nk-ra-brand">NEXUS<span style="color:var(--gold);">ADMIN</span></span>
+      <span class="nk-ra-sep">|</span>
+      <span class="nk-ra-sub">Users &amp; License Keys (<?= $cnt_all ?>)</span>
     </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" id="nkOpenAddModal" class="btn btn-sm" style="border-radius:8px;">+ Add User</button>
+    </div>
+  </div>
 
-    <div class="nk-u-views" id="nkUserViews">
-      <button type="button" class="nk-u-view active" data-uf="all">All (<?= $cnt_all ?>)</button>
-      <span>&middot;</span>
-      <button type="button" class="nk-u-view" data-uf="active">Active (<?= $cnt_act ?>)</button>
-      <span>&middot;</span>
-      <button type="button" class="nk-u-view" data-uf="Enterprise">Enterprise (<?= $cnt_ent ?>)</button>
-      <span>&middot;</span>
-      <button type="button" class="nk-u-view" data-uf="Standard">Standard (<?= $cnt_std ?>)</button>
+  <div class="card">
+    <div class="nk-ra-toolbar">
+      <div class="nk-ra-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="nkUserSearch" class="nk-ra-search" placeholder="Tìm kiếm tài khoản hoặc key..." autocomplete="off">
+      </div>
+      <div class="nk-u-views" id="nkUserViews">
+        <button type="button" class="nk-u-view active" data-uf="all">All (<?= $cnt_all ?>)</button>
+        <button type="button" class="nk-u-view" data-uf="active">Active (<?= $cnt_act ?>)</button>
+        <button type="button" class="nk-u-view" data-uf="Enterprise">Enterprise (<?= $cnt_ent ?>)</button>
+        <button type="button" class="nk-u-view" data-uf="Standard">Standard (<?= $cnt_std ?>)</button>
+      </div>
     </div>
 
     <form id="nkBulkUserForm" method="post" action="/client/admin/users/update">
@@ -684,7 +680,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
               <th class="nk-col-hide-sm">Tier</th>
               <th class="nk-col-hide-sm">HWID</th>
               <th>Status</th>
-              <th style="text-align:right;">Edit</th>
+              <th style="text-align:right;">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -700,10 +696,15 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
               $hwid_str = (string)($u['hwid'] ?? '');
               $hwid_disp = $hwid_str !== '' ? substr($hwid_str, 0, 10) . '…' : 'Unbound';
               $role_col = $urole === 'super_admin' ? 'var(--gold)' : ($urole === 'admin' ? '#6C9AE8' : ($urole === 'reseller' ? 'var(--ok)' : 'var(--muted)'));
-              $accent_col = $urole === 'super_admin' ? '#C8A45D' : ($urole === 'admin' ? '#6C9AE8' : ($urole === 'reseller' ? '#3DD598' : 'rgba(255,255,255,0.18)'));
+              $role_ico = $urole === 'super_admin'
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 17l2-10 5 4 3-7 3 7 5-4 2 10H2z"/><path d="M4 21h16"/></svg>'
+                : ($urole === 'admin'
+                  ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+                  : ($urole === 'reseller'
+                    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>'
+                    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'));
             ?>
             <tr class="nk-wp-row"
-                style="--nk-accent:<?= $accent_col ?>;animation-delay:<?= min($u_idx * 28, 280) ?>ms;"
                 data-status="<?= htmlspecialchars((string)$u['status']) ?>"
                 data-tier="<?= htmlspecialchars((string)$u['tier']) ?>"
                 data-role="<?= htmlspecialchars($urole) ?>"
@@ -711,14 +712,19 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
               <td><input type="checkbox" name="bulk_uids[]" value="<?= $uid ?>" class="nk-u-cb nk-user-cb" <?= $can_manage ? '' : 'disabled' ?>></td>
               <td>
                 <div class="nk-u-cell">
-                  <span class="nk-u-av"><?= htmlspecialchars($initial) ?></span>
+                  <span class="nk-u-av" style="--nk-accent:<?= $role_col ?>;"><?= htmlspecialchars($initial) ?></span>
                   <div>
                     <div class="nk-u-name"><?= htmlspecialchars($uname) ?></div>
                     <div class="nk-u-sub"><?= htmlspecialchars($urole_lbl . ' · ' . $u['tier']) ?></div>
                   </div>
                 </div>
               </td>
-              <td class="nk-col-hide-sm" style="font-size:12.5px;font-weight:600;color:<?= $role_col ?>;"><?= htmlspecialchars($urole_lbl) ?></td>
+              <td class="nk-col-hide-sm">
+                <span class="nk-ra-role" style="color:<?= $role_col ?>;">
+                  <?= $role_ico ?>
+                  <span><?= htmlspecialchars($urole_lbl) ?></span>
+                </span>
+              </td>
               <td class="nk-col-hide-sm">
                 <button type="button" class="nk-key-copy" data-copy-key="<?= htmlspecialchars((string)$u['license_key'], ENT_QUOTES, 'UTF-8') ?>" title="Copy License Key">
                   <span class="mono"><?= htmlspecialchars($u['license_key']) ?></span>
