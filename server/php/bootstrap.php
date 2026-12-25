@@ -742,6 +742,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .app-shell.collapsed .side-user { justify-content: flex-start; padding: 6px 6px 12px; }
     .app-shell.collapsed .side-foot form button { padding: 6px 12px; }
     .desk-side-toggle { display: inline-flex; }
+    .app-shell.mob-open { z-index: 95; }
     .side-backdrop { display: block; position: fixed; inset: 0; z-index: 85; background: rgba(4, 7, 15, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.24s ease; }
     .app-shell.mob-open .side-backdrop { opacity: 1; pointer-events: auto; }
     .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 268px; max-width: 84vw; height: 100dvh; z-index: 90; border-right: 1px solid var(--border); border-bottom: none; transform: translateX(-105%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 16px 0 48px rgba(0, 0, 0, 0.65); }
@@ -749,7 +750,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .side-brand { justify-content: space-between; padding: 0 18px; }
     .side-toggle { display: inline-flex; }
     .side-body { display: block; }
-    .side-foot { display: block; }
+    .side-foot { display: block; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
     .topbar { padding: 10px 14px; }
     .content { padding-bottom: calc(82px + env(safe-area-inset-bottom)); animation: none; }
     .mob-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(16, 23, 44, 0.72), rgba(9, 13, 27, 0.88)); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border-top: 1px solid rgba(140, 172, 240, 0.18); box-shadow: 0 -10px 30px rgba(4, 8, 20, 0.45); }
