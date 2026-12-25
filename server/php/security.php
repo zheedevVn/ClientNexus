@@ -18,13 +18,13 @@ nk_render_app_shell_start('security', 'Security & Audit Telemetry', $payload_cou
 <div class="card">
   <h3>Account Security &amp; Audit History</h3>
   <div class="table-wrap" style="margin-top:14px;">
-    <table>
+    <table id="nkSecTbl">
       <thead><tr><th>Timestamp (UTC)</th><th>Action</th><th>Detail</th><th>Source IP</th></tr></thead>
       <tbody>
         <?php if (empty($user_audits)): ?>
           <tr><td colspan="4" style="color:var(--muted);">No security events recorded yet.</td></tr>
         <?php else: foreach ($user_audits as $a): ?>
-          <tr>
+          <tr class="nk-sec-row">
             <td class="mono"><?= gmdate('Y-m-d H:i:s', (int)$a['created_at']) ?></td>
             <td><span class="pill" style="padding:2px 8px;font-size:11px;"><?= htmlspecialchars($a['action']) ?></span></td>
             <td class="mono"><?= htmlspecialchars((string)$a['detail']) ?></td>
@@ -34,6 +34,26 @@ nk_render_app_shell_start('security', 'Security & Audit Telemetry', $payload_cou
       </tbody>
     </table>
   </div>
+  <div id="nkSecPag"></div>
 </div>
+<script>
+(function(){
+  function init(){
+    var tbl=document.getElementById('nkSecTbl');
+    if(!tbl||!window.nkCreatePaginator)return;
+    var rows=[].slice.call(tbl.querySelectorAll('tbody tr.nk-sec-row'));
+    if(!rows.length)return;
+    window.nkCreatePaginator({
+      mount:'nkSecPag',
+      pageSize:10,
+      getItems:function(){ return rows; },
+      onPage:function(items, start, end){
+        items.forEach(function(r, idx){ r.style.display=(idx>=start&&idx<end)?'':'none'; });
+      }
+    });
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
 <?php
 nk_render_app_shell_end();

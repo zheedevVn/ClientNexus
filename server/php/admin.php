@@ -640,6 +640,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
           </tbody>
         </table>
       </div>
+      <div id="nkUserPag"></div>
     </form>
   </div>
 
@@ -801,16 +802,35 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       tbl.addEventListener('change',function(e){ if(e.target.classList.contains('nk-user-cb')) syncBulkBar(); });
     }
 
-    var curView='all', searchEl=document.getElementById('nkUserSearch'), viewsBar=document.getElementById('nkUserViews');
-    function applyUserFilter(){
-      if(!tbl)return;
-      var q=(searchEl?searchEl.value:'').trim().toLowerCase();
+    var curView='all', searchEl=document.getElementById('nkUserSearch'), viewsBar=document.getElementById('nkUserViews'), userPag=null;
+    function getMatchedUserRows(){
+      if(!tbl)return [];
+      var q=(searchEl?searchEl.value:'').trim().toLowerCase(), out=[];
       tbl.querySelectorAll('.nk-wp-row').forEach(function(r){
         var st=r.getAttribute('data-status')||'', tr=r.getAttribute('data-tier')||'', dq=r.getAttribute('data-q')||'';
         var okView=(curView==='all'||(curView==='active'&&st==='active')||tr===curView);
         var okQ=(!q||dq.indexOf(q)!==-1);
-        r.style.display=(okView&&okQ)?'':'none';
+        if(okView&&okQ){ r.setAttribute('data-match','1'); out.push(r); }
+        else { r.setAttribute('data-match','0'); r.style.display='none'; }
       });
+      return out;
+    }
+    function initUserPag(){
+      if(!tbl||!window.nkCreatePaginator)return;
+      userPag=window.nkCreatePaginator({
+        mount:'nkUserPag',
+        pageSize:10,
+        getItems:getMatchedUserRows,
+        onPage:function(items, start, end){
+          items.forEach(function(r, idx){
+            r.style.display=(idx>=start&&idx<end)?'':'none';
+          });
+        }
+      });
+    }
+    if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', initUserPag); } else { initUserPag(); }
+    function applyUserFilter(){
+      if(userPag){ userPag.refresh(); } else { getMatchedUserRows().forEach(function(r){ r.style.display=''; }); }
     }
     if(viewsBar){
       viewsBar.addEventListener('click',function(e){
@@ -1041,20 +1061,43 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
           </tbody>
         </table>
       </div>
+      <div id="nkAuditPag"></div>
       <script>
       (function(){
         var bar=document.getElementById('nkAuditFilter'), list=document.getElementById('nkAuditList');
         if(!bar||!list)return;
+        var curCat='all', auditPag=null;
+        function getMatchedAuditRows(){
+          var out=[];
+          list.querySelectorAll('tbody tr.nk-audit-row').forEach(function(row){
+            if(curCat==='all'||row.getAttribute('data-cat')===curCat){ out.push(row); }
+            else { row.style.display='none'; }
+          });
+          return out;
+        }
+        function initAuditPag(){
+          if(!window.nkCreatePaginator)return;
+          auditPag=window.nkCreatePaginator({
+            mount:'nkAuditPag',
+            pageSize:10,
+            getItems:getMatchedAuditRows,
+            onPage:function(items, start, end){
+              items.forEach(function(row, idx){
+                row.style.display=(idx>=start&&idx<end)?'':'none';
+              });
+            }
+          });
+        }
+        if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', initAuditPag); } else { initAuditPag(); }
         bar.addEventListener('click',function(e){
           var b=e.target.closest('button[data-af]');
           if(!b)return;
-          var f=b.getAttribute('data-af');
+          curCat=b.getAttribute('data-af')||'all';
           bar.querySelectorAll('button[data-af]').forEach(function(btn){
             btn.className='btn btn-sm'+(btn===b?'':' btn-outline');
           });
-          list.querySelectorAll('tbody tr.nk-audit-row').forEach(function(row){
-            row.style.display=(f==='all'||row.getAttribute('data-cat')===f)?'':'none';
-          });
+          if(auditPag){ auditPag.refresh(); }
+          else { getMatchedAuditRows().forEach(function(r){ r.style.display=''; }); }
         });
       })();
       </script>

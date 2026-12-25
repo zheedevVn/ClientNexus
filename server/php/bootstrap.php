@@ -768,6 +768,15 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-toast-txt { flex: 1; min-width: 0; }
   .nk-toast-x { flex-shrink: 0; width: 22px; height: 22px; border: none; border-radius: 6px; background: transparent; color: currentColor; opacity: 0.65; cursor: pointer; display: grid; place-items: center; font-size: 15px; line-height: 1; }
   .nk-toast-x:hover { opacity: 1; background: rgba(255,255,255,0.08); }
+  .nk-pag-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft); font-size: 12px; color: var(--muted); }
+  .nk-pag-info { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  .nk-pag-size { width: auto; padding: 4px 8px; font-size: 12px; border-radius: 7px; }
+  nav.nk-pag { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .nk-pag-btn { min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease; }
+  .nk-pag-btn:hover:not([aria-disabled="true"]):not([aria-current="page"]) { background: rgba(255,255,255,0.06); color: var(--text); border-color: var(--border-soft); }
+  .nk-pag-btn[aria-current="page"] { background: linear-gradient(135deg, var(--gold-hov), var(--gold)); color: #0B0D11; font-weight: 700; border-color: transparent; }
+  .nk-pag-btn[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+  .nk-pag-dots { min-width: 24px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: var(--dim); font-size: 13px; user-select: none; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   @keyframes nkSkelShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
   @keyframes nkSpin { to { transform: rotate(360deg); } }
@@ -1747,6 +1756,101 @@ function nk_render_i18n_script(): void {
     d.textContent=msg;
     document.body.appendChild(d);
     enhanceAlert(d, 0);
+  };
+  window.nkCreatePaginator=function(cfg){
+    var mount=typeof cfg.mount==='string'?document.getElementById(cfg.mount):cfg.mount;
+    if(!mount)return null;
+    var pageSizes=cfg.pageSizes||[10,25,50];
+    var state={page:1,pageSize:cfg.pageSize||10,total:0};
+    function getItems(){ return typeof cfg.getItems==='function'?cfg.getItems():[]; }
+    function buildRange(cur, total){
+      if(total<=5){
+        var a=[]; for(var i=1;i<=total;i++) a.push(i); return a;
+      }
+      if(cur<=3) return [1,2,3,4,'...',total];
+      if(cur>=total-2) return [1,'...',total-3,total-2,total-1,total];
+      return [1,'...',cur-1,cur,cur+1,'...',total];
+    }
+    function render(){
+      var items=getItems();
+      state.total=items.length;
+      var totalPages=Math.max(1, Math.ceil(state.total/state.pageSize));
+      if(state.page>totalPages) state.page=totalPages;
+      if(state.page<1) state.page=1;
+
+      var startIdx=(state.page-1)*state.pageSize;
+      var endIdx=startIdx+state.pageSize;
+      if(typeof cfg.onPage==='function') cfg.onPage(items, startIdx, endIdx, state.page, totalPages);
+
+      mount.innerHTML='';
+      if(state.total===0) return;
+
+      var bar=document.createElement('div');
+      bar.className='nk-pag-bar';
+
+      var info=document.createElement('div');
+      info.className='nk-pag-info';
+      var shownFrom=startIdx+1, shownTo=Math.min(endIdx, state.total);
+      var lbl=document.createElement('span');
+      lbl.textContent='Showing '+shownFrom+'–'+shownTo+' of '+state.total+' · Page '+state.page+' of '+totalPages;
+      info.appendChild(lbl);
+
+      var sel=document.createElement('select');
+      sel.className='nk-pag-size';
+      sel.setAttribute('aria-label','Rows per page');
+      pageSizes.forEach(function(sz){
+        var o=document.createElement('option');
+        o.value=sz; o.textContent=sz+' / page';
+        if(sz===state.pageSize) o.selected=true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change',function(){
+        state.pageSize=parseInt(sel.value,10)||10;
+        render();
+      });
+      info.appendChild(sel);
+      bar.appendChild(info);
+
+      var nav=document.createElement('nav');
+      nav.className='nk-pag';
+      nav.setAttribute('aria-label','pagination');
+
+      function makeLink(label, targetPage, opts){
+        var a=document.createElement('a');
+        a.href='#page-'+targetPage;
+        a.className='nk-pag-btn';
+        a.textContent=label;
+        if(opts&&opts.ariaLabel) a.setAttribute('aria-label', opts.ariaLabel);
+        if(opts&&opts.active) a.setAttribute('aria-current','page');
+        if(opts&&opts.disabled) a.setAttribute('aria-disabled','true');
+        a.addEventListener('click',function(e){
+          e.preventDefault();
+          if(opts&&opts.disabled)return;
+          state.page=targetPage;
+          render();
+        });
+        return a;
+      }
+
+      nav.appendChild(makeLink('‹', Math.max(1, state.page-1), {ariaLabel:'Previous page', disabled:state.page<=1}));
+      buildRange(state.page, totalPages).forEach(function(p){
+        if(p==='...'){
+          var sp=document.createElement('span');
+          sp.className='nk-pag-dots';
+          sp.setAttribute('aria-hidden','true');
+          sp.innerHTML='&hellip;';
+          nav.appendChild(sp);
+        }else{
+          nav.appendChild(makeLink(String(p), p, {active:p===state.page, ariaLabel:'Page '+p}));
+        }
+      });
+      nav.appendChild(makeLink('›', Math.min(totalPages, state.page+1), {ariaLabel:'Next page', disabled:state.page>=totalPages}));
+
+      bar.appendChild(nav);
+      mount.appendChild(bar);
+    }
+    render();
+    return {refresh:render, setPage:function(p){state.page=p;render();}};
   };
 })();
 </script>
