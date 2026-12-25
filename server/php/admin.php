@@ -682,85 +682,85 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       <p style="color:var(--muted);font-size:13px;">No login or account edit events recorded yet.</p>
     <?php else: ?>
       <style>
-        .nk-audit-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(15,21,38,0.62); border: 1px solid rgba(255,255,255,0.07); transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.15s ease; }
-        .nk-audit-row:hover { border-color: rgba(200,164,93,0.32); background: rgba(18,25,44,0.78); }
-        .nk-audit-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; }
-        .nk-audit-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 7px; }
-        .nk-audit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-        .nk-audit-user { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
-        .nk-audit-name { font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
-        .nk-audit-time { font-size: 11.5px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-        .nk-audit-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        .nk-audit-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); font-size: 11.5px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .nk-audit-chip strong { color: var(--text); font-weight: 500; }
+        .nk-audit-wrap { border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; background: rgba(12,17,32,0.55); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .nk-audit-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .nk-audit-tbl thead th { padding: 11px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.65px; color: var(--muted); border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); white-space: nowrap; }
+        .nk-audit-tbl tbody td { padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; white-space: nowrap; }
+        .nk-audit-tbl tbody tr:last-child td { border-bottom: none; }
+        .nk-audit-tbl tbody tr { transition: background-color 0.14s ease; }
+        .nk-audit-tbl tbody tr:hover { background: rgba(255,255,255,0.03); }
+        .nk-audit-u { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; color: var(--text); }
+        .nk-audit-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .nk-audit-src { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.07); font-size: 11.5px; font-weight: 500; color: var(--muted); }
+        .nk-audit-ip { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .nk-audit-tm { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; text-align: right; }
       </style>
-      <div style="display:grid;gap:10px;" id="nkAuditList">
-        <?php
-        $action_labels = [
-            'web_login'         => ['Portal Login', 'login', 'ok'],
-            'web_login_2fa'     => ['2FA Login', 'login', 'ok'],
-            'web_login_passkey' => ['Passkey Login', 'login', 'ok'],
-            'login_ok'          => ['Client Login', 'login', 'ok'],
-            'login_fail'        => ['Failed Login', 'login', 'warn'],
-            'profile_update'    => ['Profile Updated', 'edit', 'gold'],
-            'password_change'   => ['Password Changed', 'edit', 'gold'],
-            'password_reset'    => ['Password Reset', 'edit', 'gold'],
-            'hwid_reset'        => ['HWID Reset', 'edit', 'gold'],
-            '2fa_enabled'       => ['2FA Enabled', 'edit', 'ok'],
-            '2fa_disabled'      => ['2FA Disabled', 'edit', 'warn'],
-            'passkey_added'     => ['Passkey Added', 'edit', 'ok'],
-            'passkey_removed'   => ['Passkey Removed', 'edit', 'warn'],
-            'sessions_revoked'  => ['Sessions Revoked', 'edit', 'warn'],
-            'api_token_rotated' => ['API Token Rotated', 'edit', 'gold'],
-        ];
-        $detail_labels = [
-            'portal_auth' => 'Web Portal',
-            'client_auth' => 'Desktop Client',
-        ];
-        foreach ($all_audits as $a):
-            $act_key = (string)$a['action'];
-            $meta = $action_labels[$act_key] ?? [ucwords(str_replace('_', ' ', $act_key)), in_array($act_key, $login_actions, true) ? 'login' : 'edit', 'gold'];
-            [$label, $cat, $tone] = $meta;
-            $tone_col = $tone === 'ok' ? 'var(--ok)' : ($tone === 'warn' ? 'var(--warn)' : 'var(--gold)');
-            $tone_bg  = $tone === 'ok' ? 'var(--ok-dim)' : ($tone === 'warn' ? 'var(--warn-dim)' : 'var(--gold-dim)');
-            $pill_cls = $tone === 'ok' ? 'pill-ok' : ($tone === 'warn' ? 'pill-warn' : 'pill-gold');
-            $raw_ip = (string)($a['ip'] ?? '');
-            $disp_ip = strlen($raw_ip) > 22 ? (substr($raw_ip, 0, 9) . '…' . substr($raw_ip, -8)) : $raw_ip;
-            $raw_detail = trim((string)($a['detail'] ?? ''));
-            $disp_detail = $detail_labels[$raw_detail] ?? str_replace(['=', '_'], [': ', ' '], $raw_detail);
-        ?>
-        <div class="nk-audit-row" data-cat="<?= $cat ?>">
-          <div class="nk-audit-ico" style="background:<?= $tone_bg ?>;color:<?= $tone_col ?>;">
-            <?php if ($cat === 'login'): ?>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-            <?php else: ?>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <?php endif; ?>
-          </div>
-          <div class="nk-audit-body">
-            <div class="nk-audit-top">
-              <div class="nk-audit-user">
-                <span class="nk-audit-name"><?= htmlspecialchars((string)($a['username'] ?? '-')) ?></span>
-                <span class="pill <?= $pill_cls ?>" style="padding:2px 9px;font-size:11px;font-weight:600;"><?= htmlspecialchars($label) ?></span>
-              </div>
-              <span class="nk-audit-time"><?= gmdate('M j, H:i', (int)$a['created_at']) ?> UTC</span>
-            </div>
-            <div class="nk-audit-meta">
-              <?php if ($raw_ip !== ''): ?>
-                <span class="nk-audit-chip" title="<?= htmlspecialchars($raw_ip) ?>">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                  <span><?= htmlspecialchars($disp_ip) ?></span>
+      <div class="nk-audit-wrap">
+        <table class="nk-audit-tbl" id="nkAuditList">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Event</th>
+              <th>Detail</th>
+              <th>IP Address</th>
+              <th style="text-align:right;">Time (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php
+            $action_labels = [
+                'web_login'         => ['Portal Login', 'login', 'ok'],
+                'web_login_2fa'     => ['2FA Login', 'login', 'ok'],
+                'web_login_passkey' => ['Passkey Login', 'login', 'ok'],
+                'login_ok'          => ['Client Login', 'login', 'ok'],
+                'login_fail'        => ['Failed Login', 'login', 'warn'],
+                'profile_update'    => ['Profile Updated', 'edit', 'gold'],
+                'password_change'   => ['Password Changed', 'edit', 'gold'],
+                'password_reset'    => ['Password Reset', 'edit', 'gold'],
+                'hwid_reset'        => ['HWID Reset', 'edit', 'gold'],
+                '2fa_enabled'       => ['2FA Enabled', 'edit', 'ok'],
+                '2fa_disabled'      => ['2FA Disabled', 'edit', 'warn'],
+                'passkey_added'     => ['Passkey Added', 'edit', 'ok'],
+                'passkey_removed'   => ['Passkey Removed', 'edit', 'warn'],
+                'sessions_revoked'  => ['Sessions Revoked', 'edit', 'warn'],
+                'api_token_rotated' => ['API Token Rotated', 'edit', 'gold'],
+            ];
+            $detail_labels = [
+                'portal_auth' => 'Web Portal',
+                'client_auth' => 'Desktop Client',
+            ];
+            foreach ($all_audits as $a):
+                $act_key = (string)$a['action'];
+                $meta = $action_labels[$act_key] ?? [ucwords(str_replace('_', ' ', $act_key)), in_array($act_key, $login_actions, true) ? 'login' : 'edit', 'gold'];
+                [$label, $cat, $tone] = $meta;
+                $tone_col = $tone === 'ok' ? 'var(--ok)' : ($tone === 'warn' ? 'var(--warn)' : 'var(--gold)');
+                $pill_cls = $tone === 'ok' ? 'pill-ok' : ($tone === 'warn' ? 'pill-warn' : 'pill-gold');
+                $raw_ip = (string)($a['ip'] ?? '');
+                $disp_ip = strlen($raw_ip) > 22 ? (substr($raw_ip, 0, 9) . '…' . substr($raw_ip, -8)) : $raw_ip;
+                $raw_detail = trim((string)($a['detail'] ?? ''));
+                $disp_detail = $detail_labels[$raw_detail] ?? str_replace(['=', '_'], [': ', ' '], $raw_detail);
+            ?>
+            <tr class="nk-audit-row" data-cat="<?= $cat ?>">
+              <td>
+                <span class="nk-audit-u">
+                  <span class="nk-audit-dot" style="background:<?= $tone_col ?>;"></span>
+                  <span><?= htmlspecialchars((string)($a['username'] ?? '-')) ?></span>
                 </span>
-              <?php endif; ?>
-              <?php if ($disp_detail !== ''): ?>
-                <span class="nk-audit-chip">
-                  <span><?= htmlspecialchars($disp_detail) ?></span>
-                </span>
-              <?php endif; ?>
-            </div>
-          </div>
-        </div>
-        <?php endforeach; ?>
+              </td>
+              <td><span class="pill <?= $pill_cls ?>" style="padding:2px 9px;font-size:11px;font-weight:600;"><?= htmlspecialchars($label) ?></span></td>
+              <td>
+                <?php if ($disp_detail !== ''): ?>
+                  <span class="nk-audit-src"><?= htmlspecialchars($disp_detail) ?></span>
+                <?php else: ?>
+                  <span style="color:var(--dim);">—</span>
+                <?php endif; ?>
+              </td>
+              <td class="nk-audit-ip" title="<?= htmlspecialchars($raw_ip) ?>"><?= $raw_ip !== '' ? htmlspecialchars($disp_ip) : '—' ?></td>
+              <td class="nk-audit-tm"><?= gmdate('M j, H:i', (int)$a['created_at']) ?></td>
+            </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
       </div>
       <script>
       (function(){
@@ -773,8 +773,8 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
           bar.querySelectorAll('button[data-af]').forEach(function(btn){
             btn.className='btn btn-sm'+(btn===b?'':' btn-outline');
           });
-          list.querySelectorAll('.nk-audit-row').forEach(function(row){
-            row.style.display=(f==='all'||row.getAttribute('data-cat')===f)?'flex':'none';
+          list.querySelectorAll('tbody tr.nk-audit-row').forEach(function(row){
+            row.style.display=(f==='all'||row.getAttribute('data-cat')===f)?'':'none';
           });
         });
       })();
