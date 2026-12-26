@@ -705,31 +705,6 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       <input type="hidden" name="bulk_op" id="nkBulkOpVal" value="">
       <input type="hidden" name="bulk_tier" id="nkBulkTierVal" value="">
 
-      <div id="nkBulkBar" class="nk-u-bulk">
-        <div class="nk-u-bulk-l">
-          <span id="nkSelCount" style="font-size:12px;font-weight:600;color:var(--gold);">0 selected</span>
-          <select id="nkBulkActionSel" aria-label="Bulk actions">
-            <option value="">Bulk action…</option>
-            <option value="reset_hwid">Reset HWID</option>
-            <option value="regen_key">New License Key</option>
-            <option value="suspend">Suspend</option>
-            <option value="activate">Activate</option>
-            <?php if ($actor_role !== 'reseller'): ?>
-            <option value="delete_user">Delete</option>
-            <?php endif; ?>
-          </select>
-          <button type="button" id="nkBulkApplyBtn" class="btn btn-outline btn-sm">Apply</button>
-          <select id="nkBulkTierSel" aria-label="Change tier">
-            <option value="">Set tier…</option>
-            <option value="Standard">Standard</option>
-            <option value="Pro">Pro</option>
-            <option value="Ultimate">Ultimate</option>
-            <option value="Enterprise">Enterprise</option>
-          </select>
-          <button type="button" id="nkBulkTierBtn" class="btn btn-outline btn-sm">Set</button>
-        </div>
-      </div>
-
       <div class="table-wrap">
         <table class="nk-u-tbl" id="nkUserTbl">
           <thead>
@@ -1140,21 +1115,13 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       });
     }
 
-    var selAll=document.getElementById('nkUserSelectAll'), bulkBar=document.getElementById('nkBulkBar'), selCnt=document.getElementById('nkSelCount');
-    function syncBulkBar(){
-      if(!tbl||!bulkBar)return;
-      var c=tbl.querySelectorAll('.nk-user-cb:checked').length;
-      bulkBar.classList.toggle('show', c>0);
-      if(selCnt) selCnt.textContent=c+' selected';
-    }
+    var selAll=document.getElementById('nkUserSelectAll');
     if(selAll&&tbl){
       selAll.addEventListener('change',function(){
         tbl.querySelectorAll('.nk-wp-row').forEach(function(r){
-          if(r.style.display!=='none'){ var cb=r.querySelector('.nk-user-cb'); if(cb) cb.checked=selAll.checked; }
+          if(r.style.display!=='none'){ var cb=r.querySelector('.nk-user-cb'); if(cb&&!cb.disabled) cb.checked=selAll.checked; }
         });
-        syncBulkBar();
       });
-      tbl.addEventListener('change',function(e){ if(e.target.classList.contains('nk-user-cb')) syncBulkBar(); });
     }
 
     var curView='all', searchEl=document.getElementById('nkUserSearch'), viewsBar=document.getElementById('nkUserViews'), userPag=null;
