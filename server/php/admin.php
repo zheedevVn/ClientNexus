@@ -598,18 +598,31 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       .nk-col-hide-sm { display: none; }
       .nk-u-sub { display: block; }
     }
-    .nk-modal-bg { position: fixed; inset: 0; z-index: 9998; background: rgba(4,7,14,0.72); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .nk-modal-bg { position: fixed; inset: 0; z-index: 9998; background: rgba(4,7,14,0.68); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .nk-modal-bg.open { display: flex; }
-    .nk-modal { width: 100%; max-width: 440px; background: #0e1424; border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); animation: nkFadeIn 0.16s ease-out; }
-    .nk-modal-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .nk-modal { width: 100%; max-width: 440px; background: rgba(15,21,37,0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 20px; box-shadow: 0 28px 70px rgba(0,0,0,0.65); animation: nkFadeIn 0.16s ease-out; }
+    .nk-modal-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
     .nk-modal-h h4 { margin: 0; font-size: 16px; }
-    .nk-modal-x { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border-soft); background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
-    .nk-modal-x:hover { color: var(--text); border-color: var(--border); }
-    .nk-modal-kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 12.5px; }
-    .nk-modal-kv:last-child { border-bottom: none; }
-    .nk-modal-kv span:first-child { color: var(--muted); }
-    .nk-modal-kv span:last-child { font-variant-numeric: tabular-nums; color: var(--text); text-align: right; overflow: hidden; text-overflow: ellipsis; max-width: 65%; }
-    .nk-modal-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .nk-modal-x { width: 32px; height: 32px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: var(--muted); cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: all 0.16s ease; }
+    .nk-modal-x:hover { color: var(--text); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+    .nk-ed-hero { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .nk-ed-av { width: 40px; height: 40px; border-radius: 12px; background: rgba(200,164,93,0.12); border: 1px solid rgba(200,164,93,0.3); color: var(--gold); font-size: 15px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; text-transform: uppercase; }
+    .nk-ed-sub { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+    .nk-ed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .nk-ed-tile { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 11px; padding: 9px 12px; min-width: 0; }
+    .nk-ed-tile.full { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .nk-ed-lbl { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 3px; }
+    .nk-ed-val { font-size: 12.5px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .nk-ed-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+    .nk-ed-form label { font-size: 11.5px; color: var(--muted); margin-bottom: 5px; display: block; }
+    .nk-ed-form select { height: 38px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); font-size: 13px; padding: 0 12px; }
+    .nk-ed-save { height: 38px; min-width: 86px; border-radius: 10px; font-size: 12.5px; font-weight: 600; }
+    .nk-modal-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .nk-ed-act { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.035); color: var(--text); transition: all 0.16s ease; }
+    .nk-ed-act:hover { border-color: rgba(200,164,93,0.45); background: rgba(200,164,93,0.08); }
+    .nk-ed-act svg { width: 14px; height: 14px; opacity: 0.85; flex-shrink: 0; }
+    .nk-ed-act.danger { border-color: rgba(239,68,68,0.28); background: rgba(239,68,68,0.08); color: #f87171; }
+    .nk-ed-act.danger:hover { border-color: rgba(239,68,68,0.55); background: rgba(239,68,68,0.16); }
   </style>
 
   <div class="nk-ra-head">
@@ -820,25 +833,46 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
   <div id="nkEditUserModal" class="nk-modal-bg" role="dialog" aria-modal="true" aria-labelledby="nkEditModalTitle">
     <div class="nk-modal">
       <div class="nk-modal-h">
-        <h4 id="nkEditModalTitle">Edit User: <span id="nkEdName" style="color:var(--gold);"></span></h4>
+        <div class="nk-ed-hero">
+          <div class="nk-ed-av" id="nkEdAv">U</div>
+          <div style="min-width:0;">
+            <h4 id="nkEditModalTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span id="nkEdName"></span></h4>
+            <div class="nk-ed-sub">
+              <span id="nkEdRole" style="color:var(--gold);font-weight:600;"></span>
+              <span>&middot;</span>
+              <span id="nkEdStatus" style="text-transform:capitalize;font-weight:600;"></span>
+            </div>
+          </div>
+        </div>
         <button type="button" class="nk-modal-x" data-close-modal="nkEditUserModal" aria-label="Close">&times;</button>
       </div>
 
-      <div style="margin-bottom:14px;">
-        <div class="nk-modal-kv"><span>Role</span><span id="nkEdRole" style="color:var(--gold);font-weight:600;"></span></div>
-        <div class="nk-modal-kv"><span>License Key</span><span id="nkEdKey" style="color:var(--gold);"></span></div>
-        <div class="nk-modal-kv"><span>Bound HWID</span><span id="nkEdHwid"></span></div>
-        <div class="nk-modal-kv"><span>Status</span><span id="nkEdStatus" style="text-transform:capitalize;"></span></div>
+      <div class="nk-ed-grid">
+        <div class="nk-ed-tile full">
+          <div style="min-width:0;">
+            <div class="nk-ed-lbl">License Key</div>
+            <div class="nk-ed-val mono" id="nkEdKey" style="color:var(--gold);"></div>
+          </div>
+          <button type="button" id="nkEdCopyKeyBtn" class="btn btn-outline btn-sm" style="height:28px;padding:0 10px;border-radius:8px;font-size:11.5px;flex-shrink:0;">Copy</button>
+        </div>
+        <div class="nk-ed-tile">
+          <div class="nk-ed-lbl">Bound HWID</div>
+          <div class="nk-ed-val mono" id="nkEdHwid"></div>
+        </div>
+        <div class="nk-ed-tile">
+          <div class="nk-ed-lbl">Current Tier</div>
+          <div class="nk-ed-val" id="nkEdTierBadge"></div>
+        </div>
       </div>
 
-      <form method="post" action="/client/admin/users/update" style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px;">
+      <form method="post" action="/client/admin/users/update" class="nk-ed-form">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
         <input type="hidden" name="form_action" value="admin_user_action">
         <input type="hidden" name="return_tab" value="users">
         <input type="hidden" name="target_uid" id="nkEdTierUid" value="">
         <input type="hidden" name="op" value="set_tier">
-        <div style="flex:1;">
-          <label style="margin-bottom:4px;">Subscription Tier</label>
+        <div>
+          <label>Subscription Tier</label>
           <select name="new_tier" id="nkEdTierSel">
             <option value="Standard">Standard</option>
             <option value="Pro">Pro</option>
@@ -846,25 +880,25 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             <option value="Enterprise">Enterprise</option>
           </select>
         </div>
-        <button type="submit" class="btn btn-sm" style="height:38px;">Save Tier</button>
+        <button type="submit" class="btn btn-sm nk-ed-save">Save Tier</button>
       </form>
 
       <?php if (count($assignable_roles) > 1): ?>
-      <form method="post" action="/client/admin/users/update" style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px;">
+      <form method="post" action="/client/admin/users/update" class="nk-ed-form">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
         <input type="hidden" name="form_action" value="admin_user_action">
         <input type="hidden" name="return_tab" value="users">
         <input type="hidden" name="target_uid" id="nkEdRoleUid" value="">
         <input type="hidden" name="op" value="set_role">
-        <div style="flex:1;">
-          <label style="margin-bottom:4px;">Account Role</label>
+        <div>
+          <label>Account Role</label>
           <select name="new_role" id="nkEdRoleSel">
             <?php foreach (array_reverse($assignable_roles) as $r_opt): ?>
             <option value="<?= htmlspecialchars($r_opt) ?>"><?= htmlspecialchars(nk_role_label($r_opt)) ?></option>
             <?php endforeach; ?>
           </select>
         </div>
-        <button type="submit" class="btn btn-outline btn-sm" style="height:38px;">Save Role</button>
+        <button type="submit" class="btn btn-outline btn-sm nk-ed-save">Save Role</button>
       </form>
       <?php endif; ?>
 
@@ -887,6 +921,20 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
 
     var addBtn=document.getElementById('nkOpenAddModal');
     if(addBtn) addBtn.addEventListener('click',function(){ openModal('nkAddUserModal'); });
+
+    var edCopyBtn=document.getElementById('nkEdCopyKeyBtn');
+    if(edCopyBtn){
+      edCopyBtn.addEventListener('click',function(){
+        var k=document.getElementById('nkEdKey').textContent||'';
+        if(k&&navigator.clipboard){
+          navigator.clipboard.writeText(k).then(function(){
+            edCopyBtn.textContent='Copied!';
+            edCopyBtn.style.color='var(--ok)';
+            setTimeout(function(){ edCopyBtn.textContent='Copy'; edCopyBtn.style.color=''; }, 1200);
+          });
+        }
+      });
+    }
 
     document.addEventListener('click',function(e){
       var cm=e.target.closest('[data-close-modal]');
@@ -925,11 +973,15 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         var totp=btn.getAttribute('data-totp')==='1';
         var isSelf=btn.getAttribute('data-self')==='1';
 
+        document.getElementById('nkEdAv').textContent=uname?uname.charAt(0).toUpperCase():'?';
         document.getElementById('nkEdName').textContent=uname;
         document.getElementById('nkEdRole').textContent=uroleLbl;
         document.getElementById('nkEdKey').textContent=key;
         document.getElementById('nkEdHwid').textContent=hwid;
-        document.getElementById('nkEdStatus').textContent=st;
+        document.getElementById('nkEdTierBadge').textContent=tier;
+        var stEl=document.getElementById('nkEdStatus');
+        stEl.textContent=st;
+        stEl.style.color=st==='active'?'var(--ok)':'var(--warn)';
         document.getElementById('nkEdTierUid').value=uid;
         document.getElementById('nkEdTierSel').value=tier;
         var roleUidEl=document.getElementById('nkEdRoleUid'), roleSelEl=document.getElementById('nkEdRoleSel');
@@ -937,12 +989,18 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         if(roleSelEl) roleSelEl.value=urole;
         document.getElementById('nkEdActUid').value=uid;
 
-        var html='<button type="button" class="btn btn-outline btn-sm" data-edop="reset_hwid">Reset HWID</button>'
-                +'<button type="button" class="btn btn-outline btn-sm" data-edop="regen_key">New License Key</button>';
-        if(totp) html+='<button type="button" class="btn btn-outline btn-sm" data-edop="reset_2fa">Reset 2FA</button>';
+        var icoHwid='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
+        var icoKey='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>';
+        var ico2fa='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+        var icoLock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+        var icoDel='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+
+        var html='<button type="button" class="nk-ed-act" data-edop="reset_hwid">'+icoHwid+'<span>Reset HWID</span></button>'
+                +'<button type="button" class="nk-ed-act" data-edop="regen_key">'+icoKey+'<span>New Key</span></button>';
+        if(totp) html+='<button type="button" class="nk-ed-act" style="grid-column:1/-1;" data-edop="reset_2fa">'+ico2fa+'<span>Reset 2FA</span></button>';
         if(!isSelf){
-          html+='<button type="button" class="btn btn-danger btn-sm" data-edop="toggle_status">'+(st==='active'?'Suspend User':'Activate User')+'</button>';
-          if(nkCanDelete) html+='<button type="button" class="btn btn-danger btn-sm" data-edop="delete_user">Delete User</button>';
+          html+='<button type="button" class="nk-ed-act danger" data-edop="toggle_status">'+icoLock+'<span>'+(st==='active'?'Suspend':'Activate')+'</span></button>';
+          if(nkCanDelete) html+='<button type="button" class="nk-ed-act danger" data-edop="delete_user">'+icoDel+'<span>Delete</span></button>';
         }
         edActBtns.innerHTML=html;
         openModal('nkEditUserModal');
