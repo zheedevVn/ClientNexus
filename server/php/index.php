@@ -477,50 +477,7 @@ nk_render_public_nav();
 
         <!-- From Uiverse.io by ayman-ashine - https://uiverse.io/ayman-ashine/giant-newt-7 -->
         <div class="nk-social-card">
-          <svg class="nk-sc-image" viewBox="0 0 220 220" width="200" height="200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Astronaut">
-            <defs>
-              <linearGradient id="nkSuitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#F8FAFC"/>
-                <stop offset="55%" stop-color="#CBD5E1"/>
-                <stop offset="100%" stop-color="#64748B"/>
-              </linearGradient>
-              <linearGradient id="nkVisorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FDE68A"/>
-                <stop offset="45%" stop-color="#C8A45D"/>
-                <stop offset="100%" stop-color="#312E81"/>
-              </linearGradient>
-              <linearGradient id="nkRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#AF40FF"/>
-                <stop offset="50%" stop-color="#5B42F3"/>
-                <stop offset="100%" stop-color="#00DDEB"/>
-              </linearGradient>
-            </defs>
-            <!-- Backpack / Jetpack -->
-            <rect x="64" y="92" width="92" height="68" rx="18" fill="#334155" stroke="url(#nkRimGrad)" stroke-width="2.5"/>
-            <!-- Left & Right Arms -->
-            <path d="M72 106 C46 112, 42 138, 56 146 C64 150, 74 142, 78 130" fill="url(#nkSuitGrad)" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M148 106 C174 102, 182 82, 170 72 C162 66, 152 74, 146 90" fill="url(#nkSuitGrad)" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- Legs -->
-            <rect x="80" y="150" width="22" height="38" rx="11" transform="rotate(8 91 169)" fill="url(#nkSuitGrad)" stroke="#1E293B" stroke-width="2.5"/>
-            <rect x="118" y="150" width="22" height="38" rx="11" transform="rotate(-10 129 169)" fill="url(#nkSuitGrad)" stroke="#1E293B" stroke-width="2.5"/>
-            <!-- Torso -->
-            <rect x="74" y="98" width="72" height="60" rx="22" fill="url(#nkSuitGrad)" stroke="#1E293B" stroke-width="2.5"/>
-            <!-- Chest Control Panel -->
-            <rect x="92" y="114" width="36" height="24" rx="6" fill="#0F172A" stroke="url(#nkRimGrad)" stroke-width="1.8"/>
-            <circle cx="101" cy="126" r="3" fill="#00DDEB"/>
-            <circle cx="110" cy="126" r="3" fill="#AF40FF"/>
-            <rect x="117" y="123" width="6" height="6" rx="1.5" fill="#FACC15"/>
-            <!-- Helmet -->
-            <circle cx="110" cy="68" r="38" fill="url(#nkSuitGrad)" stroke="url(#nkRimGrad)" stroke-width="3"/>
-            <!-- Visor -->
-            <rect x="84" y="48" width="52" height="36" rx="16" fill="url(#nkVisorGrad)" stroke="#0F172A" stroke-width="2.5"/>
-            <!-- Visor Highlight -->
-            <path d="M93 56 C100 52, 114 52, 122 56" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
-            <circle cx="127" cy="62" r="2.5" fill="#FFFFFF" opacity="0.8"/>
-            <!-- Antenna -->
-            <line x1="110" y1="30" x2="110" y2="18" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="110" cy="15" r="4" fill="#00DDEB"/>
-          </svg>
+          <img class="nk-sc-image" alt="Astronaut" src="/assets/astronaut.png" width="200" height="241" loading="lazy" />
           <div class="nk-sc-heading">We're on Social Media</div>
           <div class="nk-sc-icons">
             <a href="https://t.me/zheevipv1" target="_blank" rel="noopener" title="Telegram @zheevipv1" aria-label="Telegram">
