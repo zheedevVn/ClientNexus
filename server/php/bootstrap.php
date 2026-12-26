@@ -1289,6 +1289,77 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .nk-cookie-card { left: 12px; right: 12px; margin: 0 auto; width: calc(100vw - 24px); max-width: 360px; bottom: max(12px, env(safe-area-inset-bottom)); }
     .nk-cookie-card.has-tabbar { bottom: calc(66px + env(safe-area-inset-bottom)); }
   }
+  /* From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/afraid-falcon-17
+     MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) */
+  .nk-back-top {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9980;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(165deg, rgba(22, 32, 58, 0.85), rgba(10, 15, 30, 0.94));
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(200, 164, 93, 0.38);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 4px rgba(200, 164, 93, 0.16), 0 12px 28px rgba(0, 0, 0, 0.48);
+    cursor: pointer;
+    transition: width 0.3s ease, border-radius 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, opacity 0.25s ease, transform 0.25s ease;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(14px) scale(0.9);
+    pointer-events: none;
+  }
+  .nk-back-top.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .nk-back-top-icon {
+    width: 12px;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+  }
+  .nk-back-top-icon path {
+    fill: var(--gold-hov);
+    transition: fill 0.3s ease;
+  }
+  .nk-back-top:hover {
+    width: 140px;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--gold-hov), var(--gold));
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 0 0 4px rgba(200, 164, 93, 0.28), 0 14px 30px rgba(200, 164, 93, 0.3);
+    align-items: center;
+  }
+  .nk-back-top:hover .nk-back-top-icon {
+    transform: translateY(-220%);
+  }
+  .nk-back-top::before {
+    position: absolute;
+    bottom: -20px;
+    content: attr(data-label);
+    color: #0B0D11;
+    font-weight: 700;
+    font-size: 0px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: font-size 0.3s ease, opacity 0.3s ease, bottom 0.3s ease;
+  }
+  .nk-back-top:hover::before {
+    font-size: 13px;
+    opacity: 1;
+    bottom: unset;
+  }
+  @media (max-width: 860px) {
+    .nk-back-top { right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); }
+    .nk-back-top.has-tabbar { bottom: calc(68px + env(safe-area-inset-bottom)); }
+  }
   @media (max-width: 640px) {
     .nav-inner { padding: 10px 12px; gap: 8px; }
     .brand { font-size: 14.5px; gap: 7px; }
@@ -2391,6 +2462,33 @@ function nk_render_i18n_script(): void {
     card.classList.add('is-out');
     setTimeout(function(){ if(card.parentNode) card.remove(); }, 260);
   });
+})();
+/* From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/afraid-falcon-17
+   MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) */
+(function(){
+  var btn=document.createElement('button');
+  btn.type='button';
+  btn.className='nk-back-top'+(document.querySelector('.mob-tabbar')?' has-tabbar':'');
+  btn.setAttribute('aria-label','Back to Top');
+  function syncTopLabel(){
+    var isVi=(document.documentElement.lang==='vi');
+    var lbl=isVi?'Lên đầu trang':'Back to Top';
+    btn.setAttribute('data-label',lbl);
+    btn.setAttribute('aria-label',lbl);
+  }
+  syncTopLabel();
+  btn.innerHTML='<svg class="nk-back-top-icon" viewBox="0 0 384 512" aria-hidden="true"><path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2L329.4 246.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"></path></svg>';
+  document.body.appendChild(btn);
+  function onScroll(){
+    btn.classList.toggle('is-visible', (window.scrollY||document.documentElement.scrollTop||0) >= 260);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  btn.addEventListener('click',function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  var obs=new MutationObserver(syncTopLabel);
+  obs.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
 <?php
