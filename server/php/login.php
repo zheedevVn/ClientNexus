@@ -234,10 +234,17 @@ nk_render_public_nav();
     .nk-login-group input:focus,
     .nk-login-captcha input:focus {
       outline: none;
-      background: rgba(8, 12, 24, 0.56);
+      background: rgba(8, 12, 24, 0.58);
       box-shadow:
-        inset 0 0 0 1.5px rgba(200, 164, 93, 0.58),
-        0 0 0 3px rgba(200, 164, 93, 0.14);
+        rgba(140, 172, 240, 0.14) 0px -18px 20px 0px inset,
+        rgba(0, 0, 0, 0.25) 0px -36px 30px 0px inset,
+        0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .nk-login-group input:-webkit-autofill,
+    .nk-login-group input:-webkit-autofill:focus {
+      -webkit-text-fill-color: var(--text);
+      -webkit-box-shadow: 0 0 0 1000px rgba(14, 21, 40, 0.92) inset !important;
+      transition: background-color 5000s ease-in-out 0s;
     }
     .nk-login-group .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; }
     .nk-login-captcha { text-align: left; margin: 2px 0 16px; }
