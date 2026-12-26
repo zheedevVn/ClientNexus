@@ -596,7 +596,38 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     .nk-u-tbl tbody tr:last-child td { border-bottom: none; }
     .nk-u-tbl tbody tr.nk-wp-row { transition: background-color 0.16s ease; }
     .nk-u-tbl tbody tr.nk-wp-row:hover { background: rgba(255,255,255,0.03); }
-    .nk-u-cb { width: 15px; height: 15px; accent-color: var(--gold); cursor: pointer; margin: 0; }
+    /* From Uiverse.io by Shammy2002 - https://uiverse.io/Shammy2002/evil-shrimp-6
+       MIT License, Copyright (c) Shammy2002 (TOHIRZODA SH) */
+    .nk-glass-cb { display: inline-flex; align-items: center; justify-content: center; position: relative; cursor: pointer; font-size: 11px; user-select: none; -webkit-tap-highlight-color: transparent; vertical-align: middle; margin: 0; }
+    .nk-glass-cb input { position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0; margin: 0; }
+    .nk-glass-box {
+      position: relative; top: 0; left: 0; height: 1.6em; width: 1.6em; border-radius: 38%;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.5), inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nk-glass-cb:hover input:not(:checked):not(:disabled) ~ .nk-glass-box {
+      background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.4); transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15), 0 4px 8px rgba(0, 0, 0, 0.08), inset 0 1.5px 3px rgba(255, 255, 255, 0.7);
+    }
+    .nk-glass-cb input:checked ~ .nk-glass-box {
+      transform: scale(1.22);
+      background: linear-gradient(145deg, #004cff 0%, #0e34b3 50%, hsl(217, 100%, 25%) 100%);
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 81, 255, 0.45), 0 4px 10px rgba(0, 76, 255, 0), inset 0 2px 4px rgba(255, 255, 255, 0.6), inset 0 -2px 6px rgba(255, 255, 255, 0.35);
+    }
+    .nk-glass-box:after {
+      content: ""; position: absolute; left: 0.53em; top: 0.3em; width: 0.32em; height: 0.64em;
+      border: solid #ffffff; border-width: 0 0.16em 0.16em 0; border-radius: 2px;
+      transform: rotate(45deg) scale(0.3); opacity: 0;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .nk-glass-cb input:checked ~ .nk-glass-box:after { opacity: 1; transform: rotate(45deg) scale(1); }
+    .nk-glass-cb:active input:not(:disabled) ~ .nk-glass-box { transform: scale(0.92); transition: transform 0.15s ease-out; }
+    .nk-glass-cb input:disabled ~ .nk-glass-box { opacity: 0.3; cursor: not-allowed; }
     .nk-u-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .nk-u-av { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-soft); color: var(--nk-accent, var(--gold)); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; text-transform: uppercase; transition: border-color 0.16s ease; }
     .nk-u-tbl tbody tr.nk-wp-row:hover .nk-u-av { border-color: rgba(255,255,255,0.2); }
@@ -703,7 +734,12 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         <table class="nk-u-tbl" id="nkUserTbl">
           <thead>
             <tr>
-              <th style="width:28px;"><input type="checkbox" id="nkUserSelectAll" class="nk-u-cb" aria-label="Select all users"></th>
+              <th style="width:28px;">
+                <label class="nk-glass-cb" aria-label="Select all users">
+                  <input type="checkbox" id="nkUserSelectAll">
+                  <div class="nk-glass-box"></div>
+                </label>
+              </th>
               <th>User</th>
               <th class="nk-col-hide-sm">Role</th>
               <th class="nk-col-hide-sm">License Key</th>
@@ -739,7 +775,12 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
                 data-tier="<?= htmlspecialchars((string)$u['tier']) ?>"
                 data-role="<?= htmlspecialchars($urole) ?>"
                 data-q="<?= htmlspecialchars(strtolower($uname . ' ' . $u['license_key'] . ' ' . $u['tier'] . ' ' . $urole . ' ' . $urole_lbl)) ?>">
-              <td><input type="checkbox" name="bulk_uids[]" value="<?= $uid ?>" class="nk-u-cb nk-user-cb" <?= $can_manage ? '' : 'disabled' ?>></td>
+              <td>
+                <label class="nk-glass-cb">
+                  <input type="checkbox" name="bulk_uids[]" value="<?= $uid ?>" class="nk-user-cb" <?= $can_manage ? '' : 'disabled' ?>>
+                  <div class="nk-glass-box"></div>
+                </label>
+              </td>
               <td>
                 <div class="nk-u-cell">
                   <span class="nk-u-av" style="--nk-accent:<?= $role_col ?>;"><?= htmlspecialchars($initial) ?></span>
