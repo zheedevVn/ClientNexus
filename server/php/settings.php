@@ -616,20 +616,27 @@ nk_render_app_shell_start('settings:' . $sec, $headings[$sec], $payload_count);
   <form method="post" action="/client/user/settings/notifications">
     <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
     <input type="hidden" name="form_action" value="update_notifications">
-    <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--editor);border:1px solid var(--border);border-radius:10px;cursor:pointer;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--editor);border:1px solid var(--border);border-radius:10px;">
       <div>
         <div style="font-size:13.5px;color:var(--text);font-weight:600;">Email Login Alerts</div>
         <div style="font-size:12px;color:var(--muted);font-weight:400;">Notify when a new sign-in occurs from an unrecognized IP.</div>
       </div>
-      <input type="checkbox" name="notify_email_login" value="1" <?= !empty($current_user['notify_email_login']) ? 'checked' : '' ?> style="width:18px;height:18px;">
-    </label>
-    <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--editor);border:1px solid var(--border);border-radius:10px;cursor:pointer;margin-top:12px;">
+      <!-- From Uiverse.io by Shoh2008 - https://uiverse.io/Shoh2008/average-duck-41 -->
+      <div class="nk-tgl-wrap">
+        <input type="checkbox" id="nkSetEmailLogin" name="notify_email_login" value="1" class="nk-tgl nk-tgl-skewed" <?= !empty($current_user['notify_email_login']) ? 'checked' : '' ?>>
+        <label for="nkSetEmailLogin" data-tg-on="ON" data-tg-off="OFF" class="nk-tgl-btn"></label>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--editor);border:1px solid var(--border);border-radius:10px;margin-top:12px;">
       <div>
         <div style="font-size:13.5px;color:var(--text);font-weight:600;">Telegram / Order Updates</div>
         <div style="font-size:12px;color:var(--muted);font-weight:400;">Receive instant status updates for upgrade orders and license renewals.</div>
       </div>
-      <input type="checkbox" name="notify_telegram" value="1" <?= !empty($current_user['notify_telegram']) ? 'checked' : '' ?> style="width:18px;height:18px;">
-    </label>
+      <div class="nk-tgl-wrap">
+        <input type="checkbox" id="nkSetTgNotif" name="notify_telegram" value="1" class="nk-tgl nk-tgl-skewed" <?= !empty($current_user['notify_telegram']) ? 'checked' : '' ?>>
+        <label for="nkSetTgNotif" data-tg-on="ON" data-tg-off="OFF" class="nk-tgl-btn"></label>
+      </div>
+    </div>
     <button type="submit" class="btn" style="margin-top:18px;">Save Preferences</button>
   </form>
 </div>

@@ -800,7 +800,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
           <div style="display:grid;grid-template-columns:<?= count($assignable_roles) > 1 ? '1fr 1fr' : '1fr' ?>;gap:10px;">
             <div>
               <label>Tier</label>
-              <select name="a_tier">
+              <select name="a_tier" class="nk-select-dd">
                 <option value="Standard">Standard</option>
                 <option value="Pro">Pro</option>
                 <option value="Ultimate">Ultimate</option>
@@ -810,7 +810,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
             <?php if (count($assignable_roles) > 1): ?>
             <div>
               <label>Role</label>
-              <select name="a_role">
+              <select name="a_role" class="nk-select-dd">
                 <?php foreach (array_reverse($assignable_roles) as $r_opt): ?>
                 <option value="<?= htmlspecialchars($r_opt) ?>"><?= htmlspecialchars(nk_role_label($r_opt)) ?></option>
                 <?php endforeach; ?>
@@ -873,7 +873,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         <input type="hidden" name="op" value="set_tier">
         <div>
           <label>Subscription Tier</label>
-          <select name="new_tier" id="nkEdTierSel">
+          <select name="new_tier" id="nkEdTierSel" class="nk-select-dd">
             <option value="Standard">Standard</option>
             <option value="Pro">Pro</option>
             <option value="Ultimate">Ultimate</option>
@@ -892,7 +892,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         <input type="hidden" name="op" value="set_role">
         <div>
           <label>Account Role</label>
-          <select name="new_role" id="nkEdRoleSel">
+          <select name="new_role" id="nkEdRoleSel" class="nk-select-dd">
             <?php foreach (array_reverse($assignable_roles) as $r_opt): ?>
             <option value="<?= htmlspecialchars($r_opt) ?>"><?= htmlspecialchars(nk_role_label($r_opt)) ?></option>
             <?php endforeach; ?>
@@ -901,6 +901,18 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         <button type="submit" class="btn btn-outline btn-sm nk-ed-save">Save Role</button>
       </form>
       <?php endif; ?>
+
+      <div id="nkEdStatusRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-top:12px;border-radius:11px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);">
+        <div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--text);">Account Status</div>
+          <div id="nkEdStatusHint" style="font-size:11.5px;color:var(--muted);">Active accounts can sign in &amp; sync.</div>
+        </div>
+        <!-- From Uiverse.io by Shoh2008 - https://uiverse.io/Shoh2008/average-duck-41 -->
+        <div class="nk-tgl-wrap">
+          <input type="checkbox" id="nkEdStatusTgl" class="nk-tgl nk-tgl-skewed">
+          <label for="nkEdStatusTgl" data-tg-on="ON" data-tg-off="OFF" class="nk-tgl-btn"></label>
+        </div>
+      </div>
 
       <form id="nkEdActForm" method="post" action="/client/admin/users/update">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
@@ -947,6 +959,13 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
 
     var tbl=document.getElementById('nkUserTbl');
     var edActForm=document.getElementById('nkEdActForm'), edActOp=document.getElementById('nkEdActOp'), edActBtns=document.getElementById('nkEdActBtns');
+    var edStatusRow=document.getElementById('nkEdStatusRow'), edStatusTgl=document.getElementById('nkEdStatusTgl');
+    if(edStatusTgl&&edActForm){
+      edStatusTgl.addEventListener('change',function(){
+        edActOp.value='toggle_status';
+        edActForm.submit();
+      });
+    }
     if(tbl){
       tbl.addEventListener('click',function(e){
         var copyBtn=e.target.closest('.nk-key-copy');
@@ -983,24 +1002,28 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         stEl.textContent=st;
         stEl.style.color=st==='active'?'var(--ok)':'var(--warn)';
         document.getElementById('nkEdTierUid').value=uid;
-        document.getElementById('nkEdTierSel').value=tier;
+        var tierSelEl=document.getElementById('nkEdTierSel');
+        tierSelEl.value=tier;
+        if(window.nkSyncDropdown) window.nkSyncDropdown(tierSelEl);
         var roleUidEl=document.getElementById('nkEdRoleUid'), roleSelEl=document.getElementById('nkEdRoleSel');
         if(roleUidEl) roleUidEl.value=uid;
-        if(roleSelEl) roleSelEl.value=urole;
+        if(roleSelEl){ roleSelEl.value=urole; if(window.nkSyncDropdown) window.nkSyncDropdown(roleSelEl); }
         document.getElementById('nkEdActUid').value=uid;
+        if(edStatusRow&&edStatusTgl){
+          edStatusRow.style.display=isSelf?'none':'flex';
+          edStatusTgl.checked=(st==='active');
+        }
 
         var icoHwid='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
         var icoKey='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>';
         var ico2fa='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
-        var icoLock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
         var icoDel='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
 
         var html='<button type="button" class="nk-ed-act" data-edop="reset_hwid">'+icoHwid+'<span>Reset HWID</span></button>'
                 +'<button type="button" class="nk-ed-act" data-edop="regen_key">'+icoKey+'<span>New Key</span></button>';
-        if(totp) html+='<button type="button" class="nk-ed-act" style="grid-column:1/-1;" data-edop="reset_2fa">'+ico2fa+'<span>Reset 2FA</span></button>';
-        if(!isSelf){
-          html+='<button type="button" class="nk-ed-act danger" data-edop="toggle_status">'+icoLock+'<span>'+(st==='active'?'Suspend':'Activate')+'</span></button>';
-          if(nkCanDelete) html+='<button type="button" class="nk-ed-act danger" data-edop="delete_user">'+icoDel+'<span>Delete</span></button>';
+        if(totp) html+='<button type="button" class="nk-ed-act" data-edop="reset_2fa">'+ico2fa+'<span>Reset 2FA</span></button>';
+        if(!isSelf&&nkCanDelete){
+          html+='<button type="button" class="nk-ed-act danger" style="'+(totp?'':'grid-column:1/-1;')+'" data-edop="delete_user">'+icoDel+'<span>Delete User</span></button>';
         }
         edActBtns.innerHTML=html;
         openModal('nkEditUserModal');
@@ -1357,20 +1380,26 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       </div>
       <label>Global Announcement Banner (leave empty to hide)</label>
       <input type="text" name="announcement_text" placeholder="e.g. v1.0.1 is now live with improved multi-tab stability!" value="<?= htmlspecialchars(nk_get_setting('announcement_text')) ?>">
-      <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--editor);border:1px solid var(--border);border-radius:10px;cursor:pointer;margin-top:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--editor);border:1px solid var(--border);border-radius:10px;margin-top:16px;">
         <div>
           <div style="font-size:13.5px;color:var(--text);font-weight:600;">Allow New Account Registration</div>
           <div style="font-size:12px;color:var(--muted);font-weight:400;">Disable to pause new public signups while keeping existing users active.</div>
         </div>
-        <input type="checkbox" name="allow_register" value="1" <?= nk_get_setting('allow_register', '1') === '1' ? 'checked' : '' ?> style="width:18px;height:18px;">
-      </label>
-      <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--editor);border:1px solid rgba(196,91,91,0.4);border-radius:10px;cursor:pointer;margin-top:12px;">
+        <div class="nk-tgl-wrap">
+          <input type="checkbox" id="nkAdmAllowReg" name="allow_register" value="1" class="nk-tgl nk-tgl-skewed" <?= nk_get_setting('allow_register', '1') === '1' ? 'checked' : '' ?>>
+          <label for="nkAdmAllowReg" data-tg-on="ON" data-tg-off="OFF" class="nk-tgl-btn"></label>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--editor);border:1px solid rgba(196,91,91,0.4);border-radius:10px;margin-top:12px;">
         <div>
           <div style="font-size:13.5px;color:#F1A6A6;font-weight:600;">Maintenance Mode (503 Lock)</div>
           <div style="font-size:12px;color:var(--muted);font-weight:400;">Shows maintenance screen to all non-admin visitors. Admins can still access everything.</div>
         </div>
-        <input type="checkbox" name="maintenance_mode" value="1" <?= nk_get_setting('maintenance_mode', '0') === '1' ? 'checked' : '' ?> style="width:18px;height:18px;">
-      </label>
+        <div class="nk-tgl-wrap">
+          <input type="checkbox" id="nkAdmMaintMode" name="maintenance_mode" value="1" class="nk-tgl nk-tgl-skewed" <?= nk_get_setting('maintenance_mode', '0') === '1' ? 'checked' : '' ?>>
+          <label for="nkAdmMaintMode" data-tg-on="ON" data-tg-off="OFF" class="nk-tgl-btn"></label>
+        </div>
+      </div>
       <label>Maintenance Message</label>
       <textarea name="maintenance_message" style="min-height:80px;"><?= htmlspecialchars(nk_get_setting('maintenance_message')) ?></textarea>
       <button type="submit" class="btn" style="margin-top:16px;">Save Site Settings</button>
@@ -1463,18 +1492,27 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         <input type="text" name="tg_bot_token" placeholder="123456:ABC-DEF..." value="<?= htmlspecialchars(nk_get_setting('tg_bot_token')) ?>">
         <label>Admin Chat ID</label>
         <input type="text" name="tg_chat_id" placeholder="e.g. 7055636268" value="<?= htmlspecialchars(nk_get_setting('tg_chat_id')) ?>">
-        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--editor);border:1px solid var(--border);border-radius:8px;margin-top:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--editor);border:1px solid var(--border);border-radius:8px;margin-top:14px;">
           <span style="font-size:13px;color:var(--text);">Notify on New Registration</span>
-          <input type="checkbox" name="tg_notify_register" value="1" <?= nk_get_setting('tg_notify_register', '1') === '1' ? 'checked' : '' ?> style="width:18px;height:18px;">
-        </label>
-        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--editor);border:1px solid var(--border);border-radius:8px;margin-top:10px;">
+          <div class="nk-tgl-wrap">
+            <input type="checkbox" id="nkBotReg" name="tg_notify_register" value="1" class="nk-tgl nk-tgl-skewed" <?= nk_get_setting('tg_notify_register', '1') === '1' ? 'checked' : '' ?>>
+            <label for="nkBotReg" data-tg-on="ON" data-tg-off="OFF" class="nk-tgl-btn"></label>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--editor);border:1px solid var(--border);border-radius:8px;margin-top:10px;">
           <span style="font-size:13px;color:var(--text);">Notify on Upgrade Orders</span>
-          <input type="checkbox" name="tg_notify_order" value="1" <?= nk_get_setting('tg_notify_order', '1') === '1' ? 'checked' : '' ?> style="width:18px;height:18px;">
-        </label>
-        <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--editor);border:1px solid var(--border);border-radius:8px;margin-top:10px;">
+          <div class="nk-tgl-wrap">
+            <input type="checkbox" id="nkBotOrd" name="tg_notify_order" value="1" class="nk-tgl nk-tgl-skewed" <?= nk_get_setting('tg_notify_order', '1') === '1' ? 'checked' : '' ?>>
+            <label for="nkBotOrd" data-tg-on="ON" data-tg-off="OFF" class="nk-tgl-btn"></label>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--editor);border:1px solid var(--border);border-radius:8px;margin-top:10px;">
           <span style="font-size:13px;color:var(--text);">Notify on Admin / Portal Logins</span>
-          <input type="checkbox" name="tg_notify_login" value="1" <?= nk_get_setting('tg_notify_login', '0') === '1' ? 'checked' : '' ?> style="width:18px;height:18px;">
-        </label>
+          <div class="nk-tgl-wrap">
+            <input type="checkbox" id="nkBotLogin" name="tg_notify_login" value="1" class="nk-tgl nk-tgl-skewed" <?= nk_get_setting('tg_notify_login', '0') === '1' ? 'checked' : '' ?>>
+            <label for="nkBotLogin" data-tg-on="ON" data-tg-off="OFF" class="nk-tgl-btn"></label>
+          </div>
+        </div>
         <button type="submit" class="btn" style="margin-top:16px;width:100%;">Save Bot Configuration</button>
       </form>
     </div>
