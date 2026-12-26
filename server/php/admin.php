@@ -100,6 +100,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
             }
+            if (!empty($_POST['ajax'])) {
+                $new_st = '';
+                if ($target_id > 0 && $op !== 'delete_user') {
+                    $nst = $pdo->prepare('SELECT status FROM users WHERE id = ? LIMIT 1');
+                    $nst->execute([$target_id]);
+                    $new_st = (string)($nst->fetchColumn() ?: '');
+                }
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['ok' => $err === '', 'msg' => $err !== '' ? $err : $msg, 'status' => $new_st]);
+                exit;
+            }
         } elseif ($act === 'admin_bulk_user_action') {
             $tab = 'users';
             $uids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['bulk_uids'] ?? [])), static fn($id) => $id > 0)));
@@ -962,8 +973,44 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     var edStatusRow=document.getElementById('nkEdStatusRow'), edStatusTgl=document.getElementById('nkEdStatusTgl');
     if(edStatusTgl&&edActForm){
       edStatusTgl.addEventListener('change',function(){
-        edActOp.value='toggle_status';
-        edActForm.submit();
+        var targetUid=document.getElementById('nkEdActUid').value||'';
+        if(!targetUid)return;
+        edStatusTgl.disabled=true;
+        var fd=new FormData(edActForm);
+        fd.set('op','toggle_status');
+        fd.set('ajax','1');
+        fetch('/client/admin/users/update',{method:'POST',body:fd,credentials:'same-origin'})
+          .then(function(r){ return r.json(); })
+          .then(function(res){
+            edStatusTgl.disabled=false;
+            if(res&&res.ok){
+              var st=res.status||(edStatusTgl.checked?'active':'suspended');
+              edStatusTgl.checked=(st==='active');
+              var stEl=document.getElementById('nkEdStatus');
+              if(stEl){ stEl.textContent=st; stEl.style.color=(st==='active'?'var(--ok)':'var(--warn)'); }
+              if(tbl){
+                var rowBtn=tbl.querySelector('.nk-edit-user-btn[data-uid="'+targetUid+'"]');
+                if(rowBtn){
+                  rowBtn.setAttribute('data-status', st);
+                  var row=rowBtn.closest('tr');
+                  if(row){
+                    row.setAttribute('data-status', st);
+                    var cellSt=row.querySelector('.nk-u-st');
+                    if(cellSt){ cellSt.textContent=st; cellSt.style.color=(st==='active'?'var(--ok)':'var(--warn)'); }
+                  }
+                }
+              }
+              if(window.nkToast) window.nkToast(res.msg||'Account status updated.', true);
+            } else {
+              edStatusTgl.checked=!edStatusTgl.checked;
+              if(window.nkToast) window.nkToast((res&&res.msg)||'Failed to update status.', false);
+            }
+          })
+          .catch(function(){
+            edStatusTgl.disabled=false;
+            edStatusTgl.checked=!edStatusTgl.checked;
+            if(window.nkToast) window.nkToast('Network error while updating status.', false);
+          });
       });
     }
     if(tbl){
