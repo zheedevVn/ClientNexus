@@ -684,15 +684,16 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nav-links a { transition: color 0.15s ease; }
   .nav-links a:hover { color: var(--text); }
   .nav-actions { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .nav-toggle { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; flex-shrink: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
-  .nav-toggle:active { transform: scale(0.95); }
+  .nav-toggle { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 6px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.068); color: rgba(255, 255, 255, 0.85); cursor: pointer; flex-shrink: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .nav-toggle:hover { color: #fff; border-color: rgba(255, 255, 255, 0.623); background: linear-gradient(to bottom, rgba(255, 255, 255, 0.144), rgba(255, 255, 255, 0.247), rgba(255, 255, 255, 0.39)); box-shadow: 0 3px rgba(255, 255, 255, 0.58); transform: translateY(-3px); }
+  .nav-toggle:active { transform: translateY(2px); box-shadow: none; }
   @keyframes nkDrawerIn { from { opacity: 0; transform: translateY(-8px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
   .nav-drawer { display: none; position: fixed; top: 64px; left: 12px; right: 12px; z-index: 60; border-radius: 14px; border: 1px solid rgba(140, 172, 240, 0.22); background: linear-gradient(165deg, rgba(22, 32, 58, 0.56), rgba(11, 16, 32, 0.68)); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); padding: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 24px 56px rgba(4, 8, 20, 0.55); }
   .nav-drawer.open { display: grid; gap: 12px; animation: nkDrawerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
   .nav-drawer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .nav-drawer-item { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.09); background: rgba(255, 255, 255, 0.045); font-size: 13px; color: var(--text); font-weight: 500; touch-action: manipulation; transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
-  .nav-drawer-item:active { transform: scale(0.97); }
-  .nav-drawer-item:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(200,164,93,0.42); }
+  .nav-drawer-item { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 6px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.068); font-size: 13px; color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 18px rgba(255, 255, 255, 0.32); font-weight: 600; touch-action: manipulation; transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .nav-drawer-item:hover { color: #fff; border-color: rgba(255, 255, 255, 0.623); background: linear-gradient(to bottom, rgba(255, 255, 255, 0.144), rgba(255, 255, 255, 0.247), rgba(255, 255, 255, 0.39)); box-shadow: 0 4px rgba(255, 255, 255, 0.58); transform: translateY(-4px); }
+  .nav-drawer-item:active { transform: translateY(2px); box-shadow: none; }
   .nav-drawer-item svg { width: 15px; height: 15px; stroke: var(--gold); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
   .nav-drawer-item.full { grid-column: 1 / -1; }
   .nav-drawer-cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
