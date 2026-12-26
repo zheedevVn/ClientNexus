@@ -185,11 +185,12 @@ nk_render_public_nav();
   <style>
     /* From Uiverse.io by Cksunandh - https://uiverse.io/Cksunandh/splendid-bat-80
        MIT License, Copyright (c) Cksunandh (Sunandh ck), Cksunandh (Sunandh ck) */
-    .nk-login-wrap { width: 100%; max-width: 540px; margin: 16px auto 40px; padding: 0 18px; }
+    .nk-login-wrap { width: 100%; max-width: 500px; margin: 18px auto 36px; padding: 0 16px; }
     .nk-login-container {
       background: linear-gradient(165deg, rgba(24, 34, 60, 0.56), rgba(12, 18, 36, 0.72));
       backdrop-filter: blur(22px) saturate(150%);
       -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: none;
       border-radius: 16px;
       box-shadow:
         rgba(255, 255, 255, 0.05) 0px -23px 25px 0px inset,
@@ -200,23 +201,24 @@ nk_render_public_nav();
         rgba(0, 0, 0, 0.18) 0px 8px 4px,
         rgba(0, 0, 0, 0.22) 0px 16px 8px,
         rgba(0, 0, 0, 0.26) 0px 32px 16px;
-      padding: 34px 40px;
-      max-width: 500px;
+      padding: 32px 36px;
+      max-width: 468px;
       width: 100%;
       text-align: center;
       margin: 0 auto;
     }
     .nk-login-logo { display: flex; justify-content: center; margin-bottom: 4px; }
-    .nk-login-logo svg { width: 48px; height: 48px; }
+    .nk-login-logo svg { width: 46px; height: 46px; }
     .nk-login-form { display: flex; flex-direction: column; }
-    .nk-login-heading { color: #ffffff; font-weight: 600; font-size: 34px; margin: 8px 0 6px; letter-spacing: -0.5px; }
-    .nk-login-sub { color: var(--muted); font-weight: 400; font-size: 14.5px; margin: 0 0 24px; }
-    .nk-login-group { position: relative; margin-bottom: 16px; text-align: left; }
-    .nk-login-group input {
-      background: rgba(8, 12, 24, 0.35);
-      border: 1px solid rgba(140, 172, 240, 0.18);
-      padding: 14px 18px;
-      font-size: 15px;
+    .nk-login-heading { color: #ffffff; font-weight: 600; font-size: 32px; margin: 6px 0 4px; letter-spacing: -0.5px; }
+    .nk-login-sub { color: var(--muted); font-weight: 400; font-size: 14px; margin: 0 0 20px; }
+    .nk-login-group { position: relative; margin-bottom: 12px; text-align: left; }
+    .nk-login-group input,
+    .nk-login-captcha input {
+      background: rgba(8, 12, 24, 0.42);
+      border: none !important;
+      padding: 13px 16px;
+      font-size: 14.5px;
       border-radius: 10px;
       color: var(--text);
       width: 100%;
@@ -224,23 +226,31 @@ nk_render_public_nav();
         rgba(140, 172, 240, 0.08) 0px -18px 20px 0px inset,
         rgba(0, 0, 0, 0.25) 0px -36px 30px 0px inset,
         rgba(0, 0, 0, 0.14) 0px 4px 8px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: box-shadow 0.2s ease, background 0.2s ease;
     }
-    .nk-login-group.has-toggle input { padding-right: 46px; }
-    .nk-login-group input::placeholder { color: rgba(180, 194, 224, 0.55); }
-    .nk-login-group input:focus {
-      border-color: var(--gold);
+    .nk-login-group.has-toggle input { padding-right: 44px; }
+    .nk-login-group input::placeholder,
+    .nk-login-captcha input::placeholder { color: rgba(180, 194, 224, 0.55); }
+    .nk-login-group input:focus,
+    .nk-login-captcha input:focus {
       outline: none;
+      background: rgba(8, 12, 24, 0.56);
       box-shadow:
-        rgba(200, 164, 93, 0.12) 0px -18px 20px 0px inset,
-        0 0 0 3px rgba(200, 164, 93, 0.16);
+        inset 0 0 0 1.5px rgba(200, 164, 93, 0.58),
+        0 0 0 3px rgba(200, 164, 93, 0.14);
     }
     .nk-login-group .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; }
-    .nk-login-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 6px; }
+    .nk-login-captcha { text-align: left; margin: 2px 0 16px; }
+    .nk-login-captcha > div { margin-top: 0 !important; }
+    .nk-login-captcha label { margin: 0 0 6px !important; font-size: 12px; color: var(--muted); font-weight: 600; display: block; }
+    .nk-login-captcha img { height: 46px !important; width: 142px !important; border: none !important; border-radius: 10px !important; }
+    .nk-login-captcha input { height: 46px; }
+    .nk-login-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 2px; }
+    .nk-login-actions.single { grid-template-columns: minmax(0, 1fr); }
     .nk-login-container .btn {
-      width: auto;
-      padding: 11px 24px;
-      border-radius: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
       background: linear-gradient(135deg, var(--gold-hov), var(--gold));
       color: #0B0D11;
       font-weight: 700;
@@ -257,29 +267,30 @@ nk_render_public_nav();
       transform: translateY(-2px);
     }
     .nk-login-container .btn.btn-outline {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       font-weight: 600;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: none;
       box-shadow: none;
     }
     .nk-login-container .btn.btn-outline:hover {
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.15);
+      border-color: transparent;
       filter: none;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
       transform: translateY(-2px);
     }
     .nk-login-container .btn:active { transform: translateY(1px); box-shadow: none; }
-    .nk-login-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 22px; color: var(--muted); font-size: 14px; font-weight: 400; }
+    .nk-login-bottom { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 18px; color: var(--muted); font-size: 13.5px; font-weight: 400; }
     .nk-login-bottom p { margin: 0; }
     .nk-login-bottom a { color: var(--gold); text-decoration: none; font-weight: 600; transition: color 0.2s ease; }
     .nk-login-bottom a:hover { color: var(--gold-hov); text-decoration: underline; }
-    @media (max-width: 560px) {
-      .nk-login-container { padding: 28px 20px; }
-      .nk-login-heading { font-size: 28px; }
-      .nk-login-logo svg { width: 42px; height: 42px; }
+    @media (max-width: 500px) {
+      .nk-login-container { padding: 26px 18px; }
+      .nk-login-heading { font-size: 26px; }
+      .nk-login-logo svg { width: 40px; height: 40px; }
+      .nk-login-actions { grid-template-columns: 1fr; }
     }
   </style>
   <div class="nk-login-wrap">
@@ -295,7 +306,7 @@ nk_render_public_nav();
         <div class="nk-login-group">
           <input id="nkTotp" type="text" name="totp_code" maxlength="16" placeholder="000000" autocomplete="one-time-code" style="letter-spacing:2px;font-family:JetBrains Mono,monospace;text-align:center;" required autofocus>
         </div>
-        <div class="nk-login-actions">
+        <div class="nk-login-actions single">
           <button type="submit" class="btn">Verify &amp; Sign In</button>
         </div>
       </form>
@@ -316,7 +327,7 @@ nk_render_public_nav();
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
-        <div style="text-align:left;margin-bottom:14px;">
+        <div class="nk-login-captcha">
           <?= nk_captcha_html() ?>
         </div>
         <div class="nk-login-actions">
