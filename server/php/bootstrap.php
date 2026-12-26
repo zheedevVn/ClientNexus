@@ -2026,7 +2026,19 @@ function nk_render_i18n_script(): void {
     "Server Payloads":"Payload trên Server",
     "Global Audit":"Nhật ký toàn hệ thống",
     "Client Dashboard":"Bảng điều khiển người dùng",
-    "Administrator":"Quản trị viên"
+    "Administrator":"Quản trị viên",
+    "Direct Support & Profile":"Hỗ trợ trực tiếp & Hồ sơ",
+    "Connect with Founder":"Kết nối với Founder",
+    "Need license activation, reseller onboarding, or direct technical support? Reach out anytime through the verified channels below.":"Cần kích hoạt license, đăng ký đại lý hoặc hỗ trợ kỹ thuật trực tiếp? Liên hệ bất cứ lúc nào qua các kênh xác thực bên dưới.",
+    "Your privacy is important to us":"Quyền riêng tư của bạn rất quan trọng",
+    "We process your personal information to measure and improve our sites and services, to assist our campaigns and to provide personalised content.":"Chúng tôi xử lý cookie để đo lường và cải thiện trang web, dịch vụ và mang lại trải nghiệm cá nhân hóa trên NexusKing.",
+    "For more information see our":"Xem thêm tại",
+    "Privacy Policy":"Chính sách Bảo mật",
+    "More Options":"Tùy chọn khác",
+    "Accept":"Chấp nhận",
+    "Save":"Lưu",
+    "Essential & Security":"Cookie thiết yếu & Bảo mật",
+    "Language & UI Preferences":"Ngôn ngữ & Giao diện"
   };
   var BLOCK_VI={
     "Register on the portal to receive your unique NK-XXXX license key. Your first client login locks safely to your machine HWID.":"Đăng ký trên web để nhận mã <span class=\"mono\">NK-XXXX</span> riêng. Lần đăng nhập đầu tiên sẽ tự khóa an toàn theo HWID máy của bạn.",
@@ -2333,7 +2345,6 @@ function nk_render_i18n_script(): void {
   card.setAttribute('aria-label','Cookie Notice');
   /* From Uiverse.io by ilkhoeri - https://uiverse.io/ilkhoeri/thin-bobcat-83
      MIT License, Copyright (c) ilkhoeri (ilkhoeri) */
-  var isVi=(document.documentElement.lang==='vi');
   card.innerHTML=''
     +'<div class="nk-cookie-inner">'
     +  '<span class="nk-cookie-svg-wrap" aria-hidden="true">'
@@ -2349,16 +2360,17 @@ function nk_render_i18n_script(): void {
     +      '<path fill="#644647" d="M33.129 29.18l-2.803 1.065a.953.953 0 00-.053 1.764.957.957 0 00.73.022l2.803-1.065a.953.953 0 00-.677-1.783v-.003zm24.373-3.628l-2.167.823a.956.956 0 00-.054 1.764.954.954 0 00.73.021l2.169-.823a.954.954 0 10-.678-1.784v-.001z"></path>'
     +    '</svg>'
     +  '</span>'
-    +  '<h5 class="nk-cookie-heading">'+(isVi?'Quyền riêng tư của bạn rất quan trọng':'Your privacy is important to us')+'</h5>'
-    +  '<p class="nk-cookie-desc">'+(isVi?'Chúng tôi xử lý cookie để đo lường và cải thiện trang web, dịch vụ và mang lại trải nghiệm cá nhân hóa trên NexusKing.<br>Xem thêm tại <a href="/#faq">Chính sách Bảo mật</a>':'We process your personal information to measure and improve our sites and services, to assist our campaigns and to provide personalised content.<br>For more information see our <a href="/#faq">Privacy Policy</a>')+'</p>'
+    +  '<h5 class="nk-cookie-heading">Your privacy is important to us</h5>'
+    +  '<p class="nk-cookie-desc">We process your personal information to measure and improve our sites and services, to assist our campaigns and to provide personalised content.<br>For more information see our <a href="/#faq">Privacy Policy</a></p>'
     +  '<div class="nk-cookie-prefs" id="nkCookiePrefs">'
-    +    '<label class="nk-cookie-opt"><span>'+(isVi?'Cookie thiết yếu &amp; Bảo mật':'Essential &amp; Security')+'</span><input type="checkbox" checked disabled></label>'
-    +    '<label class="nk-cookie-opt"><span>'+(isVi?'Ngôn ngữ &amp; Giao diện':'Language &amp; UI Preferences')+'</span><input type="checkbox" id="nkCookiePrefUi" checked></label>'
+    +    '<label class="nk-cookie-opt"><span>Essential &amp; Security</span><input type="checkbox" checked disabled></label>'
+    +    '<label class="nk-cookie-opt"><span>Language &amp; UI Preferences</span><input type="checkbox" id="nkCookiePrefUi" checked></label>'
     +  '</div>'
-    +  '<button type="button" class="nk-cookie-pref" id="nkCookiePrefBtn">'+(isVi?'Tùy chọn khác':'More Options')+'</button>'
-    +  '<button type="button" class="nk-cookie-accept" id="nkCookieAcceptBtn">'+(isVi?'Chấp nhận':'Accept')+'</button>'
+    +  '<button type="button" class="nk-cookie-pref" id="nkCookiePrefBtn">More Options</button>'
+    +  '<button type="button" class="nk-cookie-accept" id="nkCookieAcceptBtn">Accept</button>'
     +'</div>';
   document.body.appendChild(card);
+  if(window.nkApplyLang) window.nkApplyLang();
   var prefs=card.querySelector('#nkCookiePrefs');
   var prefBtn=card.querySelector('#nkCookiePrefBtn');
   var accBtn=card.querySelector('#nkCookieAcceptBtn');
