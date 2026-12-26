@@ -1296,20 +1296,20 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     right: 20px;
     bottom: 20px;
     z-index: 9980;
-    width: 50px;
-    height: 50px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
-    background: linear-gradient(165deg, rgba(22, 32, 58, 0.85), rgba(10, 15, 30, 0.94));
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    border: 1px solid rgba(200, 164, 93, 0.38);
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: none;
     font-weight: 600;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 0 4px rgba(200, 164, 93, 0.16), 0 12px 28px rgba(0, 0, 0, 0.48);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     cursor: pointer;
-    transition: width 0.3s ease, border-radius 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, opacity 0.25s ease, transform 0.25s ease;
+    transition: width 0.3s ease, border-radius 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, opacity 0.25s ease, transform 0.25s ease;
     overflow: hidden;
     opacity: 0;
     transform: translateY(14px) scale(0.9);
@@ -1332,9 +1332,8 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-back-top:hover {
     width: 140px;
     border-radius: 50px;
-    background: linear-gradient(135deg, var(--gold-hov), var(--gold));
-    border-color: rgba(255, 255, 255, 0.4);
-    box-shadow: 0 0 0 4px rgba(200, 164, 93, 0.28), 0 14px 30px rgba(200, 164, 93, 0.3);
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.24), rgba(200, 164, 93, 0.28));
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.38);
     align-items: center;
   }
   .nk-back-top:hover .nk-back-top-icon {
@@ -1344,10 +1343,11 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     position: absolute;
     bottom: -20px;
     content: attr(data-label);
-    color: #0B0D11;
-    font-weight: 700;
+    color: #ffffff;
+    font-weight: 600;
     font-size: 0px;
     white-space: nowrap;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
     opacity: 0;
     transition: font-size 0.3s ease, opacity 0.3s ease, bottom 0.3s ease;
   }
