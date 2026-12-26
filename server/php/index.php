@@ -337,6 +337,7 @@ nk_render_public_nav();
         }
         .nk-contact-list { display: grid; gap: 8px; margin-top: 18px; max-width: 440px; }
         .nk-contact-row {
+          position: relative;
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -355,6 +356,7 @@ nk_render_public_nav();
           box-shadow: 0 4px rgba(255, 255, 255, 0.52);
           transform: translateY(-4px);
         }
+        .nk-contact-row:hover::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -8px; background: transparent; }
         .nk-contact-row:active { transform: translateY(2px); box-shadow: none; }
         .nk-contact-k { color: rgba(255, 255, 255, 0.78); font-weight: 500; }
         .nk-contact-v { color: var(--gold); font-weight: 600; font-family: "JetBrains Mono", monospace; font-size: 12.5px; }
@@ -447,6 +449,7 @@ nk_render_public_nav();
           gap: 8px;
         }
         .nk-social-card .nk-sc-icons a {
+          position: relative;
           display: flex;
           flex-grow: 1;
           align-items: center;
@@ -466,6 +469,7 @@ nk_render_public_nav();
           box-shadow: 0 4px rgba(255, 255, 255, 0.623);
           transform: translateY(-4px);
         }
+        .nk-social-card .nk-sc-icons a:hover::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -8px; background: transparent; }
         .nk-social-card .nk-sc-icons a:active {
           transform: translateY(2px);
           box-shadow: none;

@@ -698,8 +698,9 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nav-drawer-item.full { grid-column: 1 / -1; }
   .nav-drawer-cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
   /* Global 3D Glass Button System (adapted from Uiverse.io by cybrejon - https://uiverse.io/cybrejon/old-termite-43) */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 6px; border: 1px solid transparent; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1); background: rgba(255, 255, 255, 0.068); color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 20px rgba(255, 255, 255, 0.35); text-decoration: none; }
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 6px; border: 1px solid transparent; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1); background: rgba(255, 255, 255, 0.068); color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 20px rgba(255, 255, 255, 0.35); text-decoration: none; }
   .btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.623); background: linear-gradient(to bottom, rgba(255, 255, 255, 0.144), rgba(255, 255, 255, 0.247), rgba(255, 255, 255, 0.39)); box-shadow: 0 5px rgba(255, 255, 255, 0.623); transform: translateY(-5px); }
+  .btn:hover::after, .nk-uiverse-dl:hover::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -8px; background: transparent; }
   .btn:active { transform: translateY(2px); box-shadow: none; }
   .btn-outline { background: rgba(255, 255, 255, 0.068); color: rgba(255, 255, 255, 0.78); border-color: transparent; }
   .btn-outline:hover { color: #fff; border-color: rgba(255, 255, 255, 0.623); background: linear-gradient(to bottom, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.34)); box-shadow: 0 5px rgba(255, 255, 255, 0.58); transform: translateY(-5px); }
@@ -711,6 +712,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   /* From Uiverse.io by cybrejon - https://uiverse.io/cybrejon/old-termite-43
      MIT License, Copyright (c) cybrejon (aocosmic) */
   .nk-uiverse-dl {
+    position: relative;
     color: rgba(255, 255, 255, 0.692);
     padding: 10px 15px;
     display: inline-flex;
@@ -718,7 +720,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     align-items: center;
     text-shadow: 0 0 20px rgba(255, 255, 255, 0.397);
     background: rgba(255, 255, 255, 0.068);
-    overflow: hidden;
+    overflow: visible;
     font-size: 0.9rem;
     font-weight: 600;
     gap: 8px;
@@ -888,8 +890,9 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .sec-sub { color: var(--muted); font-size: 14.5px; margin: 0; max-width: 600px; line-height: 1.6; }
   .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; }
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
-  .card { position: relative; min-width: 0; contain: layout style; background: linear-gradient(165deg, rgba(24, 34, 60, 0.42), rgba(13, 19, 36, 0.54)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(140, 172, 240, 0.16); border-radius: 12px; padding: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 12px 32px rgba(4,8,20,0.32); transition: border-color 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease; }
+  .card { position: relative; min-width: 0; contain: layout style; background: linear-gradient(165deg, rgba(24, 34, 60, 0.42), rgba(13, 19, 36, 0.54)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(140, 172, 240, 0.16); border-radius: 12px; padding: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 12px 32px rgba(4,8,20,0.32); transform: translateZ(0); backface-visibility: hidden; will-change: transform; transition: border-color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, box-shadow 0.28s ease; }
   .card:hover { border-color: rgba(200,164,93,0.48); transform: translateY(-4px); background: linear-gradient(165deg, rgba(28, 40, 70, 0.52), rgba(15, 22, 42, 0.62)); }
+  .card:hover::after { content: ""; position: absolute; left: -6px; right: -6px; top: -6px; bottom: -10px; background: transparent; z-index: -1; }
   .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: #F5F8FF; }
   .card p { font-size: 13.5px; color: var(--muted); line-height: 1.58; }
   .card-icon { width: 40px; height: 40px; border-radius: 9px; margin-bottom: 14px; background: linear-gradient(135deg, rgba(200,164,93,0.2), rgba(200,164,93,0.05)); border: 1px solid rgba(200,164,93,0.38); color: var(--gold); display: grid; place-items: center; flex-shrink: 0; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease; }
@@ -905,8 +908,8 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .step-num { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
   /* From Uiverse.io by mrhyddenn - https://uiverse.io/mrhyddenn/massive-earwig-94
      MIT License, Copyright (c) mrhyddenn */
-  .price-card { display: flex; flex-direction: column; justify-content: space-between; border-radius: 18px; overflow: visible; box-shadow: 0 22px 46px rgba(0,0,0,0.45); transition: all 0.3s ease; }
-  .price-card:hover { transform: scale(0.975); }
+  .price-card { display: flex; flex-direction: column; justify-content: space-between; border-radius: 18px; overflow: visible; box-shadow: 0 22px 46px rgba(0,0,0,0.45); }
+  .price-card:hover { transform: translateY(-4px); box-shadow: 0 26px 56px rgba(0,0,0,0.56); }
   .price-card.featured { border-color: rgba(255,177,68,0.52); background: linear-gradient(170deg, rgba(255,177,68,0.12) 0%, rgba(16, 23, 42, 0.72) 100%); }
   .nk-plan-ribbon { position: absolute; overflow: hidden; width: 136px; height: 136px; top: -9px; left: -9px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2; }
   .nk-plan-ribbon::before { content: attr(data-ribbon); position: absolute; width: 150%; height: 34px; background-image: linear-gradient(45deg, #3b4661 0%, #5b6a8c 51%, #3b4661 100%); transform: rotate(-45deg) translateY(-18px); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; box-shadow: 0 5px 10px rgba(0,0,0,0.28); }
@@ -1280,6 +1283,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-cookie-pref:hover { color: var(--text); text-decoration: underline; }
   .nk-cookie-accept { position: absolute; right: 1.5rem; bottom: 1.35rem; display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1.75rem; width: max-content; white-space: nowrap; font-size: 0.85rem; line-height: 1.25rem; font-weight: 600; border-radius: 6px; border: 1px solid transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1); background: rgba(255, 255, 255, 0.068); color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 20px rgba(255, 255, 255, 0.35); }
   .nk-cookie-accept:hover { color: #fff; border-color: rgba(255, 255, 255, 0.623); background: linear-gradient(to bottom, rgba(255, 255, 255, 0.144), rgba(255, 255, 255, 0.247), rgba(255, 255, 255, 0.39)); box-shadow: 0 5px rgba(255, 255, 255, 0.623); transform: translateY(-5px); }
+  .nk-cookie-accept:hover::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -8px; background: transparent; }
   .nk-cookie-accept:active { transform: translateY(2px); box-shadow: none; }
   @media (max-width: 860px) {
     .nk-cookie-card { left: 12px; right: 12px; margin: 0 auto; width: calc(100vw - 24px); max-width: 360px; bottom: max(12px, env(safe-area-inset-bottom)); }
