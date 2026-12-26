@@ -182,27 +182,81 @@ nk_render_head('Sign In — NexusKing', 'Sign in to the NexusKing portal with yo
 nk_render_public_nav();
 ?>
 <main>
-  <div class="auth-wrap">
-    <?php if ($err): ?><div class="alert alert-err"><?= htmlspecialchars($err) ?></div><?php endif; ?>
-    <div class="auth-card">
-      <div class="auth-head">
-        <?= nk_brand_svg() ?>
-        <div>
-          <h1 class="auth-title"><?= $need_2fa ? 'Two-Factor Verification' : 'Welcome back' ?></h1>
-          <div class="auth-sub"><?= $need_2fa ? 'Enter your 6-digit authenticator or recovery code' : 'Sign in to your NexusKing Portal' ?></div>
-        </div>
-      </div>
+  <style>
+    /* From Uiverse.io by Cksunandh - https://uiverse.io/Cksunandh/splendid-bat-80
+       MIT License, Copyright (c) Cksunandh (Sunandh ck), Cksunandh (Sunandh ck) */
+    .nk-login-wrap { width: 100%; max-width: 420px; margin: 28px auto 48px; padding: 0 16px; }
+    .nk-login-container {
+      background: linear-gradient(165deg, rgba(24, 34, 60, 0.56), rgba(12, 18, 36, 0.72));
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border-radius: 14px;
+      box-shadow:
+        rgba(255, 255, 255, 0.05) 0px -23px 25px 0px inset,
+        rgba(140, 172, 240, 0.08) 0px -36px 30px 0px inset,
+        rgba(0, 0, 0, 0.25) 0px -79px 40px 0px inset,
+        rgba(0, 0, 0, 0.12) 0px 2px 1px,
+        rgba(0, 0, 0, 0.15) 0px 4px 2px,
+        rgba(0, 0, 0, 0.18) 0px 8px 4px,
+        rgba(0, 0, 0, 0.22) 0px 16px 8px,
+        rgba(0, 0, 0, 0.26) 0px 32px 16px;
+      padding: 36px 32px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      margin: 0 auto;
+    }
+    .nk-login-form { display: flex; flex-direction: column; }
+    .nk-login-heading { color: #ffffff; font-weight: 600; font-size: 34px; margin: 10px 0 4px; letter-spacing: -0.5px; }
+    .nk-login-sub { color: var(--muted); font-weight: 400; font-size: 14px; margin: 0 0 22px; }
+    .nk-login-group { position: relative; margin-bottom: 16px; text-align: left; }
+    .nk-login-group input {
+      background: rgba(8, 12, 24, 0.35);
+      border: 1px solid rgba(140, 172, 240, 0.18);
+      padding: 14px 18px;
+      font-size: 14.5px;
+      border-radius: 10px;
+      color: var(--text);
+      width: 100%;
+      box-shadow:
+        rgba(140, 172, 240, 0.08) 0px -18px 20px 0px inset,
+        rgba(0, 0, 0, 0.25) 0px -36px 30px 0px inset,
+        rgba(0, 0, 0, 0.14) 0px 4px 8px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nk-login-group.has-toggle input { padding-right: 44px; }
+    .nk-login-group input::placeholder { color: rgba(180, 194, 224, 0.55); }
+    .nk-login-group input:focus {
+      border-color: var(--gold);
+      outline: none;
+      box-shadow:
+        rgba(200, 164, 93, 0.12) 0px -18px 20px 0px inset,
+        0 0 0 3px rgba(200, 164, 93, 0.16);
+    }
+    .nk-login-group .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; }
+    .nk-login-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 20px; color: var(--muted); font-size: 13.5px; font-weight: 400; }
+    .nk-login-bottom p { margin: 0; }
+    .nk-login-bottom a { color: var(--gold); text-decoration: none; font-weight: 600; transition: color 0.2s ease; }
+    .nk-login-bottom a:hover { color: var(--gold-hov); text-decoration: underline; }
+    @media (max-width: 480px) {
+      .nk-login-container { padding: 28px 20px; }
+      .nk-login-heading { font-size: 28px; }
+    }
+  </style>
+  <div class="nk-login-wrap">
+    <?php if ($err): ?><div class="alert alert-err" style="margin-bottom:16px;"><?= htmlspecialchars($err) ?></div><?php endif; ?>
+    <div class="nk-login-container">
+      <div style="display:flex;justify-content:center;"><?= nk_brand_svg() ?></div>
+      <h1 class="nk-login-heading"><?= $need_2fa ? 'Two-Factor Verification' : 'Welcome back' ?></h1>
+      <p class="nk-login-sub"><?= $need_2fa ? 'Enter your 6-digit authenticator or recovery code' : 'Sign in to your NexusKing Portal' ?></p>
+
       <?php if ($need_2fa): ?>
-      <form method="post" action="/client/auth/login/submit">
+      <form class="nk-login-form" method="post" action="/client/auth/login/submit">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-        <label for="nkTotp">Authenticator / Recovery Code</label>
-        <div class="input-wrap">
-          <span class="input-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </span>
-          <input id="nkTotp" type="text" name="totp_code" maxlength="16" placeholder="000000" autocomplete="one-time-code" style="letter-spacing:2px;font-family:JetBrains Mono,monospace;" required autofocus>
+        <div class="nk-login-group">
+          <input id="nkTotp" type="text" name="totp_code" maxlength="16" placeholder="000000" autocomplete="one-time-code" style="letter-spacing:2px;font-family:JetBrains Mono,monospace;text-align:center;" required autofocus>
         </div>
-        <button type="submit" class="btn" style="margin-top:20px;width:100%;padding:11px 18px;">Verify &amp; Sign In</button>
+        <button type="submit" class="btn" style="width:100%;padding:13px 18px;">Verify &amp; Sign In</button>
       </form>
       <form method="post" action="/client/auth/login/submit" style="margin-top:10px;">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
@@ -210,45 +264,36 @@ nk_render_public_nav();
         <button type="submit" class="btn btn-outline btn-sm" style="width:100%;">Use Another Account</button>
       </form>
       <?php else: ?>
-      <form method="post" action="/client/auth/login/submit">
+      <form class="nk-login-form" method="post" action="/client/auth/login/submit">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
-        <label for="nkUser">Username or Email</label>
-        <div class="input-wrap">
-          <span class="input-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </span>
+        <div class="nk-login-group">
           <input id="nkUser" type="text" name="username" placeholder="username or you@gmail.com" autocomplete="username" required autofocus>
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
-          <label for="nkPass" style="margin:0;">Password</label>
-          <a href="/client/auth/forgot-password" style="font-size:12px;color:var(--gold);font-weight:500;">Forgot password?</a>
-        </div>
-        <div class="input-wrap has-toggle">
-          <span class="input-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </span>
+        <div class="nk-login-group has-toggle">
           <input id="nkPass" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
           <button type="button" class="pw-toggle" data-target="nkPass" aria-label="Show password">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
-        <?= nk_captcha_html() ?>
-        <button type="submit" class="btn" style="margin-top:20px;width:100%;padding:11px 18px;">
+        <div style="text-align:left;margin-bottom:14px;">
+          <?= nk_captcha_html() ?>
+        </div>
+        <button type="submit" class="btn" style="width:100%;padding:13px 18px;">
           <span>Sign In</span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
       </form>
       <div style="margin-top:12px;">
-        <button type="button" id="nkPasskeyLoginBtn" class="btn btn-outline" style="width:100%;padding:10px 18px;">
+        <button type="button" id="nkPasskeyLoginBtn" class="btn btn-outline" style="width:100%;padding:11px 18px;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
           <span>Sign in with Passkey</span>
         </button>
-        <div id="nkPkErr" class="alert alert-err" style="display:none;margin-top:10px;margin-bottom:0;"></div>
+        <div id="nkPkErr" class="alert alert-err" style="display:none;margin-top:10px;margin-bottom:0;text-align:left;"></div>
       </div>
       <?php endif; ?>
-      <div class="auth-foot">
-        <span>New to NexusKing?</span>
-        <a href="/client/auth/register" style="color:var(--gold);font-weight:600;">Create Account &rarr;</a>
+      <div class="nk-login-bottom">
+        <p><span>New to NexusKing?</span> <a href="/client/auth/register">Create Account</a></p>
+        <p><a href="/client/auth/forgot-password">Forgot password?</a></p>
       </div>
     </div>
     <div style="text-align:center;margin-top:20px;font-size:12.5px;color:var(--dim);">
