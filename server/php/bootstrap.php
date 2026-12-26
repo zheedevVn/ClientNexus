@@ -1265,21 +1265,21 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   /* From Uiverse.io by ilkhoeri - https://uiverse.io/ilkhoeri/thin-bobcat-83
      MIT License, Copyright (c) ilkhoeri (ilkhoeri) */
   @keyframes nkCookieIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-  .nk-cookie-card { position: fixed; left: 18px; bottom: 18px; z-index: 9990; width: 80%; max-width: 300px; height: auto; border-radius: 1rem; background: #ffffff; box-shadow: rgba(60, 64, 67, 0.3) 0 1px 2px 0, rgba(60, 64, 67, 0.15) 0 2px 6px 2px; animation: nkCookieIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; transition: opacity 0.24s ease, transform 0.24s ease; }
+  .nk-cookie-card { position: fixed; left: 18px; bottom: 18px; z-index: 9990; width: 80%; max-width: 300px; height: auto; border-radius: 1rem; background: linear-gradient(165deg, rgba(20, 28, 50, 0.92), rgba(11, 16, 32, 0.96)); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid rgba(140, 172, 240, 0.22); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08); animation: nkCookieIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; transition: opacity 0.24s ease, transform 0.24s ease; }
   .nk-cookie-card.is-out { opacity: 0; transform: translateY(12px); pointer-events: none; }
   .nk-cookie-inner { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2.25rem 1.5rem 1.5rem; position: relative; }
-  .nk-cookie-svg-wrap { position: relative; margin: -4rem auto 2rem; display: flex; align-items: center; justify-content: center; }
-  .nk-cookie-heading { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; margin: 0 0 0.5rem 0; text-align: left; margin-right: auto; color: #3f3f46; }
-  .nk-cookie-desc { width: 100%; margin: 0 0 1rem 0; font-size: 0.875rem; line-height: 1.25rem; text-align: justify; color: #52525b; }
-  .nk-cookie-desc a { font-size: 0.875rem; cursor: pointer; font-weight: 600; color: #3f3f46; text-decoration: underline; text-underline-offset: 2px; transition: color 0.15s ease; }
-  .nk-cookie-desc a:hover { color: #634647; }
-  .nk-cookie-prefs { display: none; width: 100%; margin-bottom: 1rem; padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: #f4f4f5; border: 1px solid #e4e4e7; gap: 8px; font-size: 0.75rem; color: #3f3f46; }
+  .nk-cookie-svg-wrap { position: relative; margin: -4rem auto 2rem; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45)); }
+  .nk-cookie-heading { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; margin: 0 0 0.5rem 0; text-align: left; margin-right: auto; color: var(--text); }
+  .nk-cookie-desc { width: 100%; margin: 0 0 1rem 0; font-size: 0.875rem; line-height: 1.35rem; text-align: justify; color: var(--muted); }
+  .nk-cookie-desc a { font-size: 0.875rem; cursor: pointer; font-weight: 600; color: var(--gold); text-decoration: underline; text-underline-offset: 2px; transition: color 0.15s ease; }
+  .nk-cookie-desc a:hover { color: var(--gold-hov); }
+  .nk-cookie-prefs { display: none; width: 100%; margin-bottom: 1rem; padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-soft); gap: 8px; font-size: 0.75rem; color: var(--muted); }
   .nk-cookie-prefs.open { display: grid; }
   .nk-cookie-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
-  .nk-cookie-pref { margin-bottom: 0.5rem; font-size: 0.875rem; line-height: 1.25rem; margin-right: auto; color: #52525b; cursor: pointer; font-weight: 600; transition: color 0.15s ease; border: none; background: transparent; padding: 0; text-underline-offset: 2px; }
-  .nk-cookie-pref:hover { color: #634647; text-decoration: underline; }
-  .nk-cookie-accept { position: absolute; font-weight: 600; right: 1.5rem; bottom: 1.5rem; cursor: pointer; padding: 0.5rem 2rem; width: max-content; white-space: nowrap; font-size: 0.875rem; line-height: 1.25rem; border-radius: 0.5rem; border: none; transition: color 0.15s ease, background-color 0.15s ease; color: #634647; background-color: #ddad81; }
-  .nk-cookie-accept:hover { color: #ddad81; background-color: #634647; }
+  .nk-cookie-pref { margin-bottom: 0.5rem; font-size: 0.875rem; line-height: 1.25rem; margin-right: auto; color: var(--muted); cursor: pointer; font-weight: 600; transition: color 0.15s ease; border: none; background: transparent; padding: 0; text-underline-offset: 2px; }
+  .nk-cookie-pref:hover { color: var(--text); text-decoration: underline; }
+  .nk-cookie-accept { position: absolute; font-weight: 700; right: 1.5rem; bottom: 1.5rem; cursor: pointer; padding: 0.5rem 2rem; width: max-content; white-space: nowrap; font-size: 0.875rem; line-height: 1.25rem; border-radius: 0.5rem; border: none; transition: filter 0.15s ease, transform 0.15s ease; color: #0B0D11; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); box-shadow: 0 6px 18px rgba(200, 164, 93, 0.25); }
+  .nk-cookie-accept:hover { filter: brightness(1.08); transform: translateY(-1px); }
   @media (max-width: 860px) {
     .nk-cookie-card { left: 12px; right: 12px; margin: 0 auto; width: calc(100vw - 24px); max-width: 300px; bottom: max(12px, env(safe-area-inset-bottom)); }
     .nk-cookie-card.has-tabbar { bottom: calc(66px + env(safe-area-inset-bottom)); }
