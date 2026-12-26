@@ -677,14 +677,17 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nav-drawer-item svg { width: 15px; height: 15px; stroke: var(--gold); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
   .nav-drawer-item.full { grid-column: 1 / -1; }
   .nav-drawer-cta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius: var(--radius); border: 1px solid transparent; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); color: #0B0D11; }
-  .btn:hover { background: linear-gradient(135deg, #E2C587, var(--gold-hov)); transform: translateY(-1px); }
-  .btn:active { transform: scale(0.97); }
-  .btn-outline { background: rgba(255,255,255,0.04); color: var(--text); border-color: var(--border); }
-  .btn-outline:hover { background: var(--surface-2); border-color: rgba(200,164,93,0.45); }
-  .btn-danger { background: var(--warn-dim); color: var(--warn); border-color: rgba(196,91,91,0.35); }
-  .btn-danger:hover { background: rgba(196,91,91,0.24); }
+  /* Global 3D Glass Button System (adapted from Uiverse.io by cybrejon - https://uiverse.io/cybrejon/old-termite-43) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.14); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1); background: rgba(255, 255, 255, 0.068); color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 20px rgba(255, 255, 255, 0.35); text-decoration: none; }
+  .btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.623); background: linear-gradient(to bottom, rgba(255, 255, 255, 0.144), rgba(255, 255, 255, 0.247), rgba(255, 255, 255, 0.39)); box-shadow: 0 5px rgba(255, 255, 255, 0.623); transform: translateY(-5px); }
+  .btn:active { transform: translateY(2px); box-shadow: none; }
+  .btn-outline { background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.78); border-color: rgba(255, 255, 255, 0.12); }
+  .btn-outline:hover { color: #fff; border-color: rgba(255, 255, 255, 0.623); background: linear-gradient(to bottom, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.34)); box-shadow: 0 5px rgba(255, 255, 255, 0.58); transform: translateY(-5px); }
+  .btn-danger { background: rgba(196, 91, 91, 0.14); color: #f87171; border-color: rgba(196, 91, 91, 0.35); text-shadow: 0 0 16px rgba(248, 113, 113, 0.28); }
+  .btn-danger:hover { color: #fff; border-color: rgba(248, 113, 113, 0.75); background: linear-gradient(to bottom, rgba(239, 68, 68, 0.18), rgba(239, 68, 68, 0.32), rgba(239, 68, 68, 0.45)); box-shadow: 0 5px rgba(248, 113, 113, 0.65); transform: translateY(-5px); }
   .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-sm:hover { box-shadow: 0 3px rgba(255, 255, 255, 0.58); transform: translateY(-3px); }
+  .btn-danger.btn-sm:hover { box-shadow: 0 3px rgba(248, 113, 113, 0.65); transform: translateY(-3px); }
   /* From Uiverse.io by cybrejon - https://uiverse.io/cybrejon/old-termite-43
      MIT License, Copyright (c) cybrejon (aocosmic) */
   .nk-uiverse-dl {
