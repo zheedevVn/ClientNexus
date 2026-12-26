@@ -685,6 +685,46 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .btn-danger { background: var(--warn-dim); color: var(--warn); border-color: rgba(196,91,91,0.35); }
   .btn-danger:hover { background: rgba(196,91,91,0.24); }
   .btn-sm { padding: 6px 12px; font-size: 12px; }
+  /* From Uiverse.io by cybrejon - https://uiverse.io/cybrejon/old-termite-43
+     MIT License, Copyright (c) cybrejon (aocosmic) */
+  .nk-uiverse-dl {
+    color: rgba(255, 255, 255, 0.692);
+    padding: 10px 15px;
+    display: inline-flex;
+    justify-content: space-between;
+    align-items: center;
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.397);
+    background: rgba(255, 255, 255, 0.068);
+    overflow: hidden;
+    font-size: 0.9rem;
+    font-weight: 600;
+    gap: 8px;
+    border-radius: 5px;
+    margin: 0 5px;
+    transition: 0.2s;
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nk-uiverse-dl:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.623);
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.144),
+      rgba(255, 255, 255, 0.247),
+      rgba(255, 255, 255, 0.39)
+    );
+    box-shadow: 0 6px rgba(255, 255, 255, 0.623);
+    transform: translateY(-6px);
+  }
+  .nk-uiverse-dl:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  .nk-uiverse-dl-sm { padding: 6px 12px; font-size: 12px; margin: 0; }
+  .nk-uiverse-dl-sm svg { width: 18px; height: 18px; }
   /* From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/massive-mayfly-74
      MIT License, Copyright (c) cssbuttons-io (cssbuttons.io) */
   .nk-learn-more { position: relative; display: inline-block; cursor: pointer; outline: none; border: 0; vertical-align: middle; text-decoration: none; background: transparent; padding: 0; font-size: 13.5px; font-family: inherit; width: 11.5rem; height: 2.75rem; flex-shrink: 0; }

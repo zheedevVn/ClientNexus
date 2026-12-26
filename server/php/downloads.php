@@ -42,8 +42,12 @@ if ($current_user) {
     <div class="kv" style="border-bottom:none;"><span class="k">SHA-256</span><span class="v"><?= $rel_sha ? htmlspecialchars(substr($rel_sha, 0, 24) . '...') : '-' ?></span></div>
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
       <?php if ($has_exe): ?>
-        <a href="/client/download/latest" class="btn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <!-- From Uiverse.io by cybrejon - https://uiverse.io/cybrejon/old-termite-43
+             MIT License, Copyright (c) cybrejon (aocosmic) -->
+        <a href="/client/download/latest" class="nk-uiverse-dl">
+          <svg viewBox="0 0 256 256" height="22" width="26" xmlns="http://www.w3.org/2000/svg">
+            <path d="M74.34 85.66a8 8 0 0 1 11.32-11.32L120 108.69V24a8 8 0 0 1 16 0v84.69l34.34-34.35a8 8 0 0 1 11.32 11.32l-48 48a8 8 0 0 1-11.32 0ZM240 136v64a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16v-64a16 16 0 0 1 16-16h52.4a4 4 0 0 1 2.83 1.17L111 145a24 24 0 0 0 34 0l23.8-23.8a4 4 0 0 1 2.8-1.2H224a16 16 0 0 1 16 16m-40 32a12 12 0 1 0-12 12a12 12 0 0 0 12-12" fill="currentColor"></path>
+          </svg>
           <span>Download NexusKing.exe</span>
         </a>
       <?php else: ?>
