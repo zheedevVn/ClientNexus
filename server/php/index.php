@@ -312,61 +312,71 @@ nk_render_public_nav();
       <style>
         .nk-contact-wrap {
           display: grid;
-          grid-template-columns: minmax(0, 1fr) auto;
-          gap: 28px;
+          grid-template-columns: minmax(0, 1fr) 244px;
+          gap: 36px;
           align-items: center;
-          padding: 28px;
-          border-radius: 16px;
-          background: rgba(255, 255, 255, 0.025);
-          border: 1px solid var(--border-soft);
+          max-width: 820px;
+          margin: 0 auto;
+          padding: 30px 34px;
+          border-radius: 20px;
+          border: none;
+          background: linear-gradient(155deg, rgba(22, 32, 58, 0.56), rgba(10, 15, 30, 0.72));
+          backdrop-filter: blur(22px) saturate(150%);
+          -webkit-backdrop-filter: blur(22px) saturate(150%);
+          box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
         }
         @media (max-width: 760px) {
           .nk-contact-wrap {
             grid-template-columns: 1fr;
             justify-items: center;
             text-align: center;
-            padding: 22px 18px;
+            gap: 24px;
+            padding: 24px 18px;
           }
           .nk-contact-list { justify-items: stretch; width: 100%; }
         }
-        .nk-contact-list { display: grid; gap: 10px; margin-top: 16px; max-width: 420px; }
+        .nk-contact-list { display: grid; gap: 8px; margin-top: 18px; max-width: 440px; }
         .nk-contact-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          padding: 10px 14px;
-          border-radius: 10px;
-          background: rgba(255, 255, 255, 0.03);
-          border: 1px solid rgba(255, 255, 255, 0.07);
+          padding: 11px 14px;
+          border-radius: 8px;
+          background: rgba(255, 255, 255, 0.055);
+          border: 1px solid transparent;
           font-size: 13px;
           text-decoration: none;
-          transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+          transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .nk-contact-row:hover {
-          border-color: rgba(200, 164, 93, 0.45);
-          background: rgba(255, 255, 255, 0.055);
-          transform: translateY(-1px);
+          border-color: rgba(255, 255, 255, 0.55);
+          background: linear-gradient(to bottom, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.28));
+          box-shadow: 0 4px rgba(255, 255, 255, 0.52);
+          transform: translateY(-4px);
         }
-        .nk-contact-k { color: var(--muted); font-weight: 500; }
+        .nk-contact-row:active { transform: translateY(2px); box-shadow: none; }
+        .nk-contact-k { color: rgba(255, 255, 255, 0.78); font-weight: 500; }
         .nk-contact-v { color: var(--gold); font-weight: 600; font-family: "JetBrains Mono", monospace; font-size: 12.5px; }
 
         /* From Uiverse.io by ayman-ashine - https://uiverse.io/ayman-ashine/giant-newt-7
            MIT License, Copyright (c) ayman-ashine (Ayman Ashine) */
         .nk-social-card {
-          --nk-sc-dark: #212121;
-          --nk-sc-darker: #111111;
-          --nk-sc-semidark: #2c2c2c;
+          --nk-sc-dark: rgba(255, 255, 255, 0.068);
+          --nk-sc-darker: rgba(11, 15, 28, 0.82);
+          --nk-sc-semidark: rgba(255, 255, 255, 0.22);
           --nk-sc-lightgray: #e8e8e8;
           --nk-sc-unit: 10px;
 
-          width: 240px;
-          background-color: var(--nk-sc-darker);
-          box-shadow: 0 0 var(--nk-sc-unit) var(--nk-sc-darker), 0 22px 48px rgba(0, 0, 0, 0.55);
-          border: calc(var(--nk-sc-unit) / 2) solid var(--nk-sc-darker);
-          border-radius: var(--nk-sc-unit);
+          width: 244px;
+          background: var(--nk-sc-darker);
+          backdrop-filter: blur(18px);
+          -webkit-backdrop-filter: blur(18px);
+          box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+          border: none;
+          border-radius: 14px;
           position: relative;
-          padding: var(--nk-sc-unit);
+          padding: 12px;
           overflow: hidden;
           flex-shrink: 0;
         }
@@ -406,7 +416,8 @@ nk_render_public_nav();
           position: relative;
           z-index: 1;
           display: block;
-          width: 200px;
+          width: 196px;
+          height: auto;
           margin: 0 auto;
           animation: nkSocialFloatingImg 10s ease-in-out infinite;
         }
@@ -433,22 +444,31 @@ nk_render_public_nav();
           position: relative;
           z-index: 1;
           display: flex;
-          gap: var(--nk-sc-unit);
+          gap: 8px;
         }
         .nk-social-card .nk-sc-icons a {
           display: flex;
           flex-grow: 1;
           align-items: center;
           justify-content: center;
-          background-color: var(--nk-sc-dark);
-          color: var(--nk-sc-lightgray);
-          padding: calc(var(--nk-sc-unit) / 2);
-          border-radius: calc(var(--nk-sc-unit) / 2);
-          transition: 0.2s;
+          background: rgba(255, 255, 255, 0.068);
+          color: rgba(255, 255, 255, 0.85);
+          padding: 8px 10px;
+          border-radius: 6px;
+          border: 1px solid transparent;
+          text-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+          transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .nk-social-card .nk-sc-icons a:hover {
-          background-color: var(--nk-sc-semidark);
           color: #ffffff;
+          border-color: rgba(255, 255, 255, 0.623);
+          background: linear-gradient(to bottom, rgba(255, 255, 255, 0.144), rgba(255, 255, 255, 0.247), rgba(255, 255, 255, 0.39));
+          box-shadow: 0 4px rgba(255, 255, 255, 0.623);
+          transform: translateY(-4px);
+        }
+        .nk-social-card .nk-sc-icons a:active {
+          transform: translateY(2px);
+          box-shadow: none;
         }
       </style>
 
