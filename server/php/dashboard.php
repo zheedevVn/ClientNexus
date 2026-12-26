@@ -85,9 +85,11 @@ $reset_label = nk_hwid_reset_status($current_user)['label'];
   .nk-kv-clean .kv .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: normal; max-width: 62%; }
   .nk-quick-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   @media (max-width: 380px) { .nk-quick-links { grid-template-columns: 1fr; } }
-  .nk-qlink { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 10px; border-radius: 9px; background: rgba(255,255,255,0.028); border: 1px solid var(--border-soft); color: var(--text); font-size: 12.5px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease; }
-  .nk-qlink:hover { border-color: rgba(200,164,93,0.4); background: rgba(255,255,255,0.05); transform: translateY(-1px); }
-  .nk-qlink.is-admin { background: rgba(200,164,93,0.08); border-color: rgba(200,164,93,0.32); color: var(--gold); }
+  .nk-qlink { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 10px; border-radius: 6px; background: rgba(255,255,255,0.068); border: 1px solid transparent; color: rgba(255,255,255,0.85); text-shadow: 0 0 20px rgba(255,255,255,0.35); font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .nk-qlink:hover { color: #fff; border-color: rgba(255,255,255,0.623); background: linear-gradient(to bottom, rgba(255,255,255,0.144), rgba(255,255,255,0.247), rgba(255,255,255,0.39)); box-shadow: 0 4px rgba(255,255,255,0.58); transform: translateY(-4px); }
+  .nk-qlink:active { transform: translateY(2px); box-shadow: none; }
+  .nk-qlink.is-admin { background: rgba(200,164,93,0.1); border-color: transparent; color: var(--gold); text-shadow: 0 0 18px rgba(200,164,93,0.35); }
+  .nk-qlink.is-admin:hover { color: #fff; border-color: rgba(200,164,93,0.75); background: linear-gradient(to bottom, rgba(200,164,93,0.18), rgba(200,164,93,0.3), rgba(200,164,93,0.44)); box-shadow: 0 4px rgba(200,164,93,0.62); transform: translateY(-4px); }
 </style>
 
 <div class="kpi-grid">
