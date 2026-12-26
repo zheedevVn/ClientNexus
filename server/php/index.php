@@ -481,15 +481,24 @@ nk_render_public_nav();
           </p>
           <div class="nk-contact-list">
             <a class="nk-contact-row" href="https://t.me/zheevipv1" target="_blank" rel="noopener">
-              <span class="nk-contact-k">Telegram</span>
+              <span class="nk-contact-k" style="display:inline-flex;align-items:center;gap:10px;">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#26A5E4"/><path fill="#fff" d="M17.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.14-.26.26-.534.26l.213-3.053 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg>
+                <span>Telegram</span>
+              </span>
               <span class="nk-contact-v">@zheevipv1</span>
             </a>
             <a class="nk-contact-row" href="https://facebook.com/hoducminh.depzai" target="_blank" rel="noopener">
-              <span class="nk-contact-k">Facebook</span>
+              <span class="nk-contact-k" style="display:inline-flex;align-items:center;gap:10px;">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M15.83 12.695l.532-3.47h-3.328V6.974c0-.949.465-1.874 1.956-1.874h1.513V2.147s-1.374-.235-2.686-.235c-2.741 0-4.533 1.662-4.533 4.669v2.644H6.237v3.47h3.047v8.385a12.14 12.14 0 003.75 0v-8.385h2.796z"/></svg>
+                <span>Facebook</span>
+              </span>
               <span class="nk-contact-v">@hoducminh.depzai</span>
             </a>
             <a class="nk-contact-row" href="https://zalo.me/0944921186" target="_blank" rel="noopener">
-              <span class="nk-contact-k">Zalo</span>
+              <span class="nk-contact-k" style="display:inline-flex;align-items:center;gap:10px;">
+                <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0068FF"/><path fill="#fff" d="M24 9C15.16 9 8 15.27 8 23c0 4.32 2.23 8.18 5.74 10.74-.24 2.02-.92 4.18-1.99 5.54-.27.34-.02.84.41.78 2.48-.35 5.41-1.35 7.45-2.63 1.4.37 2.88.57 4.39.57 8.84 0 16-6.27 16-14S32.84 9 24 9z"/><text x="24" y="27.2" text-anchor="middle" fill="#0068FF" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="11.5" letter-spacing="-0.3">Zalo</text></svg>
+                <span>Zalo</span>
+              </span>
               <span class="nk-contact-v">0944921186</span>
             </a>
           </div>
@@ -501,18 +510,22 @@ nk_render_public_nav();
           <div class="nk-sc-heading">Founder NexusKing</div>
           <div class="nk-sc-icons">
             <a href="https://t.me/zheevipv1" target="_blank" rel="noopener" title="Telegram @zheevipv1" aria-label="Telegram">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" height="22" width="22">
-                <path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+              <svg viewBox="0 0 24 24" height="22" width="22" aria-hidden="true">
+                <circle cx="12" cy="12" r="12" fill="#26A5E4"/>
+                <path fill="#fff" d="M17.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.14-.26.26-.534.26l.213-3.053 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/>
               </svg>
             </a>
             <a href="https://facebook.com/hoducminh.depzai" target="_blank" rel="noopener" title="Facebook @hoducminh.depzai" aria-label="Facebook">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" height="22" width="22">
-                <path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+              <svg viewBox="0 0 24 24" height="22" width="22" aria-hidden="true">
+                <circle cx="12" cy="12" r="12" fill="#1877F2"/>
+                <path fill="#fff" d="M15.83 12.695l.532-3.47h-3.328V6.974c0-.949.465-1.874 1.956-1.874h1.513V2.147s-1.374-.235-2.686-.235c-2.741 0-4.533 1.662-4.533 4.669v2.644H6.237v3.47h3.047v8.385a12.14 12.14 0 003.75 0v-8.385h2.796z"/>
               </svg>
             </a>
             <a href="https://zalo.me/0944921186" target="_blank" rel="noopener" title="Zalo 0944921186" aria-label="Zalo">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" height="22" width="22">
-                <path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              <svg viewBox="0 0 48 48" height="22" width="22" aria-hidden="true">
+                <rect width="48" height="48" rx="12" fill="#0068FF"/>
+                <path fill="#fff" d="M24 9C15.16 9 8 15.27 8 23c0 4.32 2.23 8.18 5.74 10.74-.24 2.02-.92 4.18-1.99 5.54-.27.34-.02.84.41.78 2.48-.35 5.41-1.35 7.45-2.63 1.4.37 2.88.57 4.39.57 8.84 0 16-6.27 16-14S32.84 9 24 9z"/>
+                <text x="24" y="27.2" text-anchor="middle" fill="#0068FF" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="11.5" letter-spacing="-0.3">Zalo</text>
               </svg>
             </a>
           </div>
