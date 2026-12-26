@@ -918,11 +918,19 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
           <div style="font-size:12.5px;font-weight:600;color:var(--text);">Account Status</div>
           <div id="nkEdStatusHint" style="font-size:11.5px;color:var(--muted);">Active accounts can sign in &amp; sync.</div>
         </div>
-        <!-- From Uiverse.io by Shoh2008 - https://uiverse.io/Shoh2008/average-duck-41 -->
-        <div class="nk-tgl-wrap">
-          <input type="checkbox" id="nkEdStatusTgl" class="nk-tgl nk-tgl-skewed">
-          <label for="nkEdStatusTgl" data-tg-on="ON" data-tg-off="OFF" class="nk-tgl-btn"></label>
-        </div>
+        <!-- From Uiverse.io by Javierrocadev - https://uiverse.io/Javierrocadev/bright-catfish-97
+             MIT License, Copyright (c) Javierrocadev (Javier Roca) -->
+        <label class="nk-lock-sw" title="Lock / Unlock Account">
+          <input type="checkbox" id="nkEdStatusTgl" value="1">
+          <div class="nk-lock-track">
+            <svg class="nk-lock-ico is-unlock" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <path d="M50,18A19.9,19.9,0,0,0,30,38v8a8,8,0,0,0-8,8V74a8,8,0,0,0,8,8H70a8,8,0,0,0,8-8V54a8,8,0,0,0-8-8H38V38a12,12,0,0,1,23.6-3,4,4,0,1,0,7.8-2A20.1,20.1,0,0,0,50,18Z"></path>
+            </svg>
+            <svg class="nk-lock-ico is-lock" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <path d="M30,46V38a20,20,0,0,1,40,0v8a8,8,0,0,1,8,8V74a8,8,0,0,1-8,8H30a8,8,0,0,1-8-8V54A8,8,0,0,1,30,46Zm32-8v8H38V38a12,12,0,0,1,24,0Z" fill-rule="evenodd"></path>
+            </svg>
+          </div>
+        </label>
       </div>
 
       <form id="nkEdActForm" method="post" action="/client/admin/users/update">

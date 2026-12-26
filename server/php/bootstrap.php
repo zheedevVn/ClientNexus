@@ -767,6 +767,19 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-tgl-wrap .nk-tgl-skewed:checked + .nk-tgl-btn:before { left: -100%; }
   .nk-tgl-wrap .nk-tgl-skewed:checked + .nk-tgl-btn:after { left: 0; }
   .nk-tgl-wrap .nk-tgl-skewed:checked + .nk-tgl-btn:active:after { left: 10%; }
+  /* From Uiverse.io by Javierrocadev - https://uiverse.io/Javierrocadev/bright-catfish-97
+     MIT License, Copyright (c) Javierrocadev (Javier Roca) */
+  .nk-lock-sw { position: relative; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; user-select: none; }
+  .nk-lock-sw input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .nk-lock-track { position: relative; width: 64px; height: 32px; background: #fb7185; border-radius: 9999px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); transition: background-color 0.3s ease; outline: none; }
+  .nk-lock-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 9999px; background: #f9fafb; transition: transform 0.3s ease; z-index: 2; }
+  .nk-lock-sw input:checked + .nk-lock-track { background: #10b981; }
+  .nk-lock-sw input:checked + .nk-lock-track::after { transform: translateX(32px); }
+  .nk-lock-sw:hover .nk-lock-track::after { transform: scale(0.95); }
+  .nk-lock-sw:hover input:checked + .nk-lock-track::after { transform: translateX(32px) scale(0.95); }
+  .nk-lock-ico { position: absolute; top: 3px; width: 26px; height: 26px; z-index: 1; fill: #111827; stroke: #111827; pointer-events: none; }
+  .nk-lock-ico.is-unlock { left: 35px; }
+  .nk-lock-ico.is-lock { left: 3px; }
 
   /* Custom Glass Dropdown (.nk-dd) */
   .nk-dd { position: relative; width: 100%; }
