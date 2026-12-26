@@ -185,12 +185,12 @@ nk_render_public_nav();
   <style>
     /* From Uiverse.io by Cksunandh - https://uiverse.io/Cksunandh/splendid-bat-80
        MIT License, Copyright (c) Cksunandh (Sunandh ck), Cksunandh (Sunandh ck) */
-    .nk-login-wrap { width: 100%; max-width: 420px; margin: 28px auto 48px; padding: 0 16px; }
+    .nk-login-wrap { width: 100%; max-width: 540px; margin: 36px auto 56px; padding: 0 18px; }
     .nk-login-container {
       background: linear-gradient(165deg, rgba(24, 34, 60, 0.56), rgba(12, 18, 36, 0.72));
       backdrop-filter: blur(22px) saturate(150%);
       -webkit-backdrop-filter: blur(22px) saturate(150%);
-      border-radius: 14px;
+      border-radius: 16px;
       box-shadow:
         rgba(255, 255, 255, 0.05) 0px -23px 25px 0px inset,
         rgba(140, 172, 240, 0.08) 0px -36px 30px 0px inset,
@@ -200,21 +200,23 @@ nk_render_public_nav();
         rgba(0, 0, 0, 0.18) 0px 8px 4px,
         rgba(0, 0, 0, 0.22) 0px 16px 8px,
         rgba(0, 0, 0, 0.26) 0px 32px 16px;
-      padding: 36px 32px;
-      max-width: 400px;
+      padding: 42px 44px;
+      max-width: 500px;
       width: 100%;
       text-align: center;
       margin: 0 auto;
     }
+    .nk-login-logo { display: flex; justify-content: center; margin-bottom: 6px; }
+    .nk-login-logo svg { width: 52px; height: 52px; filter: drop-shadow(0 6px 18px rgba(200, 164, 93, 0.28)); }
     .nk-login-form { display: flex; flex-direction: column; }
-    .nk-login-heading { color: #ffffff; font-weight: 600; font-size: 34px; margin: 10px 0 4px; letter-spacing: -0.5px; }
-    .nk-login-sub { color: var(--muted); font-weight: 400; font-size: 14px; margin: 0 0 22px; }
-    .nk-login-group { position: relative; margin-bottom: 16px; text-align: left; }
+    .nk-login-heading { color: #ffffff; font-weight: 600; font-size: 36px; margin: 10px 0 6px; letter-spacing: -0.5px; }
+    .nk-login-sub { color: var(--muted); font-weight: 400; font-size: 14.5px; margin: 0 0 26px; }
+    .nk-login-group { position: relative; margin-bottom: 18px; text-align: left; }
     .nk-login-group input {
       background: rgba(8, 12, 24, 0.35);
       border: 1px solid rgba(140, 172, 240, 0.18);
-      padding: 14px 18px;
-      font-size: 14.5px;
+      padding: 15px 20px;
+      font-size: 15px;
       border-radius: 10px;
       color: var(--text);
       width: 100%;
@@ -224,7 +226,7 @@ nk_render_public_nav();
         rgba(0, 0, 0, 0.14) 0px 4px 8px;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .nk-login-group.has-toggle input { padding-right: 44px; }
+    .nk-login-group.has-toggle input { padding-right: 46px; }
     .nk-login-group input::placeholder { color: rgba(180, 194, 224, 0.55); }
     .nk-login-group input:focus {
       border-color: var(--gold);
@@ -234,19 +236,20 @@ nk_render_public_nav();
         0 0 0 3px rgba(200, 164, 93, 0.16);
     }
     .nk-login-group .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; }
-    .nk-login-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 20px; color: var(--muted); font-size: 13.5px; font-weight: 400; }
+    .nk-login-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 22px; color: var(--muted); font-size: 14px; font-weight: 400; }
     .nk-login-bottom p { margin: 0; }
     .nk-login-bottom a { color: var(--gold); text-decoration: none; font-weight: 600; transition: color 0.2s ease; }
     .nk-login-bottom a:hover { color: var(--gold-hov); text-decoration: underline; }
-    @media (max-width: 480px) {
-      .nk-login-container { padding: 28px 20px; }
+    @media (max-width: 560px) {
+      .nk-login-container { padding: 30px 22px; }
       .nk-login-heading { font-size: 28px; }
+      .nk-login-logo svg { width: 42px; height: 42px; }
     }
   </style>
   <div class="nk-login-wrap">
     <?php if ($err): ?><div class="alert alert-err" style="margin-bottom:16px;"><?= htmlspecialchars($err) ?></div><?php endif; ?>
     <div class="nk-login-container">
-      <div style="display:flex;justify-content:center;"><?= nk_brand_svg() ?></div>
+      <div class="nk-login-logo"><?= nk_brand_svg() ?></div>
       <h1 class="nk-login-heading"><?= $need_2fa ? 'Two-Factor Verification' : 'Welcome back' ?></h1>
       <p class="nk-login-sub"><?= $need_2fa ? 'Enter your 6-digit authenticator or recovery code' : 'Sign in to your NexusKing Portal' ?></p>
 
