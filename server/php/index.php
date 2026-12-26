@@ -307,6 +307,198 @@ nk_render_public_nav();
         </details>
       </div>
     </section>
+
+    <section id="contact" class="section" style="padding-top:28px;padding-bottom:56px;">
+      <style>
+        .nk-contact-wrap {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 28px;
+          align-items: center;
+          padding: 28px;
+          border-radius: 16px;
+          background: rgba(255, 255, 255, 0.025);
+          border: 1px solid var(--border-soft);
+        }
+        @media (max-width: 760px) {
+          .nk-contact-wrap {
+            grid-template-columns: 1fr;
+            justify-items: center;
+            text-align: center;
+            padding: 22px 18px;
+          }
+          .nk-contact-list { justify-items: stretch; width: 100%; }
+        }
+        .nk-contact-list { display: grid; gap: 10px; margin-top: 16px; max-width: 420px; }
+        .nk-contact-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 10px 14px;
+          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid rgba(255, 255, 255, 0.07);
+          font-size: 13px;
+          text-decoration: none;
+          transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+        }
+        .nk-contact-row:hover {
+          border-color: rgba(200, 164, 93, 0.45);
+          background: rgba(255, 255, 255, 0.055);
+          transform: translateY(-1px);
+        }
+        .nk-contact-k { color: var(--muted); font-weight: 500; }
+        .nk-contact-v { color: var(--gold); font-weight: 600; font-family: "JetBrains Mono", monospace; font-size: 12.5px; }
+
+        /* From Uiverse.io by ayman-ashine - https://uiverse.io/ayman-ashine/giant-newt-7
+           MIT License, Copyright (c) ayman-ashine (Ayman Ashine) */
+        .nk-social-card {
+          --nk-sc-dark: #212121;
+          --nk-sc-darker: #111111;
+          --nk-sc-semidark: #2c2c2c;
+          --nk-sc-lightgray: #e8e8e8;
+          --nk-sc-unit: 10px;
+
+          width: 240px;
+          background-color: var(--nk-sc-darker);
+          box-shadow: 0 0 var(--nk-sc-unit) var(--nk-sc-darker), 0 22px 48px rgba(0, 0, 0, 0.55);
+          border: calc(var(--nk-sc-unit) / 2) solid var(--nk-sc-darker);
+          border-radius: var(--nk-sc-unit);
+          position: relative;
+          padding: var(--nk-sc-unit);
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+        .nk-social-card::before {
+          content: "";
+          position: absolute;
+          width: 120%;
+          height: 20%;
+          top: 40%;
+          left: -10%;
+          background: linear-gradient(144deg, #af40ff, #5b42f3 50%, #00ddeb);
+          animation: nkSocialFloatingLight 2.5s infinite ease-in-out;
+          filter: blur(20px);
+          pointer-events: none;
+        }
+        @keyframes nkSocialFloatingLight {
+          0% { transform: rotate(-5deg) translateY(-5%); opacity: 0.5; }
+          50% { transform: rotate(5deg) translateY(5%); opacity: 1; }
+          100% { transform: rotate(-5deg) translateY(-5%); opacity: 0.5; }
+        }
+        .nk-social-card::after {
+          content: "";
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          top: 0%;
+          left: 0%;
+          background: linear-gradient(144deg, #af40ff, #5b42f3 50%, #00ddeb);
+          filter: blur(20px);
+          pointer-events: none;
+          animation: nkSocialIntro 1s ease-in forwards;
+        }
+        @keyframes nkSocialIntro {
+          100% { transform: translate(-100%); opacity: 0; }
+        }
+        .nk-social-card .nk-sc-image {
+          position: relative;
+          z-index: 1;
+          display: block;
+          width: 200px;
+          margin: 0 auto;
+          animation: nkSocialFloatingImg 10s ease-in-out infinite;
+        }
+        @keyframes nkSocialFloatingImg {
+          0% { transform: translate(-2%, 2%) scaleY(0.95) rotate(-5deg); }
+          50% { transform: translate(2%, -2%) scaleY(1) rotate(5deg); }
+          100% { transform: translate(-2%, 2%) scaleY(0.95) rotate(-5deg); }
+        }
+        .nk-social-card .nk-sc-heading {
+          position: relative;
+          z-index: 1;
+          font-weight: 600;
+          font-size: small;
+          text-align: center;
+          margin-top: calc(var(--nk-sc-unit) * -1);
+          padding-block: var(--nk-sc-unit);
+          color: var(--nk-sc-lightgray);
+          animation: nkSocialFlashText 1.2s infinite;
+        }
+        @keyframes nkSocialFlashText {
+          50% { opacity: 0.5; }
+        }
+        .nk-social-card .nk-sc-icons {
+          position: relative;
+          z-index: 1;
+          display: flex;
+          gap: var(--nk-sc-unit);
+        }
+        .nk-social-card .nk-sc-icons a {
+          display: flex;
+          flex-grow: 1;
+          align-items: center;
+          justify-content: center;
+          background-color: var(--nk-sc-dark);
+          color: var(--nk-sc-lightgray);
+          padding: calc(var(--nk-sc-unit) / 2);
+          border-radius: calc(var(--nk-sc-unit) / 2);
+          transition: 0.2s;
+        }
+        .nk-social-card .nk-sc-icons a:hover {
+          background-color: var(--nk-sc-semidark);
+          color: #ffffff;
+        }
+      </style>
+
+      <div class="nk-contact-wrap">
+        <div>
+          <div class="card-tag">Direct Support &amp; Profile</div>
+          <h2 style="font-size:26px;margin-bottom:8px;">Connect with Founder</h2>
+          <p style="font-size:13.5px;color:var(--muted);max-width:440px;">
+            Need license activation, reseller onboarding, or direct technical support? Reach out anytime through the verified channels below.
+          </p>
+          <div class="nk-contact-list">
+            <a class="nk-contact-row" href="https://t.me/zheevipv1" target="_blank" rel="noopener">
+              <span class="nk-contact-k">Telegram</span>
+              <span class="nk-contact-v">@zheevipv1</span>
+            </a>
+            <a class="nk-contact-row" href="https://facebook.com/hoducminh.depzai" target="_blank" rel="noopener">
+              <span class="nk-contact-k">Facebook</span>
+              <span class="nk-contact-v">@hoducminh.depzai</span>
+            </a>
+            <a class="nk-contact-row" href="https://zalo.me/0944921186" target="_blank" rel="noopener">
+              <span class="nk-contact-k">Zalo</span>
+              <span class="nk-contact-v">0944921186</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- From Uiverse.io by ayman-ashine - https://uiverse.io/ayman-ashine/giant-newt-7 -->
+        <div class="nk-social-card">
+          <img class="nk-sc-image" alt="Astronaut" src="https://uiverse.io/astronaut.png" />
+          <div class="nk-sc-heading">We're on Social Media</div>
+          <div class="nk-sc-icons">
+            <a href="https://t.me/zheevipv1" target="_blank" rel="noopener" title="Telegram @zheevipv1" aria-label="Telegram">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" height="22" width="22">
+                <path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+              </svg>
+            </a>
+            <a href="https://facebook.com/hoducminh.depzai" target="_blank" rel="noopener" title="Facebook @hoducminh.depzai" aria-label="Facebook">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" height="22" width="22">
+                <path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+              </svg>
+            </a>
+            <a href="https://zalo.me/0944921186" target="_blank" rel="noopener" title="Zalo 0944921186" aria-label="Zalo">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" height="22" width="22">
+                <path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </main>
 
