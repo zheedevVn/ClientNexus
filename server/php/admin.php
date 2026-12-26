@@ -16,8 +16,9 @@ if (!in_array($tab, $valid_tabs, true)) {
     $tab = 'overview';
 }
 
-$err = '';
-$msg = '';
+$err = (string)($_SESSION['nk_flash_err'] ?? '');
+$msg = (string)($_SESSION['nk_flash_msg'] ?? '');
+unset($_SESSION['nk_flash_err'], $_SESSION['nk_flash_msg']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!nk_verify_csrf()) {
         $err = 'Invalid security token.';
@@ -290,6 +291,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    if ($err !== '') $_SESSION['nk_flash_err'] = $err;
+    if ($msg !== '') $_SESSION['nk_flash_msg'] = $msg;
+    $redir_tab = in_array($tab, $valid_tabs, true) ? $tab : 'overview';
+    header('Location: /client/admin/' . rawurlencode($redir_tab), true, 303);
+    exit;
 }
 
 if ($actor_role === 'reseller') {
