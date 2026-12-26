@@ -1329,15 +1329,25 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     fill: var(--gold-hov);
     transition: fill 0.3s ease;
   }
-  .nk-back-top:hover {
-    width: 140px;
-    border-radius: 50px;
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.24), rgba(200, 164, 93, 0.28));
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.38);
-    align-items: center;
+  @media (hover: hover) and (pointer: fine) {
+    .nk-back-top:hover {
+      width: 140px;
+      border-radius: 50px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.24), rgba(200, 164, 93, 0.28));
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      align-items: center;
+    }
+    .nk-back-top:hover .nk-back-top-icon {
+      transform: translateY(-220%);
+    }
+    .nk-back-top:hover::before {
+      font-size: 13px;
+      opacity: 1;
+      bottom: unset;
+    }
   }
-  .nk-back-top:hover .nk-back-top-icon {
-    transform: translateY(-220%);
+  .nk-back-top.is-visible:active {
+    transform: scale(0.92);
   }
   .nk-back-top::before {
     position: absolute;
@@ -1350,11 +1360,6 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
     opacity: 0;
     transition: font-size 0.3s ease, opacity 0.3s ease, bottom 0.3s ease;
-  }
-  .nk-back-top:hover::before {
-    font-size: 13px;
-    opacity: 1;
-    bottom: unset;
   }
   @media (max-width: 860px) {
     .nk-back-top { right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); }
