@@ -185,7 +185,7 @@ nk_render_public_nav();
   <style>
     /* From Uiverse.io by Cksunandh - https://uiverse.io/Cksunandh/splendid-bat-80
        MIT License, Copyright (c) Cksunandh (Sunandh ck), Cksunandh (Sunandh ck) */
-    .nk-login-wrap { width: 100%; max-width: 540px; margin: 36px auto 56px; padding: 0 18px; }
+    .nk-login-wrap { width: 100%; max-width: 540px; margin: 16px auto 40px; padding: 0 18px; }
     .nk-login-container {
       background: linear-gradient(165deg, rgba(24, 34, 60, 0.56), rgba(12, 18, 36, 0.72));
       backdrop-filter: blur(22px) saturate(150%);
@@ -200,22 +200,22 @@ nk_render_public_nav();
         rgba(0, 0, 0, 0.18) 0px 8px 4px,
         rgba(0, 0, 0, 0.22) 0px 16px 8px,
         rgba(0, 0, 0, 0.26) 0px 32px 16px;
-      padding: 42px 44px;
+      padding: 34px 40px;
       max-width: 500px;
       width: 100%;
       text-align: center;
       margin: 0 auto;
     }
-    .nk-login-logo { display: flex; justify-content: center; margin-bottom: 6px; }
-    .nk-login-logo svg { width: 52px; height: 52px; filter: drop-shadow(0 6px 18px rgba(200, 164, 93, 0.28)); }
+    .nk-login-logo { display: flex; justify-content: center; margin-bottom: 4px; }
+    .nk-login-logo svg { width: 48px; height: 48px; }
     .nk-login-form { display: flex; flex-direction: column; }
-    .nk-login-heading { color: #ffffff; font-weight: 600; font-size: 36px; margin: 10px 0 6px; letter-spacing: -0.5px; }
-    .nk-login-sub { color: var(--muted); font-weight: 400; font-size: 14.5px; margin: 0 0 26px; }
-    .nk-login-group { position: relative; margin-bottom: 18px; text-align: left; }
+    .nk-login-heading { color: #ffffff; font-weight: 600; font-size: 34px; margin: 8px 0 6px; letter-spacing: -0.5px; }
+    .nk-login-sub { color: var(--muted); font-weight: 400; font-size: 14.5px; margin: 0 0 24px; }
+    .nk-login-group { position: relative; margin-bottom: 16px; text-align: left; }
     .nk-login-group input {
       background: rgba(8, 12, 24, 0.35);
       border: 1px solid rgba(140, 172, 240, 0.18);
-      padding: 15px 20px;
+      padding: 14px 18px;
       font-size: 15px;
       border-radius: 10px;
       color: var(--text);
@@ -236,12 +236,48 @@ nk_render_public_nav();
         0 0 0 3px rgba(200, 164, 93, 0.16);
     }
     .nk-login-group .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; }
+    .nk-login-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 6px; }
+    .nk-login-container .btn {
+      width: auto;
+      padding: 11px 24px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--gold-hov), var(--gold));
+      color: #0B0D11;
+      font-weight: 700;
+      border: none;
+      text-shadow: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .nk-login-container .btn:hover {
+      color: #0B0D11;
+      background: linear-gradient(135deg, var(--gold-hov), var(--gold));
+      filter: brightness(1.06);
+      border-color: transparent;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+      transform: translateY(-2px);
+    }
+    .nk-login-container .btn.btn-outline {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+    }
+    .nk-login-container .btn.btn-outline:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.28);
+      filter: none;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+      transform: translateY(-2px);
+    }
+    .nk-login-container .btn:active { transform: translateY(1px); box-shadow: none; }
     .nk-login-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 22px; color: var(--muted); font-size: 14px; font-weight: 400; }
     .nk-login-bottom p { margin: 0; }
     .nk-login-bottom a { color: var(--gold); text-decoration: none; font-weight: 600; transition: color 0.2s ease; }
     .nk-login-bottom a:hover { color: var(--gold-hov); text-decoration: underline; }
     @media (max-width: 560px) {
-      .nk-login-container { padding: 30px 22px; }
+      .nk-login-container { padding: 28px 20px; }
       .nk-login-heading { font-size: 28px; }
       .nk-login-logo svg { width: 42px; height: 42px; }
     }
@@ -259,12 +295,14 @@ nk_render_public_nav();
         <div class="nk-login-group">
           <input id="nkTotp" type="text" name="totp_code" maxlength="16" placeholder="000000" autocomplete="one-time-code" style="letter-spacing:2px;font-family:JetBrains Mono,monospace;text-align:center;" required autofocus>
         </div>
-        <button type="submit" class="btn" style="width:100%;padding:13px 18px;">Verify &amp; Sign In</button>
+        <div class="nk-login-actions">
+          <button type="submit" class="btn">Verify &amp; Sign In</button>
+        </div>
       </form>
       <form method="post" action="/client/auth/login/submit" style="margin-top:10px;">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
         <input type="hidden" name="cancel_2fa" value="1">
-        <button type="submit" class="btn btn-outline btn-sm" style="width:100%;">Use Another Account</button>
+        <button type="submit" class="btn btn-outline btn-sm">Use Another Account</button>
       </form>
       <?php else: ?>
       <form class="nk-login-form" method="post" action="/client/auth/login/submit">
@@ -281,18 +319,18 @@ nk_render_public_nav();
         <div style="text-align:left;margin-bottom:14px;">
           <?= nk_captcha_html() ?>
         </div>
-        <button type="submit" class="btn" style="width:100%;padding:13px 18px;">
-          <span>Sign In</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </button>
+        <div class="nk-login-actions">
+          <button type="submit" class="btn">
+            <span>Sign In</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+          <button type="button" id="nkPasskeyLoginBtn" class="btn btn-outline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <span>Sign in with Passkey</span>
+          </button>
+        </div>
       </form>
-      <div style="margin-top:12px;">
-        <button type="button" id="nkPasskeyLoginBtn" class="btn btn-outline" style="width:100%;padding:11px 18px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-          <span>Sign in with Passkey</span>
-        </button>
-        <div id="nkPkErr" class="alert alert-err" style="display:none;margin-top:10px;margin-bottom:0;text-align:left;"></div>
-      </div>
+      <div id="nkPkErr" class="alert alert-err" style="display:none;margin-top:12px;margin-bottom:0;text-align:left;"></div>
       <?php endif; ?>
       <div class="nk-login-bottom">
         <p><span>New to NexusKing?</span> <a href="/client/auth/register">Create Account</a></p>
