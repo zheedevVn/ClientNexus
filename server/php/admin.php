@@ -80,8 +80,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $msg = 'Generated new license key: ' . $key;
                 } elseif ($op === 'set_tier') {
                     $nt = in_array($_POST['new_tier'] ?? '', ['Standard', 'Pro', 'Ultimate', 'Enterprise'], true) ? $_POST['new_tier'] : 'Standard';
-                    $pdo->prepare('UPDATE users SET tier = ? WHERE id = ?')->execute([$nt, $target_id]);
-                    $msg = "Updated tier to {$nt}.";
+                    $ed_raw = trim((string)($_POST['expire_days'] ?? ''));
+                    if ($ed_raw !== '' && is_numeric($ed_raw)) {
+                        $ed = (int)$ed_raw;
+                        $exp_ts = $ed > 0 ? (time() + ($ed * 86400)) : null;
+                        $pdo->prepare('UPDATE users SET tier = ?, tier_expires_at = ? WHERE id = ?')->execute([$nt, $exp_ts, $target_id]);
+                        $msg = "Updated tier to {$nt}" . ($ed > 0 ? " ({$ed} days)." : ' (unlimited).');
+                    } else {
+                        $pdo->prepare('UPDATE users SET tier = ? WHERE id = ?')->execute([$nt, $target_id]);
+                        $msg = "Updated tier to {$nt}.";
+                    }
                 } elseif ($op === 'set_role') {
                     $nr = strtolower(trim((string)($_POST['new_role'] ?? '')));
                     if (!in_array($nr, $assignable_roles, true)) {
@@ -208,7 +216,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $ord = $ost->fetch();
                     if ($ord && $ord['status'] === 'pending') {
                         if ($op === 'approve') {
-                            $pdo->prepare('UPDATE users SET tier = ? WHERE id = ?')->execute([$ord['requested_tier'], (int)$ord['user_id']]);
+                            $pdo->prepare('UPDATE users SET tier = ?, tier_expires_at = ? WHERE id = ?')->execute([$ord['requested_tier'], time() + (30 * 86400), (int)$ord['user_id']]);
                             $pdo->prepare('UPDATE plan_orders SET status = ? WHERE id = ?')->execute(['approved', $oid]);
                             $msg = "Approved order #ORD-{$oid}: {$ord['username']} upgraded to {$ord['requested_tier']}.";
                         } elseif ($op === 'reject') {
@@ -907,13 +915,16 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
         <input type="hidden" name="target_uid" id="nkEdTierUid" value="">
         <input type="hidden" name="op" value="set_tier">
         <div>
-          <label>Subscription Tier</label>
-          <select name="new_tier" id="nkEdTierSel" class="nk-select-dd">
-            <option value="Standard">Standard</option>
-            <option value="Pro">Pro</option>
-            <option value="Ultimate">Ultimate</option>
-            <option value="Enterprise">Enterprise</option>
-          </select>
+          <label>Subscription Tier &amp; Days (opt)</label>
+          <div style="display:grid;grid-template-columns:1fr 82px;gap:8px;">
+            <select name="new_tier" id="nkEdTierSel" class="nk-select-dd">
+              <option value="Standard">Standard</option>
+              <option value="Pro">Pro</option>
+              <option value="Ultimate">Ultimate</option>
+              <option value="Enterprise">Enterprise</option>
+            </select>
+            <input type="number" name="expire_days" min="0" max="3650" placeholder="Days" title="Leave empty to keep, 0 = unlimited, or enter days (e.g. 5)" style="height:38px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);padding:0 10px;font-size:12.5px;">
+          </div>
         </div>
         <button type="submit" class="btn btn-sm nk-ed-save">Save Tier</button>
       </form>

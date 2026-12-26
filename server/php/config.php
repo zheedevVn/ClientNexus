@@ -118,6 +118,9 @@ function nk_ensure_extended_schema(PDO $pdo): void {
     if (!isset($cols['hwid_reset_date'])) {
         $pdo->exec('ALTER TABLE users ADD COLUMN hwid_reset_date TEXT DEFAULT NULL');
     }
+    if (!isset($cols['tier_expires_at'])) {
+        $pdo->exec('ALTER TABLE users ADD COLUMN tier_expires_at INTEGER DEFAULT NULL');
+    }
     if (!isset($cols['role'])) {
         $pdo->exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'");
     }

@@ -200,7 +200,7 @@ function nk_b64url_decode(string $str): string {
 
 $current_user = null;
 if (!empty($_SESSION['nk_uid'])) {
-    $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, role, created_by, hwid, status, client_hash, last_login, created_at, totp_enabled, totp_secret, recovery_codes, notify_email_login, notify_telegram, api_token, session_version, hwid_reset_count, hwid_reset_date FROM users WHERE id = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id, username, display_name, email, discord, license_key, tier, role, created_by, tier_expires_at, hwid, status, client_hash, last_login, created_at, totp_enabled, totp_secret, recovery_codes, notify_email_login, notify_telegram, api_token, session_version, hwid_reset_count, hwid_reset_date FROM users WHERE id = ? LIMIT 1');
     $stmt->execute([(int)$_SESSION['nk_uid']]);
     $current_user = $stmt->fetch() ?: null;
     $sv_ok = !$current_user || !isset($_SESSION['nk_sv']) || (int)$_SESSION['nk_sv'] === (int)($current_user['session_version'] ?? 1);
@@ -799,6 +799,17 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-lock-ico { position: absolute; top: 3px; width: 26px; height: 26px; z-index: 1; fill: #111827; stroke: #111827; pointer-events: none; }
   .nk-lock-ico.is-unlock { left: 35px; }
   .nk-lock-ico.is-lock { left: 3px; }
+  /* From Uiverse.io by kennyotsu - https://uiverse.io/kennyotsu/fast-emu-70
+     MIT License, Copyright (c) kennyotsu (kotsu) */
+  .nk-exp-wrap { width: 100%; max-width: 100%; font-size: 0.875rem; line-height: 1.25rem; display: flex; flex-direction: column; gap: 1rem; margin-bottom: 18px; }
+  .nk-exp-alert { background-color: rgb(254, 252, 232); border-left: 4px solid rgb(250, 204, 21); border-radius: 0.375rem; padding: 1rem; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25); }
+  .nk-exp-flex { display: flex; align-items: flex-start; }
+  .nk-exp-ico { flex-shrink: 0; }
+  .nk-exp-svg { height: 1.25rem; width: 1.25rem; color: rgb(250, 204, 21); display: block; }
+  .nk-exp-body { margin-left: 0.75rem; color: rgb(202, 138, 4); font-size: 0.875rem; line-height: 1.35rem; }
+  .nk-exp-body p { margin: 0; color: rgb(161, 98, 7); }
+  .nk-exp-link { font-weight: 600; color: rgb(141, 56, 0); text-decoration: underline; margin-left: 4px; }
+  .nk-exp-link:hover { color: rgb(202, 138, 4); }
 
   /* Custom Glass Dropdown (.nk-dd) */
   .nk-dd { position: relative; width: 100%; }
@@ -2559,7 +2570,29 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
         </div>
       </header>
       <main class="content">
+<?= nk_render_expiry_alert($current_user) ?>
 <?php
+}
+
+function nk_render_expiry_alert(?array $u): string {
+    if (!$u) return '';
+    $exp = (int)($u['tier_expires_at'] ?? 0);
+    if ($exp <= 0) return '';
+    $rem = $exp - time();
+    if ($rem > 5 * 86400) return '';
+    $tier = htmlspecialchars((string)($u['tier'] ?? 'Standard'));
+    if ($rem <= 0) {
+        $txt = nk_t("Your {$tier} plan has expired. Renew or upgrade to continue full access.", "Gói {$tier} của bạn đã hết hạn. Vui lòng gia hạn hoặc nâng cấp để tiếp tục sử dụng.");
+    } else {
+        $days = max(1, (int)ceil($rem / 86400));
+        $txt = nk_t("Your {$tier} plan expires in {$days} day(s). Renew early to avoid interruption.", "Gói {$tier} của bạn chỉ còn {$days} ngày nữa sẽ hết hạn. Gia hạn ngay để tránh gián đoạn.");
+    }
+    $cta = nk_t('Upgrade To Premium', 'Gia hạn / Nâng cấp');
+    return '<!-- From Uiverse.io by kennyotsu - https://uiverse.io/kennyotsu/fast-emu-70 | MIT License, Copyright (c) kennyotsu (kotsu) -->'
+        . '<div class="nk-exp-wrap"><div class="nk-exp-alert"><div class="nk-exp-flex">'
+        . '<div class="nk-exp-ico"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" class="nk-exp-svg"><path clip-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" fill-rule="evenodd"></path></svg></div>'
+        . '<div class="nk-exp-body"><p>' . htmlspecialchars($txt) . ' <a class="nk-exp-link" href="/client/user/plans">' . htmlspecialchars($cta) . '</a></p></div>'
+        . '</div></div></div>';
 }
 
 function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $payload_count = 0, string $active_tab = 'overview'): void {
