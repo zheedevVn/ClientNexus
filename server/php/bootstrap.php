@@ -633,9 +633,28 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     color: var(--text); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; min-height: 100dvh; overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -webkit-user-select: none; user-select: none;
+    --nk-cur-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l13 11.5-5.6.9 3.1 6.3-2.2 1.1-3.1-6.3L4 20V2z' fill='%230B0D11' stroke='%23FFFFFF' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, default;
+    --nk-cur-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.5a1.5 1.5 0 0 1 3 0V10h1.2a1.5 1.5 0 0 1 1.5 1.5v.3a1.5 1.5 0 0 1 2.2 1.3v.4a1.5 1.5 0 0 1 2.1 1.4v2.6c0 2.8-2.1 5-5 5h-2.5c-2.2 0-4.1-1.2-5.1-3.1L4.6 15a1.4 1.4 0 0 1 2.3-1.5L9 15.2V2.5z' fill='%230B0D11' stroke='%23FFFFFF' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 9 2, pointer;
+    --nk-cur-ibeam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M8 4h8M8 20h8M12 4v16' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8.5 4h7M8.5 20h7M12 4v16' stroke='%230B0D11' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, text;
+    --nk-cur-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v18M3 12h18' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M12 3.5v17M3.5 12h17' stroke='%230B0D11' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, crosshair;
+    --nk-cur-menu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l9.5 8.5-4.1.7 2.2 4.6-1.7.8-2.2-4.6L3 15V2z' fill='%230B0D11' stroke='%23FFFFFF' stroke-width='1.3' stroke-linejoin='round'/%3E%3Crect x='13' y='11' width='9' height='10' rx='1.5' fill='%230B0D11' stroke='%23FFFFFF' stroke-width='1.2'/%3E%3Cpath d='M15 14h5M15 16.5h5M15 19h3.5' stroke='%23FFFFFF' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") 3 2, context-menu;
+    cursor: var(--nk-cur-arrow);
   }
-  input, textarea, select, pre, code, .kv .v, .faq-body {
+  a, button, [role="button"], label[for], .btn, .side-link, .nk-qlink, .nk-dd-btn, .nk-dd-opt, .nk-glass-cb, .nk-lock-sw, .nk-tgl-wrap, .nk-uiverse-dl, .nk-ed-act, .nk-u-view, .theme-switch__container, .mob-tab {
+    cursor: var(--nk-cur-hand) !important;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, pre, code, .kv .v, .faq-body {
     -webkit-user-select: text; user-select: text;
+    cursor: var(--nk-cur-ibeam);
+  }
+  .nk-key-copy, [data-copy-key], #nkCopySyncKey, #nkEdCopyKeyBtn {
+    cursor: var(--nk-cur-menu) !important;
+  }
+  svg[role="img"], canvas {
+    cursor: var(--nk-cur-cross);
+  }
+  :disabled, [aria-disabled="true"] {
+    cursor: not-allowed !important;
   }
   h1, h2, h3, .brand, .sec-title, .metric-val, .price-num {
     font-family: "Space Grotesk", "Inter", -apple-system, sans-serif;
