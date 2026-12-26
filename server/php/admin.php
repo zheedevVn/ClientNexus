@@ -666,11 +666,13 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     .nk-ed-form select { height: 38px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); font-size: 13px; padding: 0 12px; }
     .nk-ed-save { height: 38px; min-width: 86px; border-radius: 10px; font-size: 12.5px; font-weight: 600; }
     .nk-modal-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.07); }
-    .nk-ed-act { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.035); color: var(--text); transition: all 0.16s ease; }
-    .nk-ed-act:hover { border-color: rgba(200,164,93,0.45); background: rgba(200,164,93,0.08); }
-    .nk-ed-act svg { width: 14px; height: 14px; opacity: 0.85; flex-shrink: 0; }
-    .nk-ed-act.danger { border-color: rgba(239,68,68,0.28); background: rgba(239,68,68,0.08); color: #f87171; }
-    .nk-ed-act.danger:hover { border-color: rgba(239,68,68,0.55); background: rgba(239,68,68,0.16); }
+    .nk-ed-act { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; background: rgba(255,255,255,0.068); color: rgba(255,255,255,0.85); text-shadow: 0 0 18px rgba(255,255,255,0.32); transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .nk-ed-act:hover { color: #fff; border-color: rgba(255,255,255,0.623); background: linear-gradient(to bottom, rgba(255,255,255,0.144), rgba(255,255,255,0.247), rgba(255,255,255,0.39)); box-shadow: 0 4px rgba(255,255,255,0.58); transform: translateY(-4px); }
+    .nk-ed-act:active { transform: translateY(2px); box-shadow: none; }
+    .nk-ed-act svg { width: 14px; height: 14px; opacity: 0.9; flex-shrink: 0; }
+    .nk-ed-act.danger { border-color: transparent; background: rgba(196,91,91,0.16); color: #f87171; text-shadow: 0 0 16px rgba(248,113,113,0.28); }
+    .nk-ed-act.danger:hover { color: #fff; border-color: rgba(248,113,113,0.75); background: linear-gradient(to bottom, rgba(239,68,68,0.18), rgba(239,68,68,0.32), rgba(239,68,68,0.45)); box-shadow: 0 4px rgba(248,113,113,0.65); transform: translateY(-4px); }
+    .nk-ed-act.danger:active { transform: translateY(2px); box-shadow: none; }
   </style>
 
   <div class="nk-ra-head">
