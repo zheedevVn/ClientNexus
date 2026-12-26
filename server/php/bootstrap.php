@@ -1270,7 +1270,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-cookie-inner { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2.25rem 1.5rem 1.5rem; position: relative; }
   .nk-cookie-svg-wrap { position: relative; margin: -4rem auto 2rem; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45)); }
   .nk-cookie-heading { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; margin: 0 0 0.5rem 0; text-align: left; margin-right: auto; color: var(--text); }
-  .nk-cookie-desc { width: 100%; margin: 0 0 1rem 0; font-size: 0.875rem; line-height: 1.35rem; text-align: justify; color: var(--muted); }
+  .nk-cookie-desc { width: 100%; margin: 0 0 1rem 0; font-size: 0.875rem; line-height: 1.4rem; text-align: left; color: var(--muted); }
   .nk-cookie-desc a { font-size: 0.875rem; cursor: pointer; font-weight: 600; color: var(--gold); text-decoration: underline; text-underline-offset: 2px; transition: color 0.15s ease; }
   .nk-cookie-desc a:hover { color: var(--gold-hov); }
   .nk-cookie-prefs { display: none; width: 100%; margin-bottom: 1rem; padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-soft); gap: 8px; font-size: 0.75rem; color: var(--muted); }
