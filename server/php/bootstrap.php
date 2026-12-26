@@ -1278,8 +1278,9 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-cookie-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
   .nk-cookie-pref { margin-bottom: 0.5rem; font-size: 0.85rem; line-height: 1.25rem; margin-right: auto; color: var(--muted); cursor: pointer; font-weight: 600; transition: color 0.15s ease; border: none; background: transparent; padding: 0; text-underline-offset: 2px; }
   .nk-cookie-pref:hover { color: var(--text); text-decoration: underline; }
-  .nk-cookie-accept { position: absolute; font-weight: 700; right: 1.5rem; bottom: 1.35rem; cursor: pointer; padding: 0.5rem 2rem; width: max-content; white-space: nowrap; font-size: 0.85rem; line-height: 1.25rem; border-radius: 0.5rem; border: none; transition: filter 0.15s ease, transform 0.15s ease; color: #0B0D11; background: linear-gradient(135deg, var(--gold-hov), var(--gold)); box-shadow: 0 6px 18px rgba(200, 164, 93, 0.25); }
-  .nk-cookie-accept:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .nk-cookie-accept { position: absolute; right: 1.5rem; bottom: 1.35rem; display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1.75rem; width: max-content; white-space: nowrap; font-size: 0.85rem; line-height: 1.25rem; font-weight: 600; border-radius: 6px; border: 1px solid transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1); background: rgba(255, 255, 255, 0.068); color: rgba(255, 255, 255, 0.85); text-shadow: 0 0 20px rgba(255, 255, 255, 0.35); }
+  .nk-cookie-accept:hover { color: #fff; border-color: rgba(255, 255, 255, 0.623); background: linear-gradient(to bottom, rgba(255, 255, 255, 0.144), rgba(255, 255, 255, 0.247), rgba(255, 255, 255, 0.39)); box-shadow: 0 5px rgba(255, 255, 255, 0.623); transform: translateY(-5px); }
+  .nk-cookie-accept:active { transform: translateY(2px); box-shadow: none; }
   @media (max-width: 860px) {
     .nk-cookie-card { left: 12px; right: 12px; margin: 0 auto; width: calc(100vw - 24px); max-width: 360px; bottom: max(12px, env(safe-area-inset-bottom)); }
     .nk-cookie-card.has-tabbar { bottom: calc(66px + env(safe-area-inset-bottom)); }
