@@ -320,10 +320,10 @@ nk_render_public_nav();
           padding: 30px 34px;
           border-radius: 20px;
           border: none;
-          background: linear-gradient(155deg, rgba(22, 32, 58, 0.56), rgba(10, 15, 30, 0.72));
-          backdrop-filter: blur(22px) saturate(150%);
-          -webkit-backdrop-filter: blur(22px) saturate(150%);
-          box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+          background: linear-gradient(155deg, rgba(25, 42, 78, 0.34), rgba(14, 24, 48, 0.44));
+          backdrop-filter: blur(22px) saturate(145%);
+          -webkit-backdrop-filter: blur(22px) saturate(145%);
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
         @media (max-width: 760px) {
           .nk-contact-wrap {
@@ -363,16 +363,16 @@ nk_render_public_nav();
            MIT License, Copyright (c) ayman-ashine (Ayman Ashine) */
         .nk-social-card {
           --nk-sc-dark: rgba(255, 255, 255, 0.068);
-          --nk-sc-darker: rgba(11, 15, 28, 0.82);
+          --nk-sc-darker: rgba(255, 255, 255, 0.045);
           --nk-sc-semidark: rgba(255, 255, 255, 0.22);
           --nk-sc-lightgray: #e8e8e8;
           --nk-sc-unit: 10px;
 
           width: 244px;
           background: var(--nk-sc-darker);
-          backdrop-filter: blur(18px);
-          -webkit-backdrop-filter: blur(18px);
-          box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          box-shadow: 0 16px 38px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.1);
           border: none;
           border-radius: 14px;
           position: relative;
@@ -384,18 +384,18 @@ nk_render_public_nav();
           content: "";
           position: absolute;
           width: 120%;
-          height: 20%;
-          top: 40%;
+          height: 22%;
+          top: 38%;
           left: -10%;
-          background: linear-gradient(144deg, #af40ff, #5b42f3 50%, #00ddeb);
-          animation: nkSocialFloatingLight 2.5s infinite ease-in-out;
-          filter: blur(20px);
+          background: linear-gradient(144deg, rgba(96, 165, 250, 0.42), rgba(200, 164, 93, 0.3) 50%, rgba(56, 189, 248, 0.38));
+          animation: nkSocialFloatingLight 2.8s infinite ease-in-out;
+          filter: blur(26px);
           pointer-events: none;
         }
         @keyframes nkSocialFloatingLight {
-          0% { transform: rotate(-5deg) translateY(-5%); opacity: 0.5; }
-          50% { transform: rotate(5deg) translateY(5%); opacity: 1; }
-          100% { transform: rotate(-5deg) translateY(-5%); opacity: 0.5; }
+          0% { transform: rotate(-5deg) translateY(-5%); opacity: 0.38; }
+          50% { transform: rotate(5deg) translateY(5%); opacity: 0.72; }
+          100% { transform: rotate(-5deg) translateY(-5%); opacity: 0.38; }
         }
         .nk-social-card::after {
           content: "";
@@ -404,8 +404,8 @@ nk_render_public_nav();
           height: 100%;
           top: 0%;
           left: 0%;
-          background: linear-gradient(144deg, #af40ff, #5b42f3 50%, #00ddeb);
-          filter: blur(20px);
+          background: linear-gradient(144deg, rgba(96, 165, 250, 0.35), rgba(200, 164, 93, 0.25) 50%, rgba(56, 189, 248, 0.35));
+          filter: blur(24px);
           pointer-events: none;
           animation: nkSocialIntro 1s ease-in forwards;
         }
