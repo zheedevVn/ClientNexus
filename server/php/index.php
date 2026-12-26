@@ -478,7 +478,7 @@ nk_render_public_nav();
         <!-- From Uiverse.io by ayman-ashine - https://uiverse.io/ayman-ashine/giant-newt-7 -->
         <div class="nk-social-card">
           <img class="nk-sc-image" alt="Astronaut" src="/assets/astronaut.png" width="200" height="241" loading="lazy" />
-          <div class="nk-sc-heading">We're on Social Media</div>
+          <div class="nk-sc-heading">Founder NexusKing</div>
           <div class="nk-sc-icons">
             <a href="https://t.me/zheevipv1" target="_blank" rel="noopener" title="Telegram @zheevipv1" aria-label="Telegram">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" height="22" width="22">
