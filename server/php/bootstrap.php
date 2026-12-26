@@ -1004,16 +1004,14 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .side-brand { height: 56px; padding: 0 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
   .side-body { flex: 1; padding: 18px 12px; overflow-y: auto; }
   .side-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: 0.9px; color: var(--dim); padding: 0 10px 8px; text-transform: uppercase; }
-  /* From Uiverse.io by reglobby - https://uiverse.io/reglobby/red-mayfly-78
-     MIT License, Copyright (c) reglobby (murphyy) */
-  .side-nav { display: flex; flex-direction: column; gap: 3px; margin-bottom: 20px; }
-  .side-link { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--muted); transition: background-color 0.15s ease, color 0.15s ease; }
+  /* From Uiverse.io by ke1221 - https://uiverse.io/ke1221/ancient-walrus-24
+     MIT License, Copyright (c) ke1221 */
+  .side-nav { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .side-link { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 0.5em; font-size: 13.5px; font-weight: 500; color: var(--muted); background: rgba(20, 26, 42, 0.72); border: 1px solid rgba(255, 255, 255, 0.04); box-shadow: 4px 4px 10px rgba(4, 6, 12, 0.75), -3px -3px 8px rgba(255, 255, 255, 0.035); cursor: pointer; transition: all 0.3s ease; }
   .side-link-l { display: flex; align-items: center; gap: 10px; }
-  .side-link svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; opacity: 0.85; transition: opacity 0.15s ease, color 0.15s ease; }
-  .side-link:not(:active):hover, .side-link:focus-visible { background: rgba(255,255,255,0.055); color: var(--text); outline: none; }
-  .side-link.active, .side-link:active { background: rgba(200,164,93,0.11); color: var(--gold); font-weight: 600; }
-  .side-link::before { content: ""; position: absolute; top: 10%; left: -6px; width: 4px; height: 80%; border-radius: 5px; background: var(--gold); opacity: 0; transition: opacity 0.16s ease, transform 0.16s ease; transform: scaleY(0.6); }
-  .side-link.active::before, .side-link:focus-visible::before, .side-link:active::before { opacity: 1; transform: scaleY(1); }
+  .side-link svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; opacity: 0.85; transition: opacity 0.2s ease, color 0.2s ease; }
+  .side-link:not(:active):hover, .side-link:focus-visible { background: rgba(26, 33, 52, 0.88); border-color: rgba(255, 255, 255, 0.08); color: var(--text); outline: none; }
+  .side-link.active, .side-link:active { background: rgba(14, 18, 30, 0.92); border-color: rgba(200, 164, 93, 0.22); color: var(--gold); font-weight: 600; box-shadow: inset 4px 4px 10px rgba(3, 5, 10, 0.85), inset -3px -3px 8px rgba(255, 255, 255, 0.03); }
   .side-link.active svg { opacity: 1; }
   .nk-radio-nav { display: none; flex-direction: column; background: rgba(13, 17, 23, 0.72); border: 1px solid var(--border); border-radius: 8px; padding: 6px 6px 6px 14px; margin-bottom: 18px; gap: 2px; }
   .nk-radio-opt { position: relative; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 5px; font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
