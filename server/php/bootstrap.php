@@ -640,7 +640,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     --nk-cur-menu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l9.5 8.5-4.1.7 2.2 4.6-1.7.8-2.2-4.6L3 15V2z' fill='%230B0D11' stroke='%23FFFFFF' stroke-width='1.3' stroke-linejoin='round'/%3E%3Crect x='13' y='11' width='9' height='10' rx='1.5' fill='%230B0D11' stroke='%23FFFFFF' stroke-width='1.2'/%3E%3Cpath d='M15 14h5M15 16.5h5M15 19h3.5' stroke='%23FFFFFF' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") 3 2, context-menu;
     cursor: var(--nk-cur-arrow);
   }
-  a, button, [role="button"], label[for], .btn, .side-link, .nk-qlink, .nk-dd-btn, .nk-dd-opt, .nk-glass-cb, .nk-lock-sw, .nk-tgl-wrap, .nk-uiverse-dl, .nk-ed-act, .nk-u-view, .theme-switch__container, .mob-tab {
+  a, button, summary, select, label, [role="button"], input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"], .btn, .side-link, .nk-qlink, .nk-dd-btn, .nk-dd-opt, .nk-glass-cb, .nk-lock-sw, .nk-tgl-wrap, .nk-uiverse-dl, .nk-ed-act, .nk-u-view, .theme-switch__container, .mob-tab, .nk-fig-card, .nk-rev-radio, .nk-bar, .preview-tab, .icon-btn, .nav-toggle, .desk-side-toggle, .side-toggle, .pw-toggle, .nk-pag-btn, .nk-cookie-opt, .nk-cookie-pref, .nk-cookie-accept, .nk-btt-btn, .nk-modal-x, .nk-toast-x, .nk-learn-more {
     cursor: var(--nk-cur-hand) !important;
   }
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, pre, code, .kv .v, .faq-body {

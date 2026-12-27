@@ -98,7 +98,7 @@ nk_render_public_nav();
         /* From Uiverse.io by Darlley - https://uiverse.io/Darlley/lazy-seahorse-31
            MIT License, Copyright (c) Darlley (Darlley) */
         .nk-fig-grid { position: relative; }
-        .nk-fig-card { position: relative; overflow: visible !important; cursor: pointer; }
+        .nk-fig-card { position: relative; overflow: visible !important; cursor: var(--nk-cur-hand, pointer); }
         .nk-fig-box {
           position: absolute;
           inset: -2px;
