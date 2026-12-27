@@ -224,43 +224,37 @@ nk_render_public_nav();
         if (!cards.length) return;
         var paused = false, idx = 0, timers = [];
         function clearTimers(){ while(timers.length) clearTimeout(timers.pop()); }
-        function moveTo(card, rx, ry){
-          var x = Math.round(card.offsetLeft + card.offsetWidth * rx);
-          var y = Math.round(card.offsetTop + card.offsetHeight * ry);
+        function moveToHeading(card){
+          var h3 = card.querySelector('h3');
+          var gridRect = grid.getBoundingClientRect();
+          var targetRect = (h3 || card).getBoundingClientRect();
+          var x = Math.round(targetRect.left - gridRect.left + (h3 ? Math.min(targetRect.width * 0.72, 130) : targetRect.width * 0.5));
+          var y = Math.round(targetRect.top - gridRect.top + (h3 ? targetRect.height * 0.75 : targetRect.height * 0.35));
           cursor.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
         }
         function setActive(i){
           cards.forEach(function(c, ci){ c.classList.toggle('is-fig-active', ci === i); });
         }
         function step(){
-          if (paused) { timers.push(setTimeout(step, 500)); return; }
+          if (paused) { timers.push(setTimeout(step, 400)); return; }
           var card = cards[idx];
           cursor.classList.add('is-visible');
-          moveTo(card, 0.62, 0.56);
+          moveToHeading(card);
           timers.push(setTimeout(function(){
             cursor.classList.add('is-clicking');
             setActive(idx);
-          }, 520));
+          }, 620));
           timers.push(setTimeout(function(){
             cursor.classList.remove('is-clicking');
-          }, 720));
-          timers.push(setTimeout(function(){
-            moveTo(card, 0.72, 0.30);
-          }, 1150));
-          timers.push(setTimeout(function(){
-            moveTo(card, 0.36, 0.70);
-          }, 1900));
-          timers.push(setTimeout(function(){
-            moveTo(card, 0.66, 0.52);
-          }, 2650));
+          }, 820));
           timers.push(setTimeout(function(){
             idx = (idx + 1) % cards.length;
             step();
-          }, 3350));
+          }, 2500));
         }
         grid.addEventListener('mouseenter', function(){ paused = true; cursor.classList.remove('is-visible'); setActive(-1); });
         grid.addEventListener('mouseleave', function(){ paused = false; clearTimers(); step(); });
-        moveTo(cards[0], 0.72, 0.72);
+        moveToHeading(cards[0]);
         timers.push(setTimeout(step, 350));
       })();
       </script>
