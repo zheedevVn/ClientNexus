@@ -102,29 +102,29 @@ nk_render_public_nav();
         .nk-fig-box {
           position: absolute;
           inset: -2px;
-          border: 2px solid #2563EB;
-          background: rgba(37, 99, 235, 0.05);
+          border: 1.5px solid rgba(200, 164, 93, 0.85);
+          background: rgba(200, 164, 93, 0.05);
           border-radius: 12px;
           pointer-events: none;
           z-index: 3;
           opacity: 0;
         }
-        .nk-fig-card:nth-child(1) .nk-fig-box { animation: nkFigBox1 9s ease infinite; }
-        .nk-fig-card:nth-child(2) .nk-fig-box { animation: nkFigBox2 9s ease infinite; }
-        .nk-fig-card:nth-child(3) .nk-fig-box { animation: nkFigBox3 9s ease infinite; }
+        .nk-fig-card:nth-child(1) .nk-fig-box { animation: nkFigBox1 11s ease infinite; }
+        .nk-fig-card:nth-child(2) .nk-fig-box { animation: nkFigBox2 11s ease infinite; }
+        .nk-fig-card:nth-child(3) .nk-fig-box { animation: nkFigBox3 11s ease infinite; }
         .nk-fig-card:hover .nk-fig-box { opacity: 1 !important; animation: none !important; }
         .nk-fig-handle {
           position: absolute;
-          width: 9px;
-          height: 9px;
-          background: #ffffff;
-          border: 2px solid #2563EB;
-          border-radius: 1px;
+          width: 8px;
+          height: 8px;
+          background: #0B0D11;
+          border: 2px solid var(--gold-hov);
+          border-radius: 1.5px;
         }
-        .nk-fig-handle.tl { top: -5px; left: -5px; }
-        .nk-fig-handle.tr { top: -5px; right: -5px; }
-        .nk-fig-handle.bl { bottom: -5px; left: -5px; }
-        .nk-fig-handle.br { bottom: -5px; right: -5px; }
+        .nk-fig-handle.tl { top: -4px; left: -4px; }
+        .nk-fig-handle.tr { top: -4px; right: -4px; }
+        .nk-fig-handle.bl { bottom: -4px; left: -4px; }
+        .nk-fig-handle.br { bottom: -4px; right: -4px; }
         .nk-fig-cursor {
           position: absolute;
           left: 22%;
@@ -135,72 +135,84 @@ nk_render_public_nav();
           align-items: flex-start;
           gap: 2px;
           transform-origin: top left;
-          animation: nkFigCursorTour 9s ease-in-out infinite;
+          animation: nkFigCursorTour 11s ease-in-out infinite;
         }
-        .nk-fig-cursor svg { width: 22px; height: 22px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45)); }
+        .nk-fig-cursor svg { width: 22px; height: 22px; flex-shrink: 0; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.55)); }
         .nk-fig-badge {
           margin-top: 14px;
-          background: #2563EB;
-          color: #ffffff;
+          background: linear-gradient(135deg, var(--gold-hov), var(--gold));
+          color: #0B0D11;
           font-size: 11px;
-          font-weight: 600;
+          font-weight: 700;
           padding: 3px 9px;
           border-radius: 2px 6px 6px 6px;
           white-space: nowrap;
-          box-shadow: 0 4px 12px rgba(37, 99, 235, 0.38);
+          box-shadow: 0 4px 14px rgba(200, 164, 93, 0.35);
         }
         @keyframes nkFigCursorTour {
-          0%   { left: 20%; top: 62%; opacity: 0; transform: scale(1); }
-          5%   { left: 20%; top: 62%; opacity: 1; transform: scale(1); }
-          10%  { left: 18%; top: 52%; opacity: 1; transform: scale(0.9); }
-          14%  { left: 18%; top: 52%; opacity: 1; transform: scale(1); }
-          32%  { left: 18%; top: 52%; opacity: 1; transform: scale(1); }
-          40%  { left: 52%; top: 52%; opacity: 1; transform: scale(1); }
-          44%  { left: 52%; top: 52%; opacity: 1; transform: scale(0.9); }
-          48%  { left: 52%; top: 52%; opacity: 1; transform: scale(1); }
-          65%  { left: 52%; top: 52%; opacity: 1; transform: scale(1); }
-          73%  { left: 84%; top: 52%; opacity: 1; transform: scale(1); }
-          77%  { left: 84%; top: 52%; opacity: 1; transform: scale(0.9); }
-          81%  { left: 84%; top: 52%; opacity: 1; transform: scale(1); }
-          95%  { left: 84%; top: 52%; opacity: 1; transform: scale(1); }
-          100% { left: 86%; top: 58%; opacity: 0; transform: scale(1); }
+          0%   { left: 26%; top: 76%; opacity: 0; transform: scale(1); }
+          5%   { left: 21%; top: 56%; opacity: 1; transform: scale(1); }
+          9%   { left: 17%; top: 44%; opacity: 1; transform: scale(0.88); }
+          12%  { left: 17%; top: 44%; opacity: 1; transform: scale(1); }
+          18%  { left: 24%; top: 32%; opacity: 1; transform: scale(1); }
+          23%  { left: 13%; top: 64%; opacity: 1; transform: scale(1); }
+          31%  { left: 22%; top: 50%; opacity: 1; transform: scale(1); }
+          38%  { left: 50%; top: 36%; opacity: 1; transform: scale(1); }
+          42%  { left: 51%; top: 46%; opacity: 1; transform: scale(0.88); }
+          45%  { left: 51%; top: 46%; opacity: 1; transform: scale(1); }
+          52%  { left: 57%; top: 62%; opacity: 1; transform: scale(1); }
+          58%  { left: 46%; top: 56%; opacity: 1; transform: scale(1); }
+          65%  { left: 54%; top: 40%; opacity: 1; transform: scale(1); }
+          72%  { left: 82%; top: 36%; opacity: 1; transform: scale(1); }
+          76%  { left: 84%; top: 48%; opacity: 1; transform: scale(0.88); }
+          79%  { left: 84%; top: 48%; opacity: 1; transform: scale(1); }
+          86%  { left: 77%; top: 62%; opacity: 1; transform: scale(1); }
+          92%  { left: 88%; top: 40%; opacity: 1; transform: scale(1); }
+          97%  { left: 85%; top: 56%; opacity: 1; transform: scale(1); }
+          100% { left: 89%; top: 70%; opacity: 0; transform: scale(1); }
         }
         @keyframes nkFigBox1 {
-          0%, 9%   { opacity: 0; }
-          12%, 34% { opacity: 1; }
-          38%, 100%{ opacity: 0; }
+          0%, 8%   { opacity: 0; }
+          11%, 33% { opacity: 1; }
+          36%, 100%{ opacity: 0; }
         }
         @keyframes nkFigBox2 {
-          0%, 43%  { opacity: 0; }
-          46%, 67% { opacity: 1; }
-          71%, 100%{ opacity: 0; }
+          0%, 41%  { opacity: 0; }
+          44%, 66% { opacity: 1; }
+          69%, 100%{ opacity: 0; }
         }
         @keyframes nkFigBox3 {
-          0%, 76%  { opacity: 0; }
-          79%, 96% { opacity: 1; }
+          0%, 75%  { opacity: 0; }
+          78%, 97% { opacity: 1; }
           100%     { opacity: 0; }
         }
         @media (max-width: 860px) {
           .nk-fig-cursor {
             left: 64%;
             top: 18%;
-            animation: nkFigCursorMobTour 9s ease-in-out infinite;
+            animation: nkFigCursorMobTour 11s ease-in-out infinite;
           }
           @keyframes nkFigCursorMobTour {
-            0%   { left: 66%; top: 21%; opacity: 0; transform: scale(1); }
-            5%   { left: 66%; top: 21%; opacity: 1; transform: scale(1); }
-            10%  { left: 62%; top: 17%; opacity: 1; transform: scale(0.9); }
-            14%  { left: 62%; top: 17%; opacity: 1; transform: scale(1); }
-            32%  { left: 62%; top: 17%; opacity: 1; transform: scale(1); }
-            40%  { left: 62%; top: 50%; opacity: 1; transform: scale(1); }
-            44%  { left: 62%; top: 50%; opacity: 1; transform: scale(0.9); }
-            48%  { left: 62%; top: 50%; opacity: 1; transform: scale(1); }
-            65%  { left: 62%; top: 50%; opacity: 1; transform: scale(1); }
-            73%  { left: 62%; top: 83%; opacity: 1; transform: scale(1); }
-            77%  { left: 62%; top: 83%; opacity: 1; transform: scale(0.9); }
-            81%  { left: 62%; top: 83%; opacity: 1; transform: scale(1); }
-            95%  { left: 62%; top: 83%; opacity: 1; transform: scale(1); }
-            100% { left: 66%; top: 87%; opacity: 0; transform: scale(1); }
+            0%   { left: 72%; top: 24%; opacity: 0; transform: scale(1); }
+            5%   { left: 64%; top: 18%; opacity: 1; transform: scale(1); }
+            9%   { left: 56%; top: 14%; opacity: 1; transform: scale(0.88); }
+            12%  { left: 56%; top: 14%; opacity: 1; transform: scale(1); }
+            18%  { left: 70%; top: 11%; opacity: 1; transform: scale(1); }
+            24%  { left: 46%; top: 22%; opacity: 1; transform: scale(1); }
+            31%  { left: 62%; top: 16%; opacity: 1; transform: scale(1); }
+            38%  { left: 60%; top: 44%; opacity: 1; transform: scale(1); }
+            42%  { left: 58%; top: 49%; opacity: 1; transform: scale(0.88); }
+            45%  { left: 58%; top: 49%; opacity: 1; transform: scale(1); }
+            52%  { left: 72%; top: 55%; opacity: 1; transform: scale(1); }
+            58%  { left: 44%; top: 51%; opacity: 1; transform: scale(1); }
+            65%  { left: 62%; top: 46%; opacity: 1; transform: scale(1); }
+            72%  { left: 60%; top: 78%; opacity: 1; transform: scale(1); }
+            76%  { left: 58%; top: 82%; opacity: 1; transform: scale(0.88); }
+            79%  { left: 58%; top: 82%; opacity: 1; transform: scale(1); }
+            86%  { left: 44%; top: 88%; opacity: 1; transform: scale(1); }
+            92%  { left: 70%; top: 80%; opacity: 1; transform: scale(1); }
+            97%  { left: 62%; top: 84%; opacity: 1; transform: scale(1); }
+            100% { left: 70%; top: 90%; opacity: 0; transform: scale(1); }
           }
         }
       </style>
@@ -262,7 +274,7 @@ nk_render_public_nav();
           <div class="card-meta"><span>TLS 1.3</span><span>HWID Verified</span></div>
         </div>
         <div class="nk-fig-cursor" aria-hidden="true">
-          <svg viewBox="0 0 26 28" fill="none"><path stroke="#ffffff" stroke-width="2" fill="#2563EB" d="M6.383 27L1 1L24 15L12.745 17.5L6.383 27Z"/></svg>
+          <svg viewBox="0 0 26 28" fill="none"><path stroke="#0B0D11" stroke-width="2" fill="#E2BE74" d="M6.383 27L1 1L24 15L12.745 17.5L6.383 27Z"/></svg>
           <span class="nk-fig-badge">NexusKing</span>
         </div>
       </div>
