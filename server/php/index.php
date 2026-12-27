@@ -108,11 +108,10 @@ nk_render_public_nav();
           pointer-events: none;
           z-index: 3;
           opacity: 0;
+          transition: opacity 0.25s ease;
         }
-        .nk-fig-card:nth-child(1) .nk-fig-box { animation: nkFigBox1 11s ease infinite; }
-        .nk-fig-card:nth-child(2) .nk-fig-box { animation: nkFigBox2 11s ease infinite; }
-        .nk-fig-card:nth-child(3) .nk-fig-box { animation: nkFigBox3 11s ease infinite; }
-        .nk-fig-card:hover .nk-fig-box { opacity: 1 !important; animation: none !important; }
+        .nk-fig-card.is-fig-active .nk-fig-box,
+        .nk-fig-card:hover .nk-fig-box { opacity: 1; }
         .nk-fig-handle {
           position: absolute;
           width: 8px;
@@ -127,17 +126,21 @@ nk_render_public_nav();
         .nk-fig-handle.br { bottom: -4px; right: -4px; }
         .nk-fig-cursor {
           position: absolute;
-          left: 22%;
-          top: 58%;
+          left: 0;
+          top: 0;
           z-index: 5;
           pointer-events: none;
           display: inline-flex;
           align-items: flex-start;
           gap: 2px;
+          opacity: 0;
           transform-origin: top left;
-          animation: nkFigCursorTour 11s ease-in-out infinite;
+          will-change: transform, opacity;
+          transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
         }
-        .nk-fig-cursor svg { width: 22px; height: 22px; flex-shrink: 0; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.55)); }
+        .nk-fig-cursor.is-visible { opacity: 1; }
+        .nk-fig-cursor.is-clicking svg { transform: scale(0.84); }
+        .nk-fig-cursor svg { width: 22px; height: 22px; flex-shrink: 0; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.55)); transition: transform 0.14s ease; }
         .nk-fig-badge {
           margin-top: 14px;
           background: linear-gradient(135deg, var(--gold-hov), var(--gold));
@@ -148,72 +151,6 @@ nk_render_public_nav();
           border-radius: 2px 6px 6px 6px;
           white-space: nowrap;
           box-shadow: 0 4px 14px rgba(200, 164, 93, 0.35);
-        }
-        @keyframes nkFigCursorTour {
-          0%   { left: 26%; top: 76%; opacity: 0; transform: scale(1); }
-          5%   { left: 21%; top: 56%; opacity: 1; transform: scale(1); }
-          9%   { left: 17%; top: 44%; opacity: 1; transform: scale(0.88); }
-          12%  { left: 17%; top: 44%; opacity: 1; transform: scale(1); }
-          18%  { left: 24%; top: 32%; opacity: 1; transform: scale(1); }
-          23%  { left: 13%; top: 64%; opacity: 1; transform: scale(1); }
-          31%  { left: 22%; top: 50%; opacity: 1; transform: scale(1); }
-          38%  { left: 50%; top: 36%; opacity: 1; transform: scale(1); }
-          42%  { left: 51%; top: 46%; opacity: 1; transform: scale(0.88); }
-          45%  { left: 51%; top: 46%; opacity: 1; transform: scale(1); }
-          52%  { left: 57%; top: 62%; opacity: 1; transform: scale(1); }
-          58%  { left: 46%; top: 56%; opacity: 1; transform: scale(1); }
-          65%  { left: 54%; top: 40%; opacity: 1; transform: scale(1); }
-          72%  { left: 82%; top: 36%; opacity: 1; transform: scale(1); }
-          76%  { left: 84%; top: 48%; opacity: 1; transform: scale(0.88); }
-          79%  { left: 84%; top: 48%; opacity: 1; transform: scale(1); }
-          86%  { left: 77%; top: 62%; opacity: 1; transform: scale(1); }
-          92%  { left: 88%; top: 40%; opacity: 1; transform: scale(1); }
-          97%  { left: 85%; top: 56%; opacity: 1; transform: scale(1); }
-          100% { left: 89%; top: 70%; opacity: 0; transform: scale(1); }
-        }
-        @keyframes nkFigBox1 {
-          0%, 8%   { opacity: 0; }
-          11%, 33% { opacity: 1; }
-          36%, 100%{ opacity: 0; }
-        }
-        @keyframes nkFigBox2 {
-          0%, 41%  { opacity: 0; }
-          44%, 66% { opacity: 1; }
-          69%, 100%{ opacity: 0; }
-        }
-        @keyframes nkFigBox3 {
-          0%, 75%  { opacity: 0; }
-          78%, 97% { opacity: 1; }
-          100%     { opacity: 0; }
-        }
-        @media (max-width: 860px) {
-          .nk-fig-cursor {
-            left: 64%;
-            top: 18%;
-            animation: nkFigCursorMobTour 11s ease-in-out infinite;
-          }
-          @keyframes nkFigCursorMobTour {
-            0%   { left: 72%; top: 24%; opacity: 0; transform: scale(1); }
-            5%   { left: 64%; top: 18%; opacity: 1; transform: scale(1); }
-            9%   { left: 56%; top: 14%; opacity: 1; transform: scale(0.88); }
-            12%  { left: 56%; top: 14%; opacity: 1; transform: scale(1); }
-            18%  { left: 70%; top: 11%; opacity: 1; transform: scale(1); }
-            24%  { left: 46%; top: 22%; opacity: 1; transform: scale(1); }
-            31%  { left: 62%; top: 16%; opacity: 1; transform: scale(1); }
-            38%  { left: 60%; top: 44%; opacity: 1; transform: scale(1); }
-            42%  { left: 58%; top: 49%; opacity: 1; transform: scale(0.88); }
-            45%  { left: 58%; top: 49%; opacity: 1; transform: scale(1); }
-            52%  { left: 72%; top: 55%; opacity: 1; transform: scale(1); }
-            58%  { left: 44%; top: 51%; opacity: 1; transform: scale(1); }
-            65%  { left: 62%; top: 46%; opacity: 1; transform: scale(1); }
-            72%  { left: 60%; top: 78%; opacity: 1; transform: scale(1); }
-            76%  { left: 58%; top: 82%; opacity: 1; transform: scale(0.88); }
-            79%  { left: 58%; top: 82%; opacity: 1; transform: scale(1); }
-            86%  { left: 44%; top: 88%; opacity: 1; transform: scale(1); }
-            92%  { left: 70%; top: 80%; opacity: 1; transform: scale(1); }
-            97%  { left: 62%; top: 84%; opacity: 1; transform: scale(1); }
-            100% { left: 70%; top: 90%; opacity: 0; transform: scale(1); }
-          }
         }
       </style>
       <div class="sec-head">
@@ -273,11 +210,60 @@ nk_render_public_nav();
           <p>Access your payloads and runtime modules only after active server authentication and device HWID verification.</p>
           <div class="card-meta"><span>TLS 1.3</span><span>HWID Verified</span></div>
         </div>
-        <div class="nk-fig-cursor" aria-hidden="true">
+        <div class="nk-fig-cursor" id="nkFigCursor" aria-hidden="true">
           <svg viewBox="0 0 26 28" fill="none"><path stroke="#0B0D11" stroke-width="2" fill="#E2BE74" d="M6.383 27L1 1L24 15L12.745 17.5L6.383 27Z"/></svg>
           <span class="nk-fig-badge">NexusKing</span>
         </div>
       </div>
+      <script>
+      (function(){
+        var grid = document.querySelector('.nk-fig-grid');
+        var cursor = document.getElementById('nkFigCursor');
+        if (!grid || !cursor) return;
+        var cards = Array.prototype.slice.call(grid.querySelectorAll('.nk-fig-card'));
+        if (!cards.length) return;
+        var paused = false, idx = 0, timers = [];
+        function clearTimers(){ while(timers.length) clearTimeout(timers.pop()); }
+        function moveTo(card, rx, ry){
+          var x = Math.round(card.offsetLeft + card.offsetWidth * rx);
+          var y = Math.round(card.offsetTop + card.offsetHeight * ry);
+          cursor.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
+        }
+        function setActive(i){
+          cards.forEach(function(c, ci){ c.classList.toggle('is-fig-active', ci === i); });
+        }
+        function step(){
+          if (paused) { timers.push(setTimeout(step, 500)); return; }
+          var card = cards[idx];
+          cursor.classList.add('is-visible');
+          moveTo(card, 0.62, 0.56);
+          timers.push(setTimeout(function(){
+            cursor.classList.add('is-clicking');
+            setActive(idx);
+          }, 520));
+          timers.push(setTimeout(function(){
+            cursor.classList.remove('is-clicking');
+          }, 720));
+          timers.push(setTimeout(function(){
+            moveTo(card, 0.72, 0.30);
+          }, 1150));
+          timers.push(setTimeout(function(){
+            moveTo(card, 0.36, 0.70);
+          }, 1900));
+          timers.push(setTimeout(function(){
+            moveTo(card, 0.66, 0.52);
+          }, 2650));
+          timers.push(setTimeout(function(){
+            idx = (idx + 1) % cards.length;
+            step();
+          }, 3350));
+        }
+        grid.addEventListener('mouseenter', function(){ paused = true; cursor.classList.remove('is-visible'); setActive(-1); });
+        grid.addEventListener('mouseleave', function(){ paused = false; clearTimers(); step(); });
+        moveTo(cards[0], 0.72, 0.72);
+        timers.push(setTimeout(step, 350));
+      })();
+      </script>
       <div style="display:flex;justify-content:center;margin-top:28px;">
         <a href="<?= $current_user ? '/client/user/dashboard' : '/client/auth/login' ?>" class="nk-learn-more" id="ctaLearnMore">
           <span class="nk-lm-circle" aria-hidden="true">
