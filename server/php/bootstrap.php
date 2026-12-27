@@ -1046,7 +1046,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .side-link-l { display: flex; align-items: center; gap: 10px; }
   .side-link svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; opacity: 0.85; transition: opacity 0.2s ease, color 0.2s ease; }
   .side-link:not(:active):hover, .side-link:focus-visible { background: rgba(26, 33, 52, 0.88); border-color: rgba(255, 255, 255, 0.08); color: var(--text); outline: none; }
-  .side-link.active, .side-link:active { background: rgba(14, 18, 30, 0.92); border-color: rgba(200, 164, 93, 0.22); color: var(--gold); font-weight: 600; box-shadow: inset 4px 4px 10px rgba(3, 5, 10, 0.85), inset -3px -3px 8px rgba(255, 255, 255, 0.03); }
+  .side-link.active, .side-link:active { background: rgba(14, 18, 30, 0.92); border-color: transparent; color: var(--gold); font-weight: 600; box-shadow: inset 4px 4px 10px rgba(3, 5, 10, 0.85), inset -3px -3px 8px rgba(255, 255, 255, 0.03); }
   .side-link.active svg { opacity: 1; }
   .nk-radio-nav { display: none; flex-direction: column; background: rgba(13, 17, 23, 0.72); border: 1px solid var(--border); border-radius: 8px; padding: 6px 6px 6px 14px; margin-bottom: 18px; gap: 2px; }
   .nk-radio-opt { position: relative; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 5px; font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
