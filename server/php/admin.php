@@ -488,33 +488,39 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     .nk-rev-tags {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       padding: 4px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.045);
     }
     .nk-rev-radio {
       position: relative;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 38px;
+      margin: 0;
+      min-width: 36px;
       color: var(--muted);
       font-family: "JetBrains Mono", Consolas, monospace;
       font-size: 11px;
       font-weight: 600;
+      line-height: 1;
       cursor: pointer;
     }
     .nk-rev-radio:hover { color: #ffffff; }
     .nk-rev-radio input { display: none; }
     .nk-rev-radio .nk-rev-name {
       width: 100%;
-      padding: 5px 9px;
+      padding: 6px 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 7px;
+      line-height: 1;
       transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .nk-rev-radio:hover .nk-rev-name {
+      background: rgba(255, 255, 255, 0.06);
     }
     .nk-rev-radio input:checked + .nk-rev-name {
       color: #0B0D11;
