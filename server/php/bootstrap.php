@@ -866,7 +866,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   @keyframes nkHeroIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
   .hero-copy { animation: nkHeroIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .preview-win { position: relative; z-index: 1; min-width: 0; max-width: 100%; background: rgba(14, 20, 36, 0.56); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(200,164,93,0.26); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08); animation: nkHeroIn 0.75s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both; transition: border-color 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
-  .preview-win:hover { border-color: rgba(200,164,93,0.44); }
+  .preview-win:hover { border-color: rgba(180, 204, 250, 0.26); }
   .preview-bar { background: rgba(10, 15, 28, 0.62); border-bottom: 1px solid var(--border-soft); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
   .preview-dots { display: flex; gap: 6px; flex-shrink: 0; }
   .preview-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(140,172,240,0.28); display: block; }
@@ -891,7 +891,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; }
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
   .card { position: relative; min-width: 0; contain: layout style; background: linear-gradient(165deg, rgba(24, 34, 60, 0.42), rgba(13, 19, 36, 0.54)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(140, 172, 240, 0.16); border-radius: 12px; padding: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 12px 32px rgba(4,8,20,0.32); transform: translateZ(0); backface-visibility: hidden; will-change: transform; transition: border-color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, box-shadow 0.28s ease; }
-  .card:hover { border-color: rgba(200,164,93,0.48); transform: translateY(-4px); background: linear-gradient(165deg, rgba(28, 40, 70, 0.52), rgba(15, 22, 42, 0.62)); }
+  .card:hover { border-color: rgba(255, 255, 255, 0.18); transform: translateY(-2px); background: linear-gradient(165deg, rgba(28, 40, 70, 0.44), rgba(15, 22, 42, 0.56)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 16px 38px rgba(4,8,20,0.38); }
   .card:hover::after { content: ""; position: absolute; left: -6px; right: -6px; top: -6px; bottom: -10px; background: transparent; z-index: -1; }
   .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: #F5F8FF; }
   .card p { font-size: 13.5px; color: var(--muted); line-height: 1.58; }
@@ -1072,7 +1072,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 420px) { .kpi-grid { grid-template-columns: 1fr; } }
   .kpi { contain: layout style; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; transition: border-color 0.16s ease, transform 0.15s ease; }
-  .kpi:hover { border-color: rgba(200,164,93,0.35); transform: translateY(-2px); }
+  .kpi:hover { border-color: rgba(255, 255, 255, 0.18); transform: translateY(-2px); }
   .kpi-lbl { font-size: 12px; color: var(--muted); }
   .kpi-val { font-size: 22px; font-weight: 700; margin-top: 6px; }
   .kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
