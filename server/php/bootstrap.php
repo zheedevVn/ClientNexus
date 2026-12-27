@@ -895,13 +895,13 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .card:hover::after { content: ""; position: absolute; left: -6px; right: -6px; top: -6px; bottom: -10px; background: transparent; z-index: -1; }
   .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: #F5F8FF; }
   .card p { font-size: 13.5px; color: var(--muted); line-height: 1.58; }
-  .card-icon { width: 40px; height: 40px; border-radius: 9px; margin-bottom: 14px; background: linear-gradient(135deg, rgba(200,164,93,0.2), rgba(200,164,93,0.05)); border: 1px solid rgba(200,164,93,0.38); color: var(--gold); display: grid; place-items: center; flex-shrink: 0; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease; }
-  .card:hover .card-icon { transform: scale(1.06); border-color: rgba(200,164,93,0.62); }
-  .card-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .card-head { display: flex; align-items: center; gap: 13px; margin-bottom: 12px; }
+  .card-icon { width: 44px; height: 44px; border-radius: 12px; margin-bottom: 14px; background: linear-gradient(145deg, rgba(226, 190, 116, 0.24), rgba(200, 164, 93, 0.06)); border: none; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22); color: var(--gold-hov); display: grid; place-items: center; flex-shrink: 0; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background 0.28s ease; }
+  .card:hover .card-icon { transform: scale(1.06); background: linear-gradient(145deg, rgba(226, 190, 116, 0.34), rgba(200, 164, 93, 0.1)); box-shadow: 0 10px 24px rgba(200, 164, 93, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  .card-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 6px rgba(200, 164, 93, 0.3)); }
+  .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
   .card-head .card-icon { margin-bottom: 0; }
-  .card-head h3 { margin-bottom: 0; font-size: 16.5px; }
-  .card-tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; color: var(--gold); letter-spacing: 0.8px; text-transform: uppercase; opacity: 0.92; margin-bottom: 2px; }
+  .card-head h3 { margin-bottom: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.25px; color: #F8FAFC; line-height: 1.25; }
+  .card-tag { display: inline-block; font-family: "JetBrains Mono", Consolas, monospace; font-size: 10px; font-weight: 700; color: var(--gold-hov); letter-spacing: 0.9px; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: rgba(200, 164, 93, 0.12); margin-bottom: 5px; }
   .card-meta { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(140,172,240,0.1); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; color: var(--muted); }
   .card-meta span { display: inline-flex; align-items: center; gap: 6px; }
   .card-meta span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: 0.7; }
