@@ -1032,7 +1032,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .app-shell.collapsed .side-link-l span,
   .app-shell.collapsed .side-link > .mono { display: none; }
   .app-shell.collapsed .side-foot { padding: 12px 8px; }
-  .app-shell.collapsed .side-user { justify-content: center; padding: 4px 0 10px; }
+  .app-shell.collapsed .side-user { justify-content: center; padding: 6px; margin-bottom: 10px; }
   .app-shell.collapsed .side-user > div:last-child { display: none; }
   .app-shell.collapsed .side-foot form button { padding: 8px 0; }
   .app-shell.collapsed .side-foot form button span { display: none; }
@@ -1057,8 +1057,8 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .nk-radio-opt.active::before, .nk-radio-opt:focus-visible::before, .nk-radio-opt:active::before { opacity: 1; transform: scaleY(1); }
   @media (max-width: 900px) { .nk-radio-nav { display: flex; } }
   .side-foot { padding: 14px 12px; border-top: 1px solid var(--border); background: rgba(11,13,17,0.45); }
-  .side-user { display: flex; align-items: center; gap: 10px; padding: 6px 6px 12px; }
-  .side-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--gold-dim); border: 1px solid rgba(200,164,93,0.4); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .side-user { display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 16px rgba(0, 0, 0, 0.25); }
+  .side-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(145deg, rgba(200,164,93,0.22), rgba(200,164,93,0.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 10px rgba(0,0,0,0.3); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
   .main-pane { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
   .topbar { min-height: 56px; position: sticky; top: 0; z-index: 20; background: linear-gradient(180deg, rgba(16, 23, 44, 0.72), rgba(9, 13, 27, 0.86)); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border-bottom: 1px solid rgba(140, 172, 240, 0.16); padding: 10px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 12px; transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
   .topbar-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
@@ -2677,9 +2677,15 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
         <div class="side-user">
           <?php $dn = trim((string)($current_user['display_name'] ?? '')) ?: $current_user['username']; ?>
           <div class="side-avatar" title="<?= htmlspecialchars($dn) ?>"><?= htmlspecialchars(strtoupper(substr($dn, 0, 1))) ?></div>
-          <div style="min-width:0;">
-            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($dn) ?></div>
-            <div style="font-size:11px;color:var(--gold);"><?= htmlspecialchars($current_user['tier']) ?> Tier</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <div style="font-size:13px;font-weight:600;color:#F5F8FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($dn) ?></div>
+              <span class="mono" style="font-size:10px;font-weight:600;color:var(--muted);background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:6px;flex-shrink:0;"><?= htmlspecialchars(nk_get_setting('client_version', NK_CLIENT_VERSION)) ?></span>
+            </div>
+            <div style="margin-top:2px;font-size:11px;font-weight:600;color:var(--gold);display:flex;align-items:center;gap:5px;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              <span><?= htmlspecialchars($current_user['tier']) ?> Tier</span>
+            </div>
           </div>
         </div>
         <form method="post" action="/client/auth/logout">
@@ -2698,10 +2704,6 @@ function nk_render_app_shell_start(string $active, string $heading, int $payload
         </div>
         <div class="topbar-r">
           <?= nk_lang_switcher_html() ?>
-          <span class="topbar-ver" style="color:var(--text);">
-            <svg viewBox="0 0 24 24" style="color:var(--ok);"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-            <span class="mono" style="font-weight:600;"><?= htmlspecialchars(nk_get_setting('client_version', NK_CLIENT_VERSION)) ?></span>
-          </span>
         </div>
       </header>
       <main class="content">
@@ -2833,9 +2835,15 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
       <div class="side-foot">
         <div class="side-user">
           <div class="side-avatar" title="<?= htmlspecialchars($current_user['username']) ?>"><?= htmlspecialchars(strtoupper(substr($current_user['username'], 0, 1))) ?></div>
-          <div style="min-width:0;">
-            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($current_user['username']) ?></div>
-            <div style="font-size:11px;color:var(--gold);"><?= htmlspecialchars($role_label) ?></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <div style="font-size:13px;font-weight:600;color:#F5F8FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($current_user['username']) ?></div>
+              <span class="mono" style="font-size:10px;font-weight:600;color:var(--muted);background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:6px;flex-shrink:0;"><?= htmlspecialchars(nk_get_setting('client_version', NK_CLIENT_VERSION)) ?></span>
+            </div>
+            <div style="margin-top:2px;font-size:11px;font-weight:600;color:var(--gold);display:flex;align-items:center;gap:5px;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span><?= htmlspecialchars($role_label) ?></span>
+            </div>
           </div>
         </div>
         <form method="post" action="/client/auth/logout">
@@ -2852,14 +2860,8 @@ function nk_render_admin_shell_start(string $heading, int $user_count = 0, int $
           </button>
           <div id="nkAdminHeading" class="topbar-title"><?= htmlspecialchars($heading) ?></div>
         </div>
-        <div class="topbar-r" style="color:var(--gold);font-weight:600;">
+        <div class="topbar-r">
           <?= nk_lang_switcher_html() ?>
-          <span class="topbar-ver">
-            <svg viewBox="0 0 24 24" style="color:var(--gold);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span><?= htmlspecialchars($role_label) ?></span>
-            <span style="width:1px;height:11px;background:rgba(255,255,255,0.14);"></span>
-            <span class="mono" style="color:var(--muted);font-weight:500;font-size:11.5px;"><?= htmlspecialchars(nk_get_setting('client_version', NK_CLIENT_VERSION)) ?></span>
-          </span>
         </div>
       </header>
       <main class="content">
