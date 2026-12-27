@@ -922,17 +922,18 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .price-num span { font-size: 13px; color: var(--muted); font-weight: 400; }
   .feat-list { list-style: none; margin: 16px 0 24px; display: grid; gap: 9px; font-size: 13.5px; color: var(--muted); }
   .feat-list li::before { content: "\2713  "; color: var(--gold); font-weight: 700; }
-  .faq-list { display: grid; gap: 12px; }
-  .faq-item { background: rgba(20, 29, 52, 0.44); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: border-color 0.24s ease, background-color 0.24s ease; }
-  .faq-item[open] { border-color: rgba(200,164,93,0.42); background: rgba(22, 32, 58, 0.56); }
-  .faq-item summary { list-style: none; padding: 16px 20px; font-size: 14.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 0.2s ease; }
+  .faq-list { display: grid; gap: 14px; }
+  .faq-item { background: linear-gradient(155deg, rgba(25, 42, 78, 0.34), rgba(14, 24, 48, 0.46)); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); border: none; border-radius: 14px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1); overflow: hidden; transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, box-shadow 0.24s ease; }
+  .faq-item:hover { transform: translateY(-2px); background: linear-gradient(155deg, rgba(30, 50, 92, 0.42), rgba(16, 28, 56, 0.54)); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+  .faq-item[open] { background: linear-gradient(155deg, rgba(30, 50, 92, 0.48), rgba(16, 28, 56, 0.6)); box-shadow: 0 18px 38px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(200, 164, 93, 0.26); }
+  .faq-item summary { list-style: none; padding: 18px 22px; font-size: 15px; font-weight: 600; color: #F5F8FF; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 14px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 0.2s ease; }
   .faq-item summary:hover { color: #FFFFFF; }
   .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary svg { width: 16px; height: 16px; stroke: var(--gold); fill: none; stroke-width: 2; flex-shrink: 0; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-  .faq-item[open] summary svg { transform: rotate(180deg); }
+  .faq-item summary svg { width: 28px; height: 28px; padding: 6px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); stroke: var(--gold); fill: none; stroke-width: 2; flex-shrink: 0; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease; }
+  .faq-item[open] summary svg { transform: rotate(180deg); background: rgba(200, 164, 93, 0.14); }
   @keyframes nkFaqOpen { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
   .faq-item[open] .faq-body { animation: nkFaqOpen 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
-  .faq-body { padding: 0 20px 16px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--border-soft); padding-top: 12px; }
+  .faq-body { padding: 0 22px 20px; font-size: 14px; line-height: 1.65; color: var(--muted); border-top: none; }
   .reveal { opacity: 1; transform: none; transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
   html.nk-reveal-js .reveal:not(.visible) { opacity: 0; transform: translateY(24px); }
   .reveal.visible { opacity: 1; transform: translateY(0); }
