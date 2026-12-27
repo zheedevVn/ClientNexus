@@ -97,6 +97,7 @@ nk_render_public_nav();
       <style>
         /* From Uiverse.io by Darlley - https://uiverse.io/Darlley/lazy-seahorse-31
            MIT License, Copyright (c) Darlley (Darlley) */
+        .nk-fig-grid { position: relative; }
         .nk-fig-card { position: relative; overflow: visible !important; cursor: pointer; }
         .nk-fig-box {
           position: absolute;
@@ -107,11 +108,11 @@ nk_render_public_nav();
           pointer-events: none;
           z-index: 3;
           opacity: 0;
-          animation: nkFigBox 5s ease infinite alternate;
         }
-        .nk-fig-card:nth-child(2) .nk-fig-box { animation-delay: -1.6s; }
-        .nk-fig-card:nth-child(3) .nk-fig-box { animation-delay: -3.2s; }
-        .nk-fig-card:hover .nk-fig-box { opacity: 1 !important; }
+        .nk-fig-card:nth-child(1) .nk-fig-box { animation: nkFigBox1 9s ease infinite; }
+        .nk-fig-card:nth-child(2) .nk-fig-box { animation: nkFigBox2 9s ease infinite; }
+        .nk-fig-card:nth-child(3) .nk-fig-box { animation: nkFigBox3 9s ease infinite; }
+        .nk-fig-card:hover .nk-fig-box { opacity: 1 !important; animation: none !important; }
         .nk-fig-handle {
           position: absolute;
           width: 9px;
@@ -126,20 +127,17 @@ nk_render_public_nav();
         .nk-fig-handle.br { bottom: -5px; right: -5px; }
         .nk-fig-cursor {
           position: absolute;
-          right: 16px;
-          bottom: 14px;
-          z-index: 4;
+          left: 22%;
+          top: 58%;
+          z-index: 5;
           pointer-events: none;
           display: inline-flex;
           align-items: flex-start;
           gap: 2px;
-          transform: translate3d(40px, 0, 0) scale(1);
-          transform-origin: center center;
-          animation: nkFigCursor 5s ease infinite alternate;
+          transform-origin: top left;
+          animation: nkFigCursorTour 9s ease-in-out infinite;
         }
-        .nk-fig-card:nth-child(2) .nk-fig-cursor { animation-delay: -1.6s; }
-        .nk-fig-card:nth-child(3) .nk-fig-cursor { animation-delay: -3.2s; }
-        .nk-fig-cursor svg { width: 22px; height: 22px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4)); }
+        .nk-fig-cursor svg { width: 22px; height: 22px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45)); }
         .nk-fig-badge {
           margin-top: 14px;
           background: #2563EB;
@@ -151,17 +149,58 @@ nk_render_public_nav();
           white-space: nowrap;
           box-shadow: 0 4px 12px rgba(37, 99, 235, 0.38);
         }
-        @keyframes nkFigCursor {
-          0%   { opacity: 0; transform: translate3d(42px, 10px, 0) scale(1); }
-          30%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-          60%  { opacity: 1; transform: translate3d(-44px, -42px, 0) scale(1); }
-          65%  { opacity: 1; transform: translate3d(-44px, -42px, 0) scale(0.92); }
-          70%  { opacity: 1; transform: translate3d(-44px, -42px, 0) scale(1); }
-          100% { opacity: 1; transform: translate3d(-64px, -12px, 0) scale(1); }
+        @keyframes nkFigCursorTour {
+          0%   { left: 20%; top: 62%; opacity: 0; transform: scale(1); }
+          5%   { left: 20%; top: 62%; opacity: 1; transform: scale(1); }
+          10%  { left: 18%; top: 52%; opacity: 1; transform: scale(0.9); }
+          14%  { left: 18%; top: 52%; opacity: 1; transform: scale(1); }
+          32%  { left: 18%; top: 52%; opacity: 1; transform: scale(1); }
+          40%  { left: 52%; top: 52%; opacity: 1; transform: scale(1); }
+          44%  { left: 52%; top: 52%; opacity: 1; transform: scale(0.9); }
+          48%  { left: 52%; top: 52%; opacity: 1; transform: scale(1); }
+          65%  { left: 52%; top: 52%; opacity: 1; transform: scale(1); }
+          73%  { left: 84%; top: 52%; opacity: 1; transform: scale(1); }
+          77%  { left: 84%; top: 52%; opacity: 1; transform: scale(0.9); }
+          81%  { left: 84%; top: 52%; opacity: 1; transform: scale(1); }
+          95%  { left: 84%; top: 52%; opacity: 1; transform: scale(1); }
+          100% { left: 86%; top: 58%; opacity: 0; transform: scale(1); }
         }
-        @keyframes nkFigBox {
-          0%, 60%   { opacity: 0; }
-          65%, 100% { opacity: 1; }
+        @keyframes nkFigBox1 {
+          0%, 9%   { opacity: 0; }
+          12%, 34% { opacity: 1; }
+          38%, 100%{ opacity: 0; }
+        }
+        @keyframes nkFigBox2 {
+          0%, 43%  { opacity: 0; }
+          46%, 67% { opacity: 1; }
+          71%, 100%{ opacity: 0; }
+        }
+        @keyframes nkFigBox3 {
+          0%, 76%  { opacity: 0; }
+          79%, 96% { opacity: 1; }
+          100%     { opacity: 0; }
+        }
+        @media (max-width: 860px) {
+          .nk-fig-cursor {
+            left: 68%;
+            top: 18%;
+            animation: nkFigCursorMob 5s ease infinite alternate;
+          }
+          .nk-fig-card:nth-child(1) .nk-fig-box { animation: nkFigBoxMob 5s ease infinite alternate; }
+          .nk-fig-card:nth-child(2) .nk-fig-box,
+          .nk-fig-card:nth-child(3) .nk-fig-box { animation: none; opacity: 0; }
+          @keyframes nkFigCursorMob {
+            0%   { opacity: 0; transform: translate3d(24px, 8px, 0) scale(1); }
+            30%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            60%  { opacity: 1; transform: translate3d(-24px, -16px, 0) scale(1); }
+            65%  { opacity: 1; transform: translate3d(-24px, -16px, 0) scale(0.92); }
+            70%  { opacity: 1; transform: translate3d(-24px, -16px, 0) scale(1); }
+            100% { opacity: 1; transform: translate3d(-32px, -6px, 0) scale(1); }
+          }
+          @keyframes nkFigBoxMob {
+            0%, 60%   { opacity: 0; }
+            65%, 100% { opacity: 1; }
+          }
         }
       </style>
       <div class="sec-head">
@@ -169,15 +208,11 @@ nk_render_public_nav();
         <h2 class="sec-title">Engineered for Speed and Control</h2>
         <p class="sec-sub">Unified workspace management, multi-tab control, and synchronized cloud licensing built for Windows x64.</p>
       </div>
-      <div class="grid-3">
+      <div class="grid-3 nk-fig-grid">
         <div class="card nk-fig-card">
           <div class="nk-fig-box" aria-hidden="true">
             <span class="nk-fig-handle tl"></span><span class="nk-fig-handle tr"></span>
             <span class="nk-fig-handle bl"></span><span class="nk-fig-handle br"></span>
-          </div>
-          <div class="nk-fig-cursor" aria-hidden="true">
-            <svg viewBox="0 0 26 28" fill="none"><path stroke="#ffffff" stroke-width="2" fill="#2563EB" d="M6.383 27L1 1L24 15L12.745 17.5L6.383 27Z"/></svg>
-            <span class="nk-fig-badge">Multi-Tab</span>
           </div>
           <div class="card-head">
             <div class="card-icon">
@@ -196,10 +231,6 @@ nk_render_public_nav();
             <span class="nk-fig-handle tl"></span><span class="nk-fig-handle tr"></span>
             <span class="nk-fig-handle bl"></span><span class="nk-fig-handle br"></span>
           </div>
-          <div class="nk-fig-cursor" aria-hidden="true">
-            <svg viewBox="0 0 26 28" fill="none"><path stroke="#ffffff" stroke-width="2" fill="#2563EB" d="M6.383 27L1 1L24 15L12.745 17.5L6.383 27Z"/></svg>
-            <span class="nk-fig-badge">Telemetry</span>
-          </div>
           <div class="card-head">
             <div class="card-icon">
               <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
@@ -217,10 +248,6 @@ nk_render_public_nav();
             <span class="nk-fig-handle tl"></span><span class="nk-fig-handle tr"></span>
             <span class="nk-fig-handle bl"></span><span class="nk-fig-handle br"></span>
           </div>
-          <div class="nk-fig-cursor" aria-hidden="true">
-            <svg viewBox="0 0 26 28" fill="none"><path stroke="#ffffff" stroke-width="2" fill="#2563EB" d="M6.383 27L1 1L24 15L12.745 17.5L6.383 27Z"/></svg>
-            <span class="nk-fig-badge">Cloud Sync</span>
-          </div>
           <div class="card-head">
             <div class="card-icon">
               <svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
@@ -232,6 +259,10 @@ nk_render_public_nav();
           </div>
           <p>Access your payloads and runtime modules only after active server authentication and device HWID verification.</p>
           <div class="card-meta"><span>TLS 1.3</span><span>HWID Verified</span></div>
+        </div>
+        <div class="nk-fig-cursor" aria-hidden="true">
+          <svg viewBox="0 0 26 28" fill="none"><path stroke="#ffffff" stroke-width="2" fill="#2563EB" d="M6.383 27L1 1L24 15L12.745 17.5L6.383 27Z"/></svg>
+          <span class="nk-fig-badge">NexusKing</span>
         </div>
       </div>
       <div style="display:flex;justify-content:center;margin-top:28px;">
