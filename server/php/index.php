@@ -182,24 +182,25 @@ nk_render_public_nav();
         }
         @media (max-width: 860px) {
           .nk-fig-cursor {
-            left: 68%;
+            left: 64%;
             top: 18%;
-            animation: nkFigCursorMob 5s ease infinite alternate;
+            animation: nkFigCursorMobTour 9s ease-in-out infinite;
           }
-          .nk-fig-card:nth-child(1) .nk-fig-box { animation: nkFigBoxMob 5s ease infinite alternate; }
-          .nk-fig-card:nth-child(2) .nk-fig-box,
-          .nk-fig-card:nth-child(3) .nk-fig-box { animation: none; opacity: 0; }
-          @keyframes nkFigCursorMob {
-            0%   { opacity: 0; transform: translate3d(24px, 8px, 0) scale(1); }
-            30%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-            60%  { opacity: 1; transform: translate3d(-24px, -16px, 0) scale(1); }
-            65%  { opacity: 1; transform: translate3d(-24px, -16px, 0) scale(0.92); }
-            70%  { opacity: 1; transform: translate3d(-24px, -16px, 0) scale(1); }
-            100% { opacity: 1; transform: translate3d(-32px, -6px, 0) scale(1); }
-          }
-          @keyframes nkFigBoxMob {
-            0%, 60%   { opacity: 0; }
-            65%, 100% { opacity: 1; }
+          @keyframes nkFigCursorMobTour {
+            0%   { left: 66%; top: 21%; opacity: 0; transform: scale(1); }
+            5%   { left: 66%; top: 21%; opacity: 1; transform: scale(1); }
+            10%  { left: 62%; top: 17%; opacity: 1; transform: scale(0.9); }
+            14%  { left: 62%; top: 17%; opacity: 1; transform: scale(1); }
+            32%  { left: 62%; top: 17%; opacity: 1; transform: scale(1); }
+            40%  { left: 62%; top: 50%; opacity: 1; transform: scale(1); }
+            44%  { left: 62%; top: 50%; opacity: 1; transform: scale(0.9); }
+            48%  { left: 62%; top: 50%; opacity: 1; transform: scale(1); }
+            65%  { left: 62%; top: 50%; opacity: 1; transform: scale(1); }
+            73%  { left: 62%; top: 83%; opacity: 1; transform: scale(1); }
+            77%  { left: 62%; top: 83%; opacity: 1; transform: scale(0.9); }
+            81%  { left: 62%; top: 83%; opacity: 1; transform: scale(1); }
+            95%  { left: 62%; top: 83%; opacity: 1; transform: scale(1); }
+            100% { left: 66%; top: 87%; opacity: 0; transform: scale(1); }
           }
         }
       </style>
