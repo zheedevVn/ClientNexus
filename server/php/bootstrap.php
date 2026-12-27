@@ -1059,7 +1059,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .side-foot { padding: 14px 12px; border-top: 1px solid var(--border); background: rgba(11,13,17,0.45); }
   .side-user { display: flex; align-items: center; gap: 10px; padding: 6px 6px 12px; }
   .side-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--gold-dim); border: 1px solid rgba(200,164,93,0.4); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
-  .main-pane { display: flex; flex-direction: column; min-width: 0; }
+  .main-pane { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
   .topbar { min-height: 56px; position: sticky; top: 0; z-index: 20; background: linear-gradient(180deg, rgba(16, 23, 44, 0.72), rgba(9, 13, 27, 0.86)); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); border-bottom: 1px solid rgba(140, 172, 240, 0.16); padding: 10px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 12px; transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
   .topbar-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
   .topbar-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1067,7 +1067,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
   .topbar-ver { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
   .desk-side-toggle { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; flex-shrink: 0; transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; }
   .desk-side-toggle:hover { color: var(--gold); border-color: rgba(200,164,93,0.45); background: var(--surface-2); }
-  .content { padding: 28px; max-width: 1280px; width: 100%; margin: 0 auto; animation: nkFadeIn 0.22s ease-out; }
+  .content { padding: 28px; max-width: 1280px; width: 100%; min-width: 0; overflow-x: hidden; margin: 0 auto; animation: nkFadeIn 0.22s ease-out; }
   .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
   @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 420px) { .kpi-grid { grid-template-columns: 1fr; } }
@@ -1102,7 +1102,7 @@ function nk_render_head(string $title, string $description = 'NexusKing — Unif
     .nav-links { display: none; }
     .nav-toggle { display: inline-flex; }
     .foot-grid { grid-template-columns: 1fr; gap: 28px; }
-    .app-shell, .app-shell.collapsed { grid-template-columns: 1fr; }
+    .app-shell, .app-shell.collapsed { grid-template-columns: minmax(0, 1fr); }
     .app-shell.collapsed .sidebar { width: 268px; max-width: 84vw; overflow: hidden; opacity: 1; pointer-events: auto; }
     .app-shell.collapsed .side-brand { padding: 0 18px; justify-content: space-between; }
     .app-shell.collapsed .side-brand .brand > div { display: block; }

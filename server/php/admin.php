@@ -430,7 +430,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
 <?php if ($msg): ?><div class="alert alert-ok"><?= htmlspecialchars($msg) ?></div><?php endif; ?>
 
 <style>
-  .admin-panel { display: none; }
+  .admin-panel { display: none; min-width: 0; max-width: 100%; }
   .admin-panel.active { display: block; animation: nkFadeIn 0.16s ease-out; }
   .prog-track { height: 7px; border-radius: 999px; background: var(--editor); border: 1px solid var(--border-soft); overflow: hidden; margin-top: 6px; }
   .prog-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
@@ -460,10 +460,12 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
   <!-- From Uiverse.io by Cobp - https://uiverse.io/Cobp/selfish-hound-50
        MIT License, Copyright (c) Cobp (Fabio Cobb) -->
   <style>
-    .nk-rev-section { margin-bottom: 22px; }
+    .nk-rev-section { margin-bottom: 22px; min-width: 0; max-width: 100%; }
     .nk-rev-card {
       position: relative;
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       padding: 20px 22px 16px;
       background: linear-gradient(160deg, rgba(24, 36, 66, 0.46), rgba(11, 17, 34, 0.64));
       backdrop-filter: blur(18px) saturate(145%);
@@ -492,6 +494,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       padding: 4px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.045);
+      max-width: 100%;
     }
     .nk-rev-radio {
       position: relative;
@@ -531,6 +534,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       display: flex;
       flex-direction: column;
       align-items: flex-start;
+      min-width: 0;
     }
     .nk-rev-title {
       margin: 4px 0 0;
@@ -585,6 +589,13 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
       font-size: 11px;
       color: var(--muted);
       padding: 0 2px;
+    }
+    @media (max-width: 640px) {
+      .nk-rev-card { padding: 16px; gap: 10px; }
+      .nk-rev-head { flex-direction: column; align-items: stretch; gap: 10px; }
+      .nk-rev-tags { width: 100%; justify-content: space-between; }
+      .nk-rev-radio { flex: 1; min-width: 0; }
+      .nk-rev-radio .nk-rev-name { padding: 6px 6px; }
     }
   </style>
   <div class="nk-rev-section">
