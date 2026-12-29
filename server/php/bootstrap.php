@@ -288,14 +288,199 @@ if (nk_get_setting('maintenance_mode', '0') === '1' && !$is_admin) {
         header('Retry-After: 300');
         $mmsg = nk_get_setting('maintenance_message', 'System is undergoing scheduled maintenance. Please check back shortly.');
         $sname = nk_get_setting('site_name', 'NexusKing');
-        echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maintenance — ' . htmlspecialchars($sname) . '</title></head>'
-           . '<body style="margin:0;min-height:100vh;background:#070A15;color:#EEF1F7;font-family:Inter,system-ui,sans-serif;display:grid;place-items:center;padding:24px;">'
-           . '<div style="max-width:460px;width:100%;background:rgba(15,21,38,0.92);border:1px solid rgba(200,164,93,0.35);border-radius:14px;padding:32px;text-align:center;">'
-           . '<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(200,164,93,0.12);color:#E2C078;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:14px;">Scheduled Maintenance</div>'
-           . '<h1 style="margin:0 0 10px;font-size:24px;">' . htmlspecialchars($sname) . '</h1>'
-           . '<p style="margin:0 0 22px;color:#9BA7BD;font-size:14px;line-height:1.6;">' . htmlspecialchars($mmsg) . '</p>'
-           . '<a href="/client/auth/login" style="display:inline-block;padding:9px 18px;border-radius:8px;border:1px solid rgba(200,164,93,0.4);color:#E2C078;text-decoration:none;font-size:13px;font-weight:600;">Admin Sign In</a>'
-           . '</div></body></html>';
+        ?>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maintenance — <?= htmlspecialchars($sname) ?></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #C8A45D;
+    --gold-hov: #E2BE74;
+    --text: #EEF1F7;
+    --muted: #9BA7BD;
+  }
+  body {
+    min-height: 100dvh;
+    background: radial-gradient(ellipse 130% 75% at 50% 0%, #111B38 0%, #090E1E 54%, #070A15 100%);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+  .nk-m-glow {
+    position: fixed;
+    width: 480px;
+    height: 480px;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .nk-m-glow-1 { top: -140px; left: -100px; background: rgba(61, 126, 174, 0.22); }
+  .nk-m-glow-2 { bottom: -160px; right: -100px; background: rgba(200, 164, 93, 0.14); }
+  .nk-m-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    padding: 36px 28px 30px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(24, 36, 66, 0.52), rgba(11, 17, 34, 0.72));
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    text-align: center;
+    animation: nkMIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes nkMIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .nk-m-ico {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 18px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    display: grid;
+    place-items: center;
+    color: var(--gold-hov);
+  }
+  .nk-m-ico svg {
+    width: 26px;
+    height: 26px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: nkMSpin 10s linear infinite;
+  }
+  @keyframes nkMSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .nk-m-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    color: var(--gold-hov);
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .nk-m-title {
+    font-family: "Space Grotesk", "Inter", sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    background-image: linear-gradient(135deg, #ffffff 15%, #e2be74 70%, #c8a45d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .nk-m-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 26px;
+  }
+  .nk-m-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .nk-m-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.068);
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.28);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nk-m-btn:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.55);
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.34));
+    box-shadow: 0 5px rgba(255, 255, 255, 0.55);
+    transform: translateY(-4px);
+  }
+  .nk-m-btn:active {
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+  .nk-m-btn-gold {
+    background: linear-gradient(135deg, rgba(226, 190, 116, 0.22), rgba(200, 164, 93, 0.12));
+    color: var(--gold-hov);
+    text-shadow: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  @media (max-width: 480px) {
+    .nk-m-card { padding: 30px 20px 24px; }
+    .nk-m-title { font-size: 24px; }
+    .nk-m-actions { flex-direction: column; }
+    .nk-m-btn { width: 100%; }
+    .nk-m-btn:hover { transform: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="nk-m-glow nk-m-glow-1"></div>
+  <div class="nk-m-glow nk-m-glow-2"></div>
+  <main class="nk-m-card">
+    <div class="nk-m-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+    <div class="nk-m-tag">Scheduled Maintenance</div>
+    <h1 class="nk-m-title"><?= htmlspecialchars($sname) ?></h1>
+    <p class="nk-m-desc"><?= htmlspecialchars($mmsg) ?></p>
+    <div class="nk-m-actions">
+      <a href="/client/auth/login" class="nk-m-btn nk-m-btn-gold">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Admin Sign In</span>
+      </a>
+      <button type="button" class="nk-m-btn" onclick="location.reload()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </main>
+</body>
+</html>
+<?php
         exit;
     }
 }
