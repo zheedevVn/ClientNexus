@@ -2007,6 +2007,7 @@ nk_render_admin_shell_start($headings[$tab], $total_users, $payload_count, $tab)
     });
     if(headEl)headEl.textContent=titles[name];
     document.title=titles[name]+' \u2014 NexusKing';
+    if(window.nkApplyLang)window.nkApplyLang();
     if(push&&window.history&&history.pushState){
       history.pushState({tab:name},'','/client/admin/'+name);
     }
