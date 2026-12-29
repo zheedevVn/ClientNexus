@@ -348,30 +348,147 @@ if (nk_get_setting('maintenance_mode', '0') === '1' && !$is_admin) {
     from { opacity: 0; transform: translateY(14px) scale(0.98); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
-  .nk-m-ico {
-    width: 58px;
-    height: 58px;
-    margin: 0 auto 18px;
-    border-radius: 16px;
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  /* From Uiverse.io by BlackisPlay - https://uiverse.io/BlackisPlay/sweet-frog-67
+     MIT License, Copyright (c) BlackisPlay (BlackisPlay) */
+  .nk-m-ghost-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 112px;
+    margin: 0 auto 14px;
+  }
+  .nk-m-ghost {
+    --ghost-color: #D9B368;
+    --ghost-pupil: #1D4ED8;
+    position: relative;
+    transform: scale(0.68);
+    transform-origin: center center;
+  }
+  .nk-m-ghost-body {
+    animation: nkGhostFloat infinite 0.5s;
+    position: relative;
+    width: 140px;
+    height: 140px;
     display: grid;
-    place-items: center;
-    color: var(--gold-hov);
+    grid-template-columns: repeat(14, 1fr);
+    grid-template-rows: repeat(14, 1fr);
+    grid-column-gap: 0px;
+    grid-row-gap: 0px;
+    grid-template-areas:
+      "a1  a2  a3  a4  a5  top0  top0  top0  top0  a10 a11 a12 a13 a14"
+      "b1  b2  b3  top1 top1 top1 top1 top1 top1 top1 top1 b12 b13 b14"
+      "c1 c2 top2 top2 top2 top2 top2 top2 top2 top2 top2 top2 c13 c14"
+      "d1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 d14"
+      "e1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 e14"
+      "f1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 f14"
+      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+      "st0 st0 an4 st1 an7 st2 an10 an10 st3 an13 st4 an16 st5 st5"
+      "an1 an2 an3 an5 an6 an8 an9 an9 an11 an12 an14 an15 an17 an18";
   }
-  .nk-m-ico svg {
-    width: 26px;
-    height: 26px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.85;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    animation: nkMSpin 10s linear infinite;
+  @keyframes nkGhostFloat {
+    0%, 49% { transform: translateY(0px); }
+    50%, 100% { transform: translateY(-10px); }
   }
-  @keyframes nkMSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+  .nk-g-top0, .nk-g-top1, .nk-g-top2, .nk-g-top3, .nk-g-top4,
+  .nk-g-st0, .nk-g-st1, .nk-g-st2, .nk-g-st3, .nk-g-st4, .nk-g-st5 {
+    background-color: var(--ghost-color);
+  }
+  .nk-g-top0 { grid-area: top0; }
+  .nk-g-top1 { grid-area: top1; }
+  .nk-g-top2 { grid-area: top2; }
+  .nk-g-top3 { grid-area: top3; }
+  .nk-g-top4 { grid-area: top4; }
+  .nk-g-st0 { grid-area: st0; }
+  .nk-g-st1 { grid-area: st1; }
+  .nk-g-st2 { grid-area: st2; }
+  .nk-g-st3 { grid-area: st3; }
+  .nk-g-st4 { grid-area: st4; }
+  .nk-g-st5 { grid-area: st5; }
+  .nk-g-an1 { grid-area: an1; animation: nkGhostFlicker0 infinite 0.5s; }
+  .nk-g-an18 { grid-area: an18; animation: nkGhostFlicker0 infinite 0.5s; }
+  .nk-g-an2 { grid-area: an2; animation: nkGhostFlicker1 infinite 0.5s; }
+  .nk-g-an17 { grid-area: an17; animation: nkGhostFlicker1 infinite 0.5s; }
+  .nk-g-an3 { grid-area: an3; animation: nkGhostFlicker1 infinite 0.5s; }
+  .nk-g-an16 { grid-area: an16; animation: nkGhostFlicker1 infinite 0.5s; }
+  .nk-g-an4 { grid-area: an4; animation: nkGhostFlicker1 infinite 0.5s; }
+  .nk-g-an15 { grid-area: an15; animation: nkGhostFlicker1 infinite 0.5s; }
+  .nk-g-an6 { grid-area: an6; animation: nkGhostFlicker0 infinite 0.5s; }
+  .nk-g-an12 { grid-area: an12; animation: nkGhostFlicker0 infinite 0.5s; }
+  .nk-g-an7 { grid-area: an7; animation: nkGhostFlicker0 infinite 0.5s; }
+  .nk-g-an13 { grid-area: an13; animation: nkGhostFlicker0 infinite 0.5s; }
+  .nk-g-an9 { grid-area: an9; animation: nkGhostFlicker1 infinite 0.5s; }
+  .nk-g-an10 { grid-area: an10; animation: nkGhostFlicker1 infinite 0.5s; }
+  .nk-g-an8 { grid-area: an8; animation: nkGhostFlicker0 infinite 0.5s; }
+  .nk-g-an11 { grid-area: an11; animation: nkGhostFlicker0 infinite 0.5s; }
+  @keyframes nkGhostFlicker0 {
+    0%, 49% { background-color: var(--ghost-color); }
+    50%, 100% { background-color: transparent; }
+  }
+  @keyframes nkGhostFlicker1 {
+    0%, 49% { background-color: transparent; }
+    50%, 100% { background-color: var(--ghost-color); }
+  }
+  .nk-g-eye, .nk-g-eye1 {
+    width: 40px;
+    height: 50px;
+    position: absolute;
+    top: 30px;
+  }
+  .nk-g-eye { left: 10px; }
+  .nk-g-eye1 { right: 30px; }
+  .nk-g-eye::before, .nk-g-eye1::before {
+    content: "";
+    background-color: #ffffff;
+    width: 20px;
+    height: 50px;
+    transform: translateX(10px);
+    display: block;
+    position: absolute;
+  }
+  .nk-g-eye::after, .nk-g-eye1::after {
+    content: "";
+    background-color: #ffffff;
+    width: 40px;
+    height: 30px;
+    transform: translateY(10px);
+    display: block;
+    position: absolute;
+  }
+  .nk-g-pupil, .nk-g-pupil1 {
+    width: 20px;
+    height: 20px;
+    background-color: var(--ghost-pupil);
+    position: absolute;
+    top: 50px;
+    z-index: 1;
+    animation: nkGhostEyes infinite 3s;
+  }
+  .nk-g-pupil { left: 10px; }
+  .nk-g-pupil1 { right: 50px; }
+  @keyframes nkGhostEyes {
+    0%, 49% { transform: translateX(0px); }
+    50%, 99% { transform: translateX(10px); }
+    100% { transform: translateX(0px); }
+  }
+  .nk-g-shadow {
+    background-color: #000000;
+    width: 140px;
+    height: 140px;
+    position: absolute;
+    border-radius: 50%;
+    transform: rotateX(80deg);
+    filter: blur(20px);
+    top: 80%;
+    animation: nkGhostShadow infinite 0.5s;
+  }
+  @keyframes nkGhostShadow {
+    0%, 49% { opacity: 0.5; }
+    50%, 100% { opacity: 0.2; }
   }
   .nk-m-tag {
     display: inline-flex;
@@ -461,8 +578,47 @@ if (nk_get_setting('maintenance_mode', '0') === '1' && !$is_admin) {
   <div class="nk-m-glow nk-m-glow-1"></div>
   <div class="nk-m-glow nk-m-glow-2"></div>
   <main class="nk-m-card">
-    <div class="nk-m-ico" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <!-- From Uiverse.io by BlackisPlay - https://uiverse.io/BlackisPlay/sweet-frog-67
+         MIT License, Copyright (c) BlackisPlay (BlackisPlay) -->
+    <div class="nk-m-ghost-wrap" aria-hidden="true">
+      <div class="nk-m-ghost">
+        <div class="nk-m-ghost-body">
+          <div class="nk-g-pupil"></div>
+          <div class="nk-g-pupil1"></div>
+          <div class="nk-g-eye"></div>
+          <div class="nk-g-eye1"></div>
+          <div class="nk-g-top0"></div>
+          <div class="nk-g-top1"></div>
+          <div class="nk-g-top2"></div>
+          <div class="nk-g-top3"></div>
+          <div class="nk-g-top4"></div>
+          <div class="nk-g-st0"></div>
+          <div class="nk-g-st1"></div>
+          <div class="nk-g-st2"></div>
+          <div class="nk-g-st3"></div>
+          <div class="nk-g-st4"></div>
+          <div class="nk-g-st5"></div>
+          <div class="nk-g-an1"></div>
+          <div class="nk-g-an2"></div>
+          <div class="nk-g-an3"></div>
+          <div class="nk-g-an4"></div>
+          <div class="nk-g-an5"></div>
+          <div class="nk-g-an6"></div>
+          <div class="nk-g-an7"></div>
+          <div class="nk-g-an8"></div>
+          <div class="nk-g-an9"></div>
+          <div class="nk-g-an10"></div>
+          <div class="nk-g-an11"></div>
+          <div class="nk-g-an12"></div>
+          <div class="nk-g-an13"></div>
+          <div class="nk-g-an14"></div>
+          <div class="nk-g-an15"></div>
+          <div class="nk-g-an16"></div>
+          <div class="nk-g-an17"></div>
+          <div class="nk-g-an18"></div>
+        </div>
+        <div class="nk-g-shadow"></div>
+      </div>
     </div>
     <div class="nk-m-tag">Scheduled Maintenance</div>
     <h1 class="nk-m-title"><?= htmlspecialchars($sname) ?></h1>
