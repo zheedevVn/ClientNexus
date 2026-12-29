@@ -348,148 +348,2049 @@ if (nk_get_setting('maintenance_mode', '0') === '1' && !$is_admin) {
     from { opacity: 0; transform: translateY(14px) scale(0.98); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
-  /* From Uiverse.io by BlackisPlay - https://uiverse.io/BlackisPlay/sweet-frog-67
-     MIT License, Copyright (c) BlackisPlay (BlackisPlay) */
-  .nk-m-ghost-wrap {
+  /* From Uiverse.io by maxyme_2567 - https://uiverse.io/maxyme_2567/honest-warthog-95
+     MIT License, Copyright (c) maxyme_2567 (maxyme jarrier) */
+  .nk-m-planet-wrap {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 112px;
-    margin: 0 auto 14px;
+    margin: 0 auto 18px;
+    overflow: visible;
   }
-  .nk-m-ghost {
-    --ghost-color: #D9B368;
-    --ghost-pupil: #1D4ED8;
+  .nk-m-planet {
+    font-size: 4.5px;
     position: relative;
-    transform: scale(0.68);
-    transform-origin: center center;
+    width: 62em;
+    height: 28em;
+    background:
+      linear-gradient(
+          90deg,
+          transparent 55em,
+          #a3aeccd0 55em 56em,
+          transparent 56em
+        )
+        0 2em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 36em,
+          #3d4d74 36em 37em,
+          transparent 37em 41em,
+          #3d4d74 41em 42em,
+          transparent 42em 46em,
+          #3d4d74 46em 47em,
+          transparent 47em 53em,
+          #3d4d74d0 53em 54em,
+          transparent 54em
+        )
+        0 3em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 20em,
+          #a3aeccd0 20em 21em,
+          transparent 21em 32em,
+          #3d4d74 32em 33em,
+          transparent 33em 49em,
+          #a3aeccd0 49em 50em,
+          #3d4d74 50em 51em,
+          transparent 51em
+        )
+        0 4em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 17em,
+          #3d4d74 17em 18em,
+          transparent 18em 22em,
+          #3d4d74 22em 23em,
+          transparent 23em
+        )
+        0 5em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 12em,
+          #3d4d74 12em 14em,
+          transparent 14em 17em,
+          #c1b082 17em 18em,
+          #a17c4c 18em 20em,
+          #68799e 20em 25em,
+          transparent 25em 53em,
+          #3d4d74 53em 54em,
+          transparent 54em
+        )
+        0 6em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 8em,
+          #3d4d74 8em 9em,
+          transparent 9em 15em,
+          #c1b082 15em 16em,
+          #a17c4c 16em 17em,
+          transparent 17em 18em,
+          #c1b082 18em 19em,
+          #a17c4c 19em 20em,
+          #68799e 20em 22em,
+          transparent 22em 41em,
+          #3d4d74 41em 42em,
+          transparent 42em 50em,
+          #a3aeccd0 50em 51em,
+          transparent 51em 54em,
+          #7584a8 54em 55em,
+          transparent 55em
+        )
+        0 7em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 4em,
+          #a3aeccd0 4em 5em,
+          transparent 5em 15em,
+          #a17c4c 15em 16em,
+          transparent 16em 17em,
+          #a17c4c 17em 18em,
+          #68799e 18em 19em,
+          #c1b082 19em 20em,
+          #a17c4c 20em 21em,
+          #c1b082 21em 22em,
+          transparent 22em 45em,
+          #3d4d74 45em 46em,
+          transparent 46em
+        )
+        0 8em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 4em,
+          #3d4d74 4em 5em,
+          transparent 5em 14em,
+          #f3e0ac 14em 15em,
+          #94a5ca 15em 16em,
+          #c1b082 16em 17em,
+          #68799e 17em 18em,
+          #c1b082 18em 20em,
+          transparent 20em 49em,
+          #3d4d74 49em 50em,
+          transparent 50em
+        )
+        0 9em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 12em,
+          #7584a8 12em 13em,
+          transparent 13em 14em,
+          #f3e0ac 14em 15em,
+          #94a5ca 15em 16em,
+          #d1a872 16em 17em,
+          transparent 17em 18em,
+          #d1a872 18em 19em,
+          transparent 19em 53em,
+          #3d4d74 53em 54em,
+          transparent 54em
+        )
+        0 10em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 5em,
+          #f4fcffe6 5em 6em,
+          transparent 6em 14em,
+          #3d4d74 14em 15em,
+          #d1a872 15em 16em,
+          #f3e0ac 16em 17em,
+          #94a5ca 17em 18em,
+          #d1a872 18em 19em,
+          transparent 19em 40em,
+          #68799e 40em 41em,
+          #c1b082 41em 42em,
+          transparent 42em 52em,
+          #7584a8 52em 53em,
+          transparent 53em 57em,
+          #3d4d74d0 57em 58em,
+          transparent 58em
+        )
+        0 11em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 2em,
+          #7584a8 2em 3em,
+          transparent 3em 15em,
+          #f3e0ac 15em 16em,
+          #94a5ca 16em 17em,
+          #d1a872 17em 18em,
+          #f3e0ac 18em 20em,
+          transparent 20em 41em,
+          #c1b082 41em 42em,
+          #a17c4c 42em 43em,
+          transparent 43em 56em,
+          #3d4d74 56em 57em,
+          transparent 57em
+        )
+        0 12em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 16em,
+          #f3e0ac 16em 17em,
+          #94a5ca 17em 18em,
+          #d1a872 18em 19em,
+          #f3e0ac 19em 21em,
+          transparent 21em 40em,
+          #c1b082 40em 42em,
+          #a17c4c 42em 43em,
+          #68799e 43em 44em,
+          #c1b082 44em 45em,
+          transparent 45em
+        )
+        0 13em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 11em,
+          #3d4d74 11em 12em,
+          transparent 12em 17em,
+          #f3e0ac 17em 18em,
+          #94a5ca 18em 19em,
+          #d1a872 19em 20em,
+          #f3e0ac 20em 22em,
+          transparent 22em 41em,
+          #c1b082 41em 43em,
+          #a17c4c 43em 44em,
+          #68799e 44em 45em,
+          #c1b082 45em 46em,
+          transparent 46em 50em,
+          #7584a8 50em 51em,
+          transparent 51em 59em,
+          #3d4d74 59em 60em,
+          transparent 60em
+        )
+        0 14em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 4em,
+          #7584a8 4em 5em,
+          transparent 5em 19em,
+          #d1a872 19em 20em,
+          #f3e0ac 20em 21em,
+          transparent 21em 42em,
+          #c1b082 42em 44em,
+          #a17c4c 44em 45em,
+          #68799e 45em 46em,
+          #c1b082 46em 47em,
+          transparent 47em
+        )
+        0 15em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 8em,
+          #7584a8 8em 9em,
+          transparent 9em 16em,
+          #a3aeccd0 16em 17em,
+          transparent 17em 20em,
+          #f1db9e 20em 21em,
+          #8296c1 21em 22em,
+          transparent 22em 43em,
+          #a17c4c 43em 44em,
+          #68799e 44em 45em,
+          #c1b082 45em 46em,
+          #a17c4c 46em 47em,
+          #3d4d74 47em 48em,
+          transparent 48em 59em,
+          #7584a8 59em 60em,
+          transparent 60em
+        )
+        0 16em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 43em,
+          #a17c4c 43em 44em,
+          transparent 44em 45em,
+          #a17c4c 45em 46em,
+          #68799e 46em 47em,
+          #c1b082 47em 48em,
+          transparent 48em 52em,
+          #3d4d74d0 52em 53em,
+          transparent 53em
+        )
+        0 17em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 11em,
+          #7584a8 11em 12em,
+          transparent 12em 42em,
+          #f1db9e 42em 44em,
+          #8296c1 44em 45em,
+          #f1db9e 45em 46em,
+          #68799e 46em 47em,
+          #c1b082 47em 48em,
+          transparent 48em 56em,
+          #3d4d74d0 56em 57em,
+          transparent 57em
+        )
+        0 18em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 13em,
+          #a3aeccd0 13em 14em,
+          transparent 14em 15em,
+          #7584a8 15em 16em,
+          transparent 16em 40em,
+          #f1db9e 40em 41em,
+          #c99a5b 41em 42em,
+          #f1db9e 42em 43em,
+          #8296c1 43em 44em,
+          #c99a5b 44em 45em,
+          transparent 45em 46em,
+          #c99a5b 46em 47em,
+          transparent 47em 49em,
+          #3d4d74 49em 50em,
+          transparent 50em 57em,
+          #7584a8 57em 58em,
+          transparent 58em
+        )
+        0 19em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 19em,
+          #7584a8 19em 20em,
+          transparent 20em 40em,
+          #8296c1 40em 42em,
+          #c99a5b 42em 43em,
+          #f1db9e 43em 44em,
+          transparent 44em 45em,
+          #c99a5b 45em 46em,
+          #f1db9e 46em 47em,
+          transparent 47em 49em,
+          #7584a8 49em 50em,
+          transparent 50em 52em,
+          #7584a8 52em 53em,
+          transparent 53em 55em,
+          #a3aeccd0 55em 56em,
+          transparent 56em
+        )
+        0 20em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 7em,
+          #7584a8 7em 8em,
+          transparent 8em 37em,
+          #8296c1 37em 42em,
+          #c99a5b 42em 44em,
+          #f1db9e 44em 45em,
+          transparent 45em 48em,
+          #7584a8 48em 49em,
+          transparent 49em
+        )
+        0 21em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 41em,
+          #7584a8 41em 42em,
+          transparent 42em 46em,
+          #7584a8 46em 47em,
+          transparent 47em
+        )
+        0 22em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 10em,
+          #7584a8 10em 11em,
+          transparent 11em 28em,
+          #7584a8 28em 29em,
+          transparent 29em
+        )
+        0 23em/62em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 1em,
+          #a3aeccd0 1em 2em,
+          transparent 2em 14em,
+          #7584a8 14em 15em,
+          transparent 15em 19em,
+          #7584a8 19em 20em,
+          transparent 20em 24em,
+          #7584a8 24em 25em,
+          transparent 25em 54em,
+          #3d4d74d0 54em 55em,
+          transparent 55em
+        )
+        0 24em/62em 1em no-repeat,
+      linear-gradient(90deg, transparent 5em, #f4fcffe6 5em 6em, transparent 6em)
+        0 26em/62em 1em no-repeat;
   }
-  .nk-m-ghost-body {
-    animation: nkGhostFloat infinite 0.5s;
-    position: relative;
-    width: 140px;
-    height: 140px;
-    display: grid;
-    grid-template-columns: repeat(14, 1fr);
-    grid-template-rows: repeat(14, 1fr);
-    grid-column-gap: 0px;
-    grid-row-gap: 0px;
-    grid-template-areas:
-      "a1  a2  a3  a4  a5  top0  top0  top0  top0  a10 a11 a12 a13 a14"
-      "b1  b2  b3  top1 top1 top1 top1 top1 top1 top1 top1 b12 b13 b14"
-      "c1 c2 top2 top2 top2 top2 top2 top2 top2 top2 top2 top2 c13 c14"
-      "d1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 d14"
-      "e1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 e14"
-      "f1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 f14"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "st0 st0 an4 st1 an7 st2 an10 an10 st3 an13 st4 an16 st5 st5"
-      "an1 an2 an3 an5 an6 an8 an9 an9 an11 an12 an14 an15 an17 an18";
-  }
-  @keyframes nkGhostFloat {
-    0%, 49% { transform: translateY(0px); }
-    50%, 100% { transform: translateY(-10px); }
-  }
-  .nk-g-top0, .nk-g-top1, .nk-g-top2, .nk-g-top3, .nk-g-top4,
-  .nk-g-st0, .nk-g-st1, .nk-g-st2, .nk-g-st3, .nk-g-st4, .nk-g-st5 {
-    background-color: var(--ghost-color);
-  }
-  .nk-g-top0 { grid-area: top0; }
-  .nk-g-top1 { grid-area: top1; }
-  .nk-g-top2 { grid-area: top2; }
-  .nk-g-top3 { grid-area: top3; }
-  .nk-g-top4 { grid-area: top4; }
-  .nk-g-st0 { grid-area: st0; }
-  .nk-g-st1 { grid-area: st1; }
-  .nk-g-st2 { grid-area: st2; }
-  .nk-g-st3 { grid-area: st3; }
-  .nk-g-st4 { grid-area: st4; }
-  .nk-g-st5 { grid-area: st5; }
-  .nk-g-an1 { grid-area: an1; animation: nkGhostFlicker0 infinite 0.5s; }
-  .nk-g-an18 { grid-area: an18; animation: nkGhostFlicker0 infinite 0.5s; }
-  .nk-g-an2 { grid-area: an2; animation: nkGhostFlicker1 infinite 0.5s; }
-  .nk-g-an17 { grid-area: an17; animation: nkGhostFlicker1 infinite 0.5s; }
-  .nk-g-an3 { grid-area: an3; animation: nkGhostFlicker1 infinite 0.5s; }
-  .nk-g-an16 { grid-area: an16; animation: nkGhostFlicker1 infinite 0.5s; }
-  .nk-g-an4 { grid-area: an4; animation: nkGhostFlicker1 infinite 0.5s; }
-  .nk-g-an15 { grid-area: an15; animation: nkGhostFlicker1 infinite 0.5s; }
-  .nk-g-an6 { grid-area: an6; animation: nkGhostFlicker0 infinite 0.5s; }
-  .nk-g-an12 { grid-area: an12; animation: nkGhostFlicker0 infinite 0.5s; }
-  .nk-g-an7 { grid-area: an7; animation: nkGhostFlicker0 infinite 0.5s; }
-  .nk-g-an13 { grid-area: an13; animation: nkGhostFlicker0 infinite 0.5s; }
-  .nk-g-an9 { grid-area: an9; animation: nkGhostFlicker1 infinite 0.5s; }
-  .nk-g-an10 { grid-area: an10; animation: nkGhostFlicker1 infinite 0.5s; }
-  .nk-g-an8 { grid-area: an8; animation: nkGhostFlicker0 infinite 0.5s; }
-  .nk-g-an11 { grid-area: an11; animation: nkGhostFlicker0 infinite 0.5s; }
-  @keyframes nkGhostFlicker0 {
-    0%, 49% { background-color: var(--ghost-color); }
-    50%, 100% { background-color: transparent; }
-  }
-  @keyframes nkGhostFlicker1 {
-    0%, 49% { background-color: transparent; }
-    50%, 100% { background-color: var(--ghost-color); }
-  }
-  .nk-g-eye, .nk-g-eye1 {
-    width: 40px;
-    height: 50px;
-    position: absolute;
-    top: 30px;
-  }
-  .nk-g-eye { left: 10px; }
-  .nk-g-eye1 { right: 30px; }
-  .nk-g-eye::before, .nk-g-eye1::before {
+  .nk-m-planet::before {
     content: "";
-    background-color: #ffffff;
-    width: 20px;
-    height: 50px;
-    transform: translateX(10px);
-    display: block;
     position: absolute;
+    left: 21em;
+    top: 4em;
+    width: 20em;
+    height: 20em;
+    clip-path: polygon(
+      6em 1em,
+      6em 2em,
+      4em 2em,
+      4em 3em,
+      3em 3em,
+      3em 4em,
+      2em 4em,
+      2em 5em,
+      2em 5em,
+      2em 6em,
+      1em 6em,
+      1em 7em,
+      1em 7em,
+      1em 8em,
+      1em 8em,
+      1em 9em,
+      1em 9em,
+      1em 10em,
+      1em 10em,
+      1em 11em,
+      1em 11em,
+      1em 12em,
+      1em 12em,
+      1em 13em,
+      1em 13em,
+      1em 14em,
+      2em 14em,
+      2em 15em,
+      2em 15em,
+      2em 16em,
+      3em 16em,
+      3em 17em,
+      4em 17em,
+      4em 18em,
+      6em 18em,
+      6em 19em,
+      14em 19em,
+      14em 18em,
+      16em 18em,
+      16em 17em,
+      17em 17em,
+      17em 16em,
+      18em 16em,
+      18em 15em,
+      18em 15em,
+      18em 14em,
+      19em 14em,
+      19em 13em,
+      19em 13em,
+      19em 12em,
+      19em 12em,
+      19em 11em,
+      19em 11em,
+      19em 10em,
+      19em 10em,
+      19em 9em,
+      19em 9em,
+      19em 8em,
+      19em 8em,
+      19em 7em,
+      19em 7em,
+      19em 6em,
+      18em 6em,
+      18em 5em,
+      18em 5em,
+      18em 4em,
+      17em 4em,
+      17em 3em,
+      16em 3em,
+      16em 2em,
+      14em 2em,
+      14em 1em
+    );
+    background:
+      linear-gradient(
+          90deg,
+          transparent 6em,
+          #ffffff24 6em 8em,
+          transparent 8em 9em,
+          #ffffff24 9em 10em,
+          transparent 10em
+        )
+        0 1em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 4em,
+          #ffffff24 4em 9em,
+          transparent 9em 10em,
+          #ffffff24 10em 11em,
+          transparent 11em 15em,
+          #01041180 15em 16em,
+          transparent 16em
+        )
+        0 2em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 3em,
+          #ffffff24 3em 10em,
+          transparent 10em 11em,
+          #ffffff24 11em 12em,
+          transparent 12em 16em,
+          #01041180 16em 17em,
+          transparent 17em
+        )
+        0 3em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 2em,
+          #ffffff24 2em 11em,
+          transparent 11em 15em,
+          #01041180 15em 17em,
+          #010411cc 17em 18em,
+          transparent 18em
+        )
+        0 4em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 2em,
+          #ffffff24 2em 10em,
+          transparent 10em 16em,
+          #01041180 16em 18em,
+          transparent 18em
+        )
+        0 5em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 2em,
+          #ffffff24 2em 9em,
+          transparent 9em 10em,
+          #ffffff24 10em 11em,
+          transparent 11em 15em,
+          #01041180 15em 17em,
+          #010411cc 17em 19em,
+          transparent 19em
+        )
+        0 6em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 1em,
+          #ffffff24 1em 10em,
+          transparent 10em 16em,
+          #01041180 16em 18em,
+          #010411cc 18em 19em,
+          transparent 19em
+        )
+        0 7em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 2em,
+          #ffffff24 2em 7em,
+          transparent 7em 8em,
+          #ffffff24 8em 9em,
+          transparent 9em 15em,
+          #01041180 15em 17em,
+          #010411cc 17em 19em,
+          transparent 19em
+        )
+        0 8em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 1em,
+          #ffffff24 1em 8em,
+          transparent 8em 9em,
+          #ffffff24 9em 10em,
+          transparent 10em 16em,
+          #01041180 16em 18em,
+          #010411cc 18em 19em,
+          transparent 19em
+        )
+        0 9em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 2em,
+          #ffffff24 2em 3em,
+          transparent 3em 4em,
+          #ffffff24 4em 5em,
+          transparent 5em 6em,
+          #ffffff24 6em 7em,
+          transparent 7em 15em,
+          #01041180 15em 17em,
+          #010411cc 17em 19em,
+          transparent 19em
+        )
+        0 10em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 1em,
+          #d1a872 1em 2em,
+          transparent 2em 3em,
+          #ffffff24 3em 4em,
+          transparent 4em 5em,
+          #ffffff24 5em 6em,
+          transparent 6em 7em,
+          #ffffff24 7em 8em,
+          transparent 8em 14em,
+          #01041180 14em 17em,
+          #010411cc 17em 19em,
+          transparent 19em
+        )
+        0 11em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 1em,
+          #c99a5b 1em 2em,
+          #f1db9e 2em 4em,
+          transparent 4em 13em,
+          #01041180 13em 15em,
+          #010411cc 15em 19em,
+          transparent 19em
+        )
+        0 12em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 1em,
+          #d1a872 1em 2em,
+          transparent 2em 3em,
+          #c99a5b 3em 4em,
+          #f1db9e 4em 6em,
+          transparent 6em 12em,
+          #01041180 12em 16em,
+          #010411cc 16em 19em,
+          transparent 19em
+        )
+        0 13em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 3em,
+          #f1db9e 3em 4em,
+          #8296c1 4em 5em,
+          #c99a5b 5em 6em,
+          #8296c1 6em 7em,
+          #c99a5b 7em 8em,
+          #f1db9e 8em 9em,
+          #01041180 9em 10em,
+          transparent 10em 11em,
+          #01041180 11em 15em,
+          #010411cc 15em 18em,
+          transparent 18em
+        )
+        0 14em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 2em,
+          #01041180 2em 3em,
+          transparent 3em 6em,
+          #c99a5b 6em 7em,
+          transparent 7em 8em,
+          #c99a5b 8em 9em,
+          #8296c1 9em 10em,
+          #f1db9e 10em 11em,
+          #c99a5b 11em 12em,
+          #f1db9e 12em 14em,
+          #010411cc 14em 18em,
+          transparent 18em
+        )
+        0 15em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 3em,
+          #7584a8 3em 4em,
+          #01041180 4em 6em,
+          transparent 6em 7em,
+          #01041180 7em 9em,
+          #c99a5b 9em 10em,
+          #8296c1 10em 11em,
+          #f1db9e 11em 12em,
+          #c99a5b 12em 14em,
+          #8296c1 14em 15em,
+          #010411cc 15em 17em,
+          transparent 17em
+        )
+        0 16em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 4em,
+          #01041180 4em 7em,
+          #7584a8 7em 8em,
+          #01041180 8em 10em,
+          #010411cc 10em 12em,
+          #7584a8 12em 13em,
+          #f1db9e 13em 14em,
+          #c99a5b 14em 16em,
+          transparent 16em
+        )
+        0 17em/20em 1em no-repeat,
+      linear-gradient(
+          90deg,
+          transparent 6em,
+          #010411cc 6em 11em,
+          #7584a8 11em 12em,
+          #010411cc 12em 14em,
+          transparent 14em
+        )
+        0 18em/20em 1em no-repeat,
+      linear-gradient(90deg, #e5eaf3) 0 0em/40em 1em repeat-x,
+      linear-gradient(90deg, #e5eaf3) 0 1em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #3c698c 1em,
+          #8296c1 1em 3em,
+          #e5eaf3 3em 6em,
+          #1d3550 6em 8em,
+          #3c698c 8em 9em,
+          #1d3550 9em 13em,
+          #3c698c 13em 14em,
+          #e5eaf3 14em 17em,
+          #698cbc 17em 18em,
+          #8296c1 18em 20em,
+          #e5eaf3 20em 26em,
+          #1d3550 26em 27em,
+          #e5eaf3 27em 29em,
+          #3c698c 29em 32em,
+          #698cbc 32em 33em,
+          #3c698c 33em 34em,
+          #1d3550 34em 36em,
+          #3c698c 36em 37em,
+          #1d3550 37em
+        )
+        0 2em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #3c698c 2em,
+          #698cbc 2em 3em,
+          #3c698c 3em 4em,
+          #1d3550 4em 5em,
+          #3c698c 5em 6em,
+          #1d3550 6em 7em,
+          #3c698c 7em 8em,
+          #698cbc 8em 9em,
+          #8296c1 9em 11em,
+          #3c698c 11em 12em,
+          #698cbc 12em 13em,
+          #3c698c 13em 14em,
+          #698cbc 14em 15em,
+          #e5eaf3 15em 17em,
+          #8296c1 17em 18em,
+          #e5eaf3 18em 19em,
+          #8296c1 19em 20em,
+          #698cbc 20em 21em,
+          #8296c1 21em 23em,
+          #698cbc 23em 27em,
+          #1d3550 27em 28em,
+          #e5eaf3 28em 32em,
+          #1d3550 32em 33em,
+          #698cbc 33em 34em,
+          #1d3550 34em 36em,
+          #698cbc 36em 37em,
+          #e5eaf3 37em 38em,
+          #8296c1 38em 39em,
+          #1d3550 39em
+        )
+        0 3em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #698cbc 1em,
+          #1d3550 1em 5em,
+          #8296c1 5em 6em,
+          #e5eaf3 6em 7em,
+          #698cbc 7em 8em,
+          #8296c1 8em 10em,
+          #e5eaf3 10em 11em,
+          #698cbc 11em 13em,
+          #1d3550 13em 15em,
+          #698cbc 15em 16em,
+          #e5eaf3 16em 21em,
+          #3c698c 21em 22em,
+          #1d3550 22em 23em,
+          #8296c1 23em 24em,
+          #e5eaf3 24em 26em,
+          #3c698c 26em 27em,
+          #8296c1 27em 29em,
+          #e5eaf3 29em 31em,
+          #698cbc 31em 32em,
+          #3c698c 32em 33em,
+          #698cbc 33em 34em,
+          #3c698c 34em 35em,
+          #1d3550 35em 36em,
+          #698cbc 36em 37em,
+          #8296c1 37em 39em,
+          #698cbc 39em
+        )
+        0 4em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #698cbc 1em,
+          #1d3550 1em 4em,
+          #3c698c 4em 5em,
+          #698cbc 5em 6em,
+          #e5eaf3 6em 8em,
+          #8296c1 8em 11em,
+          #3c698c 11em 13em,
+          #1d3550 13em 15em,
+          #698cbc 15em 16em,
+          #8296c1 16em 17em,
+          #e5eaf3 17em 21em,
+          #3c698c 21em 22em,
+          #1d3550 22em 23em,
+          #698cbc 23em 24em,
+          #8296c1 24em 26em,
+          #1d3550 26em 27em,
+          #698cbc 27em 28em,
+          #8296c1 28em 29em,
+          #698cbc 29em 33em,
+          #8296c1 33em 34em,
+          #3c698c 34em 35em,
+          #1d3550 35em 36em,
+          #3c698c 36em 38em,
+          #8296c1 38em 39em,
+          #698cbc 39em
+        )
+        0 5em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #1d3550 2em,
+          #3c698c 2em 3em,
+          #1d3550 3em 5em,
+          #698cbc 5em 7em,
+          #8296c1 7em 8em,
+          #e5eaf3 8em 9em,
+          #3c698c 9em 11em,
+          #1d3550 11em 12em,
+          #698cbc 12em 13em,
+          #1d3550 13em 16em,
+          #698cbc 16em 17em,
+          #8296c1 17em 18em,
+          #698cbc 18em 20em,
+          #8296c1 20em 21em,
+          #698cbc 21em 22em,
+          #1d3550 22em 23em,
+          #e5eaf3 23em 24em,
+          #8296c1 24em 25em,
+          #698cbc 25em 26em,
+          #1d3550 26em 27em,
+          #3c698c 27em 28em,
+          #1d3550 28em 29em,
+          #3c698c 29em 31em,
+          #8296c1 31em 33em,
+          #e5eaf3 33em 34em,
+          #8296c1 34em 35em,
+          #3c698c 35em 36em,
+          #1d3550 36em 38em,
+          #3c698c 38em 39em,
+          #1d3550 39em
+        )
+        0 6em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #1d3550 1em,
+          #3c698c 1em 2em,
+          #1d3550 2em 3em,
+          #3c698c 3em 4em,
+          #1d3550 4em 5em,
+          #698cbc 5em 6em,
+          #3c698c 6em 7em,
+          #e5eaf3 7em 12em,
+          #8296c1 12em 13em,
+          #1d3550 13em 17em,
+          #3c698c 17em 18em,
+          #1d3550 18em 19em,
+          #8296c1 19em 21em,
+          #698cbc 21em 22em,
+          #e5eaf3 22em 24em,
+          #698cbc 24em 27em,
+          #1d3550 27em 30em,
+          #698cbc 30em 31em,
+          #8296c1 31em 32em,
+          #e5eaf3 32em 33em,
+          #8296c1 33em 34em,
+          #e5eaf3 34em 35em,
+          #1d3550 35em
+        )
+        0 7em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #1d3550 5em,
+          #3c698c 5em 6em,
+          #698cbc 6em 7em,
+          #e5eaf3 7em 8em,
+          #8296c1 8em 9em,
+          #3c698c 9em 10em,
+          #1d3550 10em 12em,
+          #8296c1 12em 13em,
+          #1d3550 13em 14em,
+          #698cbc 14em 17em,
+          #1d3550 17em 19em,
+          #3c698c 19em 21em,
+          #8296c1 21em 22em,
+          #e5eaf3 22em 24em,
+          #3c698c 24em 25em,
+          #1d3550 25em 26em,
+          #3c698c 26em 28em,
+          #1d3550 28em 29em,
+          #3c698c 29em 30em,
+          #698cbc 30em 34em,
+          #8296c1 34em 35em,
+          #698cbc 35em 36em,
+          #3c698c 36em 38em,
+          #1d3550 38em
+        )
+        0 8em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #698cbc 1em,
+          #1d3550 1em 3em,
+          #e5eaf3 3em 4em,
+          #1d3550 4em 5em,
+          #8296c1 5em 7em,
+          #e5eaf3 7em 8em,
+          #1d3550 8em 11em,
+          #3c698c 11em 12em,
+          #e5eaf3 12em 13em,
+          #698cbc 13em 14em,
+          #e5eaf3 14em 16em,
+          #8296c1 16em 17em,
+          #698cbc 17em 19em,
+          #1d3550 19em 21em,
+          #8296c1 21em 23em,
+          #e5eaf3 23em 24em,
+          #1d3550 24em 27em,
+          #698cbc 27em 28em,
+          #3c698c 28em 30em,
+          #698cbc 30em 31em,
+          #1d3550 31em 32em,
+          #3c698c 32em 33em,
+          #8296c1 33em 35em,
+          #e5eaf3 35em 38em,
+          #3c698c 38em
+        )
+        0 9em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #698cbc 1em,
+          #3c698c 1em 2em,
+          #e5eaf3 2em 5em,
+          #8296c1 5em 8em,
+          #1d3550 8em 11em,
+          #3c698c 11em 12em,
+          #e5eaf3 12em 13em,
+          #8296c1 13em 14em,
+          #e5eaf3 14em 16em,
+          #8296c1 16em 17em,
+          #698cbc 17em 19em,
+          #1d3550 19em 21em,
+          #8296c1 21em 22em,
+          #e5eaf3 22em 23em,
+          #3c698c 23em 25em,
+          #1d3550 25em 27em,
+          #698cbc 27em 29em,
+          #3c698c 29em 31em,
+          #1d3550 31em 32em,
+          #e5eaf3 32em 33em,
+          #8296c1 33em 34em,
+          #698cbc 34em 35em,
+          #e5eaf3 35em 39em,
+          #698cbc 39em
+        )
+        0 10em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #3c698c 1em,
+          #1d3550 1em 2em,
+          #698cbc 2em 3em,
+          #3c698c 3em 4em,
+          #8296c1 4em 5em,
+          #698cbc 5em 6em,
+          #e5eaf3 6em 7em,
+          #3c698c 7em 9em,
+          #698cbc 9em 11em,
+          #1d3550 11em 12em,
+          #3c698c 12em 13em,
+          #698cbc 13em 14em,
+          #8296c1 14em 16em,
+          #698cbc 16em 17em,
+          #3c698c 17em 18em,
+          #1d3550 18em 21em,
+          #698cbc 21em 22em,
+          #8296c1 22em 24em,
+          #698cbc 24em 25em,
+          #1d3550 25em 27em,
+          #8296c1 27em 28em,
+          #3c698c 28em 29em,
+          #e5eaf3 29em 34em,
+          #3c698c 34em 35em,
+          #8296c1 35em 36em,
+          #e5eaf3 36em 38em,
+          #8296c1 38em 39em,
+          #3c698c 39em
+        )
+        0 11em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #698cbc 2em,
+          #1d3550 2em 3em,
+          #8296c1 3em 4em,
+          #698cbc 4em 5em,
+          #3c698c 5em 6em,
+          #698cbc 6em 7em,
+          #1d3550 7em 9em,
+          #8296c1 9em 11em,
+          #1d3550 11em 12em,
+          #3c698c 12em 13em,
+          #1d3550 13em 15em,
+          #8296c1 15em 16em,
+          #e5eaf3 16em 17em,
+          #698cbc 17em 18em,
+          #1d3550 18em 19em,
+          #3c698c 19em 20em,
+          #1d3550 20em 22em,
+          #3c698c 22em 23em,
+          #8296c1 23em 24em,
+          #698cbc 24em 25em,
+          #1d3550 25em 27em,
+          #698cbc 27em 28em,
+          #3c698c 28em 29em,
+          #1d3550 29em 30em,
+          #e5eaf3 30em 34em,
+          #3c698c 34em 35em,
+          #8296c1 35em 36em,
+          #e5eaf3 36em 39em,
+          #1d3550 39em
+        )
+        0 12em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #698cbc 1em,
+          #3c698c 1em 2em,
+          #1d3550 2em 4em,
+          #698cbc 4em 7em,
+          #3c698c 7em 8em,
+          #1d3550 8em 9em,
+          #3c698c 9em 10em,
+          #1d3550 10em 15em,
+          #698cbc 15em 16em,
+          #8296c1 16em 17em,
+          #3c698c 17em 19em,
+          #1d3550 19em 20em,
+          #3c698c 20em 21em,
+          #1d3550 21em 22em,
+          #698cbc 22em 23em,
+          #8296c1 23em 25em,
+          #1d3550 25em 27em,
+          #3c698c 27em 28em,
+          #698cbc 28em 29em,
+          #3c698c 29em 30em,
+          #e5eaf3 30em 31em,
+          #698cbc 31em 32em,
+          #e5eaf3 32em 34em,
+          #3c698c 34em 35em,
+          #8296c1 35em 38em,
+          #698cbc 38em
+        )
+        0 13em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #8296c1 1em,
+          #1d3550 1em 4em,
+          #3c698c 4em 5em,
+          #698cbc 5em 6em,
+          #8296c1 6em 7em,
+          #3c698c 7em 8em,
+          #1d3550 8em 11em,
+          #3c698c 11em 12em,
+          #e5eaf3 12em 13em,
+          #1d3550 13em 16em,
+          #3c698c 16em 17em,
+          #1d3550 17em 20em,
+          #3c698c 20em 22em,
+          #698cbc 22em 23em,
+          #8296c1 23em 24em,
+          #698cbc 24em 25em,
+          #3c698c 25em 26em,
+          #1d3550 26em 29em,
+          #3c698c 29em 33em,
+          #8296c1 33em 35em,
+          #e5eaf3 35em 37em,
+          #8296c1 37em
+        )
+        0 14em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #e5eaf3 1em,
+          #1d3550 1em 4em,
+          #3c698c 4em 6em,
+          #698cbc 6em 7em,
+          #1d3550 7em 20em,
+          #698cbc 20em 21em,
+          #8296c1 21em 22em,
+          #3c698c 22em 25em,
+          #698cbc 25em 26em,
+          #1d3550 26em 29em,
+          #3c698c 29em 30em,
+          #698cbc 30em 33em,
+          #e5eaf3 33em 36em,
+          #8296c1 36em 37em,
+          #698cbc 37em
+        )
+        0 15em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #8296c1 1em,
+          #3c698c 1em 2em,
+          #1d3550 2em 3em,
+          #3c698c 3em 4em,
+          #698cbc 4em 7em,
+          #8296c1 7em 8em,
+          #698cbc 8em 9em,
+          #3c698c 9em 10em,
+          #1d3550 10em 11em,
+          #698cbc 11em 12em,
+          #1d3550 12em 14em,
+          #3c698c 14em 15em,
+          #698cbc 15em 16em,
+          #1d3550 16em 18em,
+          #3c698c 18em 22em,
+          #1d3550 22em 24em,
+          #698cbc 24em 25em,
+          #3c698c 25em 26em,
+          #698cbc 26em 27em,
+          #8296c1 27em 28em,
+          #1d3550 28em 29em,
+          #3c698c 29em 30em,
+          #698cbc 30em 33em,
+          #3c698c 33em 34em,
+          #698cbc 34em 35em,
+          #3c698c 35em 36em,
+          #1d3550 36em 38em,
+          #8296c1 38em
+        )
+        0 16em/40em 1em repeat-x,
+      linear-gradient(
+          90deg,
+          #698cbc 1em,
+          #3c698c 1em 2em,
+          #1d3550 2em 5em,
+          #3c698c 5em 6em,
+          #698cbc 6em 7em,
+          #8296c1 7em 8em,
+          #3c698c 8em 9em,
+          #698cbc 9em 10em,
+          #8296c1 10em 12em,
+          #3c698c 12em 16em,
+          #1d3550 16em 20em,
+          #3c698c 20em 21em,
+          #1d3550 21em 24em,
+          #e5eaf3 24em 28em,
+          #8296c1 28em 29em,
+          #698cbc 29em 30em,
+          #3c698c 30em 31em,
+          #1d3550 31em 39em,
+          #698cbc 39em
+        )
+        0 17em/40em 1em repeat-x,
+      linear-gradient(90deg, #e5eaf3) 0 18em/40em 1em repeat-x,
+      linear-gradient(90deg, #e5eaf3) 0 19em/40em 1em repeat-x;
+    background-color: #1d3550;
+    animation: nkMPlanetSpin 4s steps(40) infinite;
   }
-  .nk-g-eye::after, .nk-g-eye1::after {
+  .nk-m-planet::after {
     content: "";
-    background-color: #ffffff;
-    width: 40px;
-    height: 30px;
-    transform: translateY(10px);
-    display: block;
     position: absolute;
+    left: 0;
+    top: 0;
+    width: 1em;
+    height: 1em;
+    pointer-events: none;
+    animation: nkMMoons 6s step-end infinite;
   }
-  .nk-g-pupil, .nk-g-pupil1 {
-    width: 20px;
-    height: 20px;
-    background-color: var(--ghost-pupil);
-    position: absolute;
-    top: 50px;
-    z-index: 1;
-    animation: nkGhostEyes infinite 3s;
+  
+  @keyframes nkMPlanetSpin {
+    to {
+      background-position-x: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        40em, 40em, 40em, 40em, 40em, 40em, 40em, 40em, 40em, 40em, 40em, 40em,
+        40em, 40em, 40em, 40em, 40em, 40em, 40em, 40em;
+    }
   }
-  .nk-g-pupil { left: 10px; }
-  .nk-g-pupil1 { right: 50px; }
-  @keyframes nkGhostEyes {
-    0%, 49% { transform: translateX(0px); }
-    50%, 99% { transform: translateX(10px); }
-    100% { transform: translateX(0px); }
+  
+  @keyframes nkMMoons {
+    0% {
+      box-shadow:
+        45em 21em 0 #d4d6dd,
+        45em 23em 0 #6b6e7a,
+        45em 22em 0 #c2c4cf,
+        44em 22em 0 #c2c4cf,
+        46em 22em 0 #c2c4cf,
+        6em 17em 0 #f5e6bb,
+        8em 19em 0 #857a5f,
+        7em 18em 0 1em #f1db9e,
+        5em 18em 0 #f1db9e,
+        9em 18em 0 #f1db9e,
+        7em 16em 0 #f1db9e,
+        7em 20em 0 #f1db9e,
+        45em 7em 0 #a8b6d4,
+        45em 9em 0 #485472,
+        45em 8em 0 #8296c1,
+        44em 8em 0 #8296c1,
+        46em 8em 0 #8296c1;
+    }
+    2.083% {
+      box-shadow:
+        43em 21em 0 #d4d6dd,
+        43em 23em 0 #6b6e7a,
+        43em 22em 0 #c2c4cf,
+        42em 22em 0 #c2c4cf,
+        44em 22em 0 #c2c4cf,
+        7em 16em 0 #f5e6bb,
+        9em 18em 0 #857a5f,
+        8em 17em 0 1em #f1db9e,
+        6em 17em 0 #f1db9e,
+        10em 17em 0 #f1db9e,
+        8em 15em 0 #f1db9e,
+        8em 19em 0 #f1db9e,
+        41em 6em 0 #a8b6d4,
+        41em 8em 0 #485472,
+        41em 7em 0 #8296c1,
+        40em 7em 0 #8296c1,
+        42em 7em 0 #8296c1;
+    }
+    4.167% {
+      box-shadow:
+        41em 21em 0 #d4d6dd,
+        41em 23em 0 #6b6e7a,
+        41em 22em 0 #c2c4cf,
+        40em 22em 0 #c2c4cf,
+        42em 22em 0 #c2c4cf,
+        8em 14em 0 #f5e6bb,
+        10em 16em 0 #857a5f,
+        9em 15em 0 1em #f1db9e,
+        7em 15em 0 #f1db9e,
+        11em 15em 0 #f1db9e,
+        9em 13em 0 #f1db9e,
+        9em 17em 0 #f1db9e,
+        38em 6em 0 #a8b6d4,
+        38em 8em 0 #485472,
+        38em 7em 0 #8296c1,
+        37em 7em 0 #8296c1,
+        39em 7em 0 #8296c1;
+    }
+    6.25% {
+      box-shadow:
+        39em 20em 0 #d4d6dd,
+        39em 22em 0 #6b6e7a,
+        39em 21em 0 #c2c4cf,
+        38em 21em 0 #c2c4cf,
+        40em 21em 0 #c2c4cf,
+        10em 13em 0 #f5e6bb,
+        12em 15em 0 #857a5f,
+        11em 14em 0 1em #f1db9e,
+        9em 14em 0 #f1db9e,
+        13em 14em 0 #f1db9e,
+        11em 12em 0 #f1db9e,
+        11em 16em 0 #f1db9e;
+    }
+    8.333% {
+      box-shadow:
+        37em 20em 0 #d4d6dd,
+        37em 22em 0 #6b6e7a,
+        37em 21em 0 #c2c4cf,
+        36em 21em 0 #c2c4cf,
+        38em 21em 0 #c2c4cf,
+        11em 11em 0 #f5e6bb,
+        13em 13em 0 #857a5f,
+        12em 12em 0 1em #f1db9e,
+        10em 12em 0 #f1db9e,
+        14em 12em 0 #f1db9e,
+        12em 10em 0 #f1db9e,
+        12em 14em 0 #f1db9e;
+    }
+    10.417% {
+      box-shadow:
+        35em 20em 0 #d4d6dd,
+        35em 22em 0 #6b6e7a,
+        35em 21em 0 #c2c4cf,
+        34em 21em 0 #c2c4cf,
+        36em 21em 0 #c2c4cf,
+        13em 10em 0 #f5e6bb,
+        15em 12em 0 #857a5f,
+        14em 11em 0 1em #f1db9e,
+        12em 11em 0 #f1db9e,
+        16em 11em 0 #f1db9e,
+        14em 9em 0 #f1db9e,
+        14em 13em 0 #f1db9e;
+    }
+    12.5% {
+      box-shadow:
+        32em 19em 0 #d4d6dd,
+        32em 21em 0 #6b6e7a,
+        32em 20em 0 #c2c4cf,
+        31em 20em 0 #c2c4cf,
+        33em 20em 0 #c2c4cf,
+        16em 9em 0 #f5e6bb,
+        18em 11em 0 #857a5f,
+        17em 10em 0 1em #f1db9e,
+        15em 10em 0 #f1db9e,
+        19em 10em 0 #f1db9e,
+        17em 8em 0 #f1db9e,
+        17em 12em 0 #f1db9e,
+        23em 5em 0 #a8b6d4,
+        23em 7em 0 #485472,
+        23em 6em 0 #8296c1,
+        22em 6em 0 #8296c1,
+        24em 6em 0 #8296c1;
+    }
+    14.583% {
+      box-shadow:
+        30em 18em 0 #d4d6dd,
+        30em 20em 0 #6b6e7a,
+        30em 19em 0 #c2c4cf,
+        29em 19em 0 #c2c4cf,
+        31em 19em 0 #c2c4cf,
+        18em 7em 0 #f5e6bb,
+        20em 9em 0 #857a5f,
+        19em 8em 0 1em #f1db9e,
+        17em 8em 0 #f1db9e,
+        21em 8em 0 #f1db9e,
+        19em 6em 0 #f1db9e,
+        19em 10em 0 #f1db9e,
+        19em 5em 0 #a8b6d4,
+        19em 7em 0 #485472,
+        19em 6em 0 #8296c1,
+        18em 6em 0 #8296c1,
+        20em 6em 0 #8296c1;
+    }
+    16.667% {
+      box-shadow:
+        27em 18em 0 #d4d6dd,
+        27em 20em 0 #6b6e7a,
+        27em 19em 0 #c2c4cf,
+        26em 19em 0 #c2c4cf,
+        28em 19em 0 #c2c4cf,
+        21em 6em 0 #f5e6bb,
+        23em 8em 0 #857a5f,
+        22em 7em 0 1em #f1db9e,
+        20em 7em 0 #f1db9e,
+        24em 7em 0 #f1db9e,
+        22em 5em 0 #f1db9e,
+        22em 9em 0 #f1db9e,
+        16em 5em 0 #a8b6d4,
+        16em 7em 0 #485472,
+        16em 6em 0 #8296c1,
+        15em 6em 0 #8296c1,
+        17em 6em 0 #8296c1;
+    }
+    18.75% {
+      box-shadow:
+        25em 17em 0 #d4d6dd,
+        25em 19em 0 #6b6e7a,
+        25em 18em 0 #c2c4cf,
+        24em 18em 0 #c2c4cf,
+        26em 18em 0 #c2c4cf,
+        13em 5em 0 #a8b6d4,
+        13em 7em 0 #485472,
+        13em 6em 0 #8296c1,
+        12em 6em 0 #8296c1,
+        14em 6em 0 #8296c1;
+    }
+    20.833% {
+      box-shadow:
+        23em 16em 0 #d4d6dd,
+        23em 18em 0 #6b6e7a,
+        23em 17em 0 #c2c4cf,
+        22em 17em 0 #c2c4cf,
+        24em 17em 0 #c2c4cf,
+        10em 6em 0 #a8b6d4,
+        10em 8em 0 #485472,
+        10em 7em 0 #8296c1,
+        9em 7em 0 #8296c1,
+        11em 7em 0 #8296c1;
+    }
+    22.917% {
+      box-shadow:
+        21em 15em 0 #d4d6dd,
+        21em 17em 0 #6b6e7a,
+        21em 16em 0 #c2c4cf,
+        20em 16em 0 #c2c4cf,
+        22em 16em 0 #c2c4cf,
+        7em 6em 0 #a8b6d4,
+        7em 8em 0 #485472,
+        7em 7em 0 #8296c1,
+        6em 7em 0 #8296c1,
+        8em 7em 0 #8296c1;
+    }
+    25% {
+      box-shadow:
+        19em 14em 0 #d4d6dd,
+        19em 16em 0 #6b6e7a,
+        19em 15em 0 #c2c4cf,
+        18em 15em 0 #c2c4cf,
+        20em 15em 0 #c2c4cf,
+        33em 3em 0 #f5e6bb,
+        35em 5em 0 #857a5f,
+        34em 4em 0 1em #f1db9e,
+        32em 4em 0 #f1db9e,
+        36em 4em 0 #f1db9e,
+        34em 2em 0 #f1db9e,
+        34em 6em 0 #f1db9e,
+        5em 7em 0 #a8b6d4,
+        5em 9em 0 #485472,
+        5em 8em 0 #8296c1,
+        4em 8em 0 #8296c1,
+        6em 8em 0 #8296c1;
+    }
+    27.083% {
+      box-shadow:
+        17em 13em 0 #d4d6dd,
+        17em 15em 0 #6b6e7a,
+        17em 14em 0 #c2c4cf,
+        16em 14em 0 #c2c4cf,
+        18em 14em 0 #c2c4cf,
+        36em 2em 0 #f5e6bb,
+        38em 4em 0 #857a5f,
+        37em 3em 0 1em #f1db9e,
+        35em 3em 0 #f1db9e,
+        39em 3em 0 #f1db9e,
+        37em 1em 0 #f1db9e,
+        37em 5em 0 #f1db9e,
+        4em 8em 0 #a8b6d4,
+        4em 10em 0 #485472,
+        4em 9em 0 #8296c1,
+        3em 9em 0 #8296c1,
+        5em 9em 0 #8296c1;
+    }
+    29.167% {
+      box-shadow:
+        15em 11em 0 #d4d6dd,
+        15em 13em 0 #6b6e7a,
+        15em 12em 0 #c2c4cf,
+        14em 12em 0 #c2c4cf,
+        16em 12em 0 #c2c4cf,
+        39em 2em 0 #f5e6bb,
+        41em 4em 0 #857a5f,
+        40em 3em 0 1em #f1db9e,
+        38em 3em 0 #f1db9e,
+        42em 3em 0 #f1db9e,
+        40em 1em 0 #f1db9e,
+        40em 5em 0 #f1db9e,
+        2em 9em 0 #a8b6d4,
+        2em 11em 0 #485472,
+        2em 10em 0 #8296c1,
+        1em 10em 0 #8296c1,
+        3em 10em 0 #8296c1;
+    }
+    31.25% {
+      box-shadow:
+        14em 10em 0 #d4d6dd,
+        14em 12em 0 #6b6e7a,
+        14em 11em 0 #c2c4cf,
+        13em 11em 0 #c2c4cf,
+        15em 11em 0 #c2c4cf,
+        42em 2em 0 #f5e6bb,
+        44em 4em 0 #857a5f,
+        43em 3em 0 1em #f1db9e,
+        41em 3em 0 #f1db9e,
+        45em 3em 0 #f1db9e,
+        43em 1em 0 #f1db9e,
+        43em 5em 0 #f1db9e,
+        2em 9em 0 #a8b6d4,
+        2em 11em 0 #485472,
+        2em 10em 0 #8296c1,
+        1em 10em 0 #8296c1,
+        3em 10em 0 #8296c1;
+    }
+    33.333% {
+      box-shadow:
+        13em 9em 0 #d4d6dd,
+        13em 11em 0 #6b6e7a,
+        13em 10em 0 #c2c4cf,
+        12em 10em 0 #c2c4cf,
+        14em 10em 0 #c2c4cf,
+        44em 2em 0 #f5e6bb,
+        46em 4em 0 #857a5f,
+        45em 3em 0 1em #f1db9e,
+        43em 3em 0 #f1db9e,
+        47em 3em 0 #f1db9e,
+        45em 1em 0 #f1db9e,
+        45em 5em 0 #f1db9e,
+        2em 10em 0 #a8b6d4,
+        2em 12em 0 #485472,
+        2em 11em 0 #8296c1,
+        1em 11em 0 #8296c1,
+        3em 11em 0 #8296c1;
+    }
+    35.417% {
+      box-shadow:
+        12em 8em 0 #d4d6dd,
+        12em 10em 0 #6b6e7a,
+        12em 9em 0 #c2c4cf,
+        11em 9em 0 #c2c4cf,
+        13em 9em 0 #c2c4cf,
+        46em 2em 0 #f5e6bb,
+        48em 4em 0 #857a5f,
+        47em 3em 0 1em #f1db9e,
+        45em 3em 0 #f1db9e,
+        49em 3em 0 #f1db9e,
+        47em 1em 0 #f1db9e,
+        47em 5em 0 #f1db9e,
+        2em 11em 0 #a8b6d4,
+        2em 13em 0 #485472,
+        2em 12em 0 #8296c1,
+        1em 12em 0 #8296c1,
+        3em 12em 0 #8296c1;
+    }
+    37.5% {
+      box-shadow:
+        12em 8em 0 #d4d6dd,
+        12em 10em 0 #6b6e7a,
+        12em 9em 0 #c2c4cf,
+        11em 9em 0 #c2c4cf,
+        13em 9em 0 #c2c4cf,
+        48em 2em 0 #f5e6bb,
+        50em 4em 0 #857a5f,
+        49em 3em 0 1em #f1db9e,
+        47em 3em 0 #f1db9e,
+        51em 3em 0 #f1db9e,
+        49em 1em 0 #f1db9e,
+        49em 5em 0 #f1db9e,
+        3em 12em 0 #a8b6d4,
+        3em 14em 0 #485472,
+        3em 13em 0 #8296c1,
+        2em 13em 0 #8296c1,
+        4em 13em 0 #8296c1;
+    }
+    39.583% {
+      box-shadow:
+        12em 7em 0 #d4d6dd,
+        12em 9em 0 #6b6e7a,
+        12em 8em 0 #c2c4cf,
+        11em 8em 0 #c2c4cf,
+        13em 8em 0 #c2c4cf,
+        50em 3em 0 #f5e6bb,
+        52em 5em 0 #857a5f,
+        51em 4em 0 1em #f1db9e,
+        49em 4em 0 #f1db9e,
+        53em 4em 0 #f1db9e,
+        51em 2em 0 #f1db9e,
+        51em 6em 0 #f1db9e,
+        4em 14em 0 #a8b6d4,
+        4em 16em 0 #485472,
+        4em 15em 0 #8296c1,
+        3em 15em 0 #8296c1,
+        5em 15em 0 #8296c1;
+    }
+    41.667% {
+      box-shadow:
+        12em 6em 0 #d4d6dd,
+        12em 8em 0 #6b6e7a,
+        12em 7em 0 #c2c4cf,
+        11em 7em 0 #c2c4cf,
+        13em 7em 0 #c2c4cf,
+        51em 4em 0 #f5e6bb,
+        53em 6em 0 #857a5f,
+        52em 5em 0 1em #f1db9e,
+        50em 5em 0 #f1db9e,
+        54em 5em 0 #f1db9e,
+        52em 3em 0 #f1db9e,
+        52em 7em 0 #f1db9e,
+        6em 15em 0 #a8b6d4,
+        6em 17em 0 #485472,
+        6em 16em 0 #8296c1,
+        5em 16em 0 #8296c1,
+        7em 16em 0 #8296c1;
+    }
+    43.75% {
+      box-shadow:
+        13em 5em 0 #d4d6dd,
+        13em 7em 0 #6b6e7a,
+        13em 6em 0 #c2c4cf,
+        12em 6em 0 #c2c4cf,
+        14em 6em 0 #c2c4cf,
+        52em 5em 0 #f5e6bb,
+        54em 7em 0 #857a5f,
+        53em 6em 0 1em #f1db9e,
+        51em 6em 0 #f1db9e,
+        55em 6em 0 #f1db9e,
+        53em 4em 0 #f1db9e,
+        53em 8em 0 #f1db9e,
+        8em 15em 0 #a8b6d4,
+        8em 17em 0 #485472,
+        8em 16em 0 #8296c1,
+        7em 16em 0 #8296c1,
+        9em 16em 0 #8296c1;
+    }
+    45.833% {
+      box-shadow:
+        14em 5em 0 #d4d6dd,
+        14em 7em 0 #6b6e7a,
+        14em 6em 0 #c2c4cf,
+        13em 6em 0 #c2c4cf,
+        15em 6em 0 #c2c4cf,
+        53em 6em 0 #f5e6bb,
+        55em 8em 0 #857a5f,
+        54em 7em 0 1em #f1db9e,
+        52em 7em 0 #f1db9e,
+        56em 7em 0 #f1db9e,
+        54em 5em 0 #f1db9e,
+        54em 9em 0 #f1db9e,
+        10em 16em 0 #a8b6d4,
+        10em 18em 0 #485472,
+        10em 17em 0 #8296c1,
+        9em 17em 0 #8296c1,
+        11em 17em 0 #8296c1;
+    }
+    47.917% {
+      box-shadow:
+        15em 5em 0 #d4d6dd,
+        15em 7em 0 #6b6e7a,
+        15em 6em 0 #c2c4cf,
+        14em 6em 0 #c2c4cf,
+        16em 6em 0 #c2c4cf,
+        53em 7em 0 #f5e6bb,
+        55em 9em 0 #857a5f,
+        54em 8em 0 1em #f1db9e,
+        52em 8em 0 #f1db9e,
+        56em 8em 0 #f1db9e,
+        54em 6em 0 #f1db9e,
+        54em 10em 0 #f1db9e,
+        13em 17em 0 #a8b6d4,
+        13em 19em 0 #485472,
+        13em 18em 0 #8296c1,
+        12em 18em 0 #8296c1,
+        14em 18em 0 #8296c1;
+    }
+    50% {
+      box-shadow:
+        16em 4em 0 #d4d6dd,
+        16em 6em 0 #6b6e7a,
+        16em 5em 0 #c2c4cf,
+        15em 5em 0 #c2c4cf,
+        17em 5em 0 #c2c4cf,
+        53em 8em 0 #f5e6bb,
+        55em 10em 0 #857a5f,
+        54em 9em 0 1em #f1db9e,
+        52em 9em 0 #f1db9e,
+        56em 9em 0 #f1db9e,
+        54em 7em 0 #f1db9e,
+        54em 11em 0 #f1db9e,
+        16em 18em 0 #a8b6d4,
+        16em 20em 0 #485472,
+        16em 19em 0 #8296c1,
+        15em 19em 0 #8296c1,
+        17em 19em 0 #8296c1;
+    }
+    52.083% {
+      box-shadow:
+        18em 4em 0 #d4d6dd,
+        18em 6em 0 #6b6e7a,
+        18em 5em 0 #c2c4cf,
+        17em 5em 0 #c2c4cf,
+        19em 5em 0 #c2c4cf,
+        52em 9em 0 #f5e6bb,
+        54em 11em 0 #857a5f,
+        53em 10em 0 1em #f1db9e,
+        51em 10em 0 #f1db9e,
+        55em 10em 0 #f1db9e,
+        53em 8em 0 #f1db9e,
+        53em 12em 0 #f1db9e,
+        20em 19em 0 #a8b6d4,
+        20em 21em 0 #485472,
+        20em 20em 0 #8296c1,
+        19em 20em 0 #8296c1,
+        21em 20em 0 #8296c1;
+    }
+    54.167% {
+      box-shadow:
+        20em 4em 0 #d4d6dd,
+        20em 6em 0 #6b6e7a,
+        20em 5em 0 #c2c4cf,
+        19em 5em 0 #c2c4cf,
+        21em 5em 0 #c2c4cf,
+        51em 11em 0 #f5e6bb,
+        53em 13em 0 #857a5f,
+        52em 12em 0 1em #f1db9e,
+        50em 12em 0 #f1db9e,
+        54em 12em 0 #f1db9e,
+        52em 10em 0 #f1db9e,
+        52em 14em 0 #f1db9e,
+        23em 19em 0 #a8b6d4,
+        23em 21em 0 #485472,
+        23em 20em 0 #8296c1,
+        22em 20em 0 #8296c1,
+        24em 20em 0 #8296c1;
+    }
+    56.25% {
+      box-shadow:
+        22em 5em 0 #d4d6dd,
+        22em 7em 0 #6b6e7a,
+        22em 6em 0 #c2c4cf,
+        21em 6em 0 #c2c4cf,
+        23em 6em 0 #c2c4cf,
+        49em 12em 0 #f5e6bb,
+        51em 14em 0 #857a5f,
+        50em 13em 0 1em #f1db9e,
+        48em 13em 0 #f1db9e,
+        52em 13em 0 #f1db9e,
+        50em 11em 0 #f1db9e,
+        50em 15em 0 #f1db9e,
+        27em 20em 0 #a8b6d4,
+        27em 22em 0 #485472,
+        27em 21em 0 #8296c1,
+        26em 21em 0 #8296c1,
+        28em 21em 0 #8296c1;
+    }
+    58.333% {
+      box-shadow:
+        24em 5em 0 #d4d6dd,
+        24em 7em 0 #6b6e7a,
+        24em 6em 0 #c2c4cf,
+        23em 6em 0 #c2c4cf,
+        25em 6em 0 #c2c4cf,
+        48em 14em 0 #f5e6bb,
+        50em 16em 0 #857a5f,
+        49em 15em 0 1em #f1db9e,
+        47em 15em 0 #f1db9e,
+        51em 15em 0 #f1db9e,
+        49em 13em 0 #f1db9e,
+        49em 17em 0 #f1db9e,
+        31em 20em 0 #a8b6d4,
+        31em 22em 0 #485472,
+        31em 21em 0 #8296c1,
+        30em 21em 0 #8296c1,
+        32em 21em 0 #8296c1;
+    }
+    60.417% {
+      box-shadow:
+        46em 15em 0 #f5e6bb,
+        48em 17em 0 #857a5f,
+        47em 16em 0 1em #f1db9e,
+        45em 16em 0 #f1db9e,
+        49em 16em 0 #f1db9e,
+        47em 14em 0 #f1db9e,
+        47em 18em 0 #f1db9e,
+        35em 20em 0 #a8b6d4,
+        35em 22em 0 #485472,
+        35em 21em 0 #8296c1,
+        34em 21em 0 #8296c1,
+        36em 21em 0 #8296c1;
+    }
+    62.5% {
+      box-shadow:
+        43em 16em 0 #f5e6bb,
+        45em 18em 0 #857a5f,
+        44em 17em 0 1em #f1db9e,
+        42em 17em 0 #f1db9e,
+        46em 17em 0 #f1db9e,
+        44em 15em 0 #f1db9e,
+        44em 19em 0 #f1db9e,
+        38em 20em 0 #a8b6d4,
+        38em 22em 0 #485472,
+        38em 21em 0 #8296c1,
+        37em 21em 0 #8296c1,
+        39em 21em 0 #8296c1;
+    }
+    64.583% {
+      box-shadow:
+        41em 18em 0 #f5e6bb,
+        43em 20em 0 #857a5f,
+        42em 19em 0 1em #f1db9e,
+        40em 19em 0 #f1db9e,
+        44em 19em 0 #f1db9e,
+        42em 17em 0 #f1db9e,
+        42em 21em 0 #f1db9e,
+        42em 20em 0 #a8b6d4,
+        42em 22em 0 #485472,
+        42em 21em 0 #8296c1,
+        41em 21em 0 #8296c1,
+        43em 21em 0 #8296c1;
+    }
+    66.667% {
+      box-shadow:
+        38em 19em 0 #f5e6bb,
+        40em 21em 0 #857a5f,
+        39em 20em 0 1em #f1db9e,
+        37em 20em 0 #f1db9e,
+        41em 20em 0 #f1db9e,
+        39em 18em 0 #f1db9e,
+        39em 22em 0 #f1db9e,
+        45em 20em 0 #a8b6d4,
+        45em 22em 0 #485472,
+        45em 21em 0 #8296c1,
+        44em 21em 0 #8296c1,
+        46em 21em 0 #8296c1;
+    }
+    68.75% {
+      box-shadow:
+        35em 20em 0 #f5e6bb,
+        37em 22em 0 #857a5f,
+        36em 21em 0 1em #f1db9e,
+        34em 21em 0 #f1db9e,
+        38em 21em 0 #f1db9e,
+        36em 19em 0 #f1db9e,
+        36em 23em 0 #f1db9e,
+        48em 20em 0 #a8b6d4,
+        48em 22em 0 #485472,
+        48em 21em 0 #8296c1,
+        47em 21em 0 #8296c1,
+        49em 21em 0 #8296c1;
+    }
+    70.833% {
+      box-shadow:
+        32em 21em 0 #f5e6bb,
+        34em 23em 0 #857a5f,
+        33em 22em 0 1em #f1db9e,
+        31em 22em 0 #f1db9e,
+        35em 22em 0 #f1db9e,
+        33em 20em 0 #f1db9e,
+        33em 24em 0 #f1db9e,
+        51em 19em 0 #a8b6d4,
+        51em 21em 0 #485472,
+        51em 20em 0 #8296c1,
+        50em 20em 0 #8296c1,
+        52em 20em 0 #8296c1;
+    }
+    72.917% {
+      box-shadow:
+        40em 10em 0 #d4d6dd,
+        40em 12em 0 #6b6e7a,
+        40em 11em 0 #c2c4cf,
+        39em 11em 0 #c2c4cf,
+        41em 11em 0 #c2c4cf,
+        29em 22em 0 #f5e6bb,
+        31em 24em 0 #857a5f,
+        30em 23em 0 1em #f1db9e,
+        28em 23em 0 #f1db9e,
+        32em 23em 0 #f1db9e,
+        30em 21em 0 #f1db9e,
+        30em 25em 0 #f1db9e,
+        54em 19em 0 #a8b6d4,
+        54em 21em 0 #485472,
+        54em 20em 0 #8296c1,
+        53em 20em 0 #8296c1,
+        55em 20em 0 #8296c1;
+    }
+    75% {
+      box-shadow:
+        42em 11em 0 #d4d6dd,
+        42em 13em 0 #6b6e7a,
+        42em 12em 0 #c2c4cf,
+        41em 12em 0 #c2c4cf,
+        43em 12em 0 #c2c4cf,
+        26em 22em 0 #f5e6bb,
+        28em 24em 0 #857a5f,
+        27em 23em 0 1em #f1db9e,
+        25em 23em 0 #f1db9e,
+        29em 23em 0 #f1db9e,
+        27em 21em 0 #f1db9e,
+        27em 25em 0 #f1db9e,
+        56em 18em 0 #a8b6d4,
+        56em 20em 0 #485472,
+        56em 19em 0 #8296c1,
+        55em 19em 0 #8296c1,
+        57em 19em 0 #8296c1;
+    }
+    77.083% {
+      box-shadow:
+        44em 12em 0 #d4d6dd,
+        44em 14em 0 #6b6e7a,
+        44em 13em 0 #c2c4cf,
+        43em 13em 0 #c2c4cf,
+        45em 13em 0 #c2c4cf,
+        23em 23em 0 #f5e6bb,
+        25em 25em 0 #857a5f,
+        24em 24em 0 1em #f1db9e,
+        22em 24em 0 #f1db9e,
+        26em 24em 0 #f1db9e,
+        24em 22em 0 #f1db9e,
+        24em 26em 0 #f1db9e,
+        57em 17em 0 #a8b6d4,
+        57em 19em 0 #485472,
+        57em 18em 0 #8296c1,
+        56em 18em 0 #8296c1,
+        58em 18em 0 #8296c1;
+    }
+    79.167% {
+      box-shadow:
+        46em 14em 0 #d4d6dd,
+        46em 16em 0 #6b6e7a,
+        46em 15em 0 #c2c4cf,
+        45em 15em 0 #c2c4cf,
+        47em 15em 0 #c2c4cf,
+        20em 23em 0 #f5e6bb,
+        22em 25em 0 #857a5f,
+        21em 24em 0 1em #f1db9e,
+        19em 24em 0 #f1db9e,
+        23em 24em 0 #f1db9e,
+        21em 22em 0 #f1db9e,
+        21em 26em 0 #f1db9e,
+        59em 16em 0 #a8b6d4,
+        59em 18em 0 #485472,
+        59em 17em 0 #8296c1,
+        58em 17em 0 #8296c1,
+        60em 17em 0 #8296c1;
+    }
+    81.25% {
+      box-shadow:
+        47em 15em 0 #d4d6dd,
+        47em 17em 0 #6b6e7a,
+        47em 16em 0 #c2c4cf,
+        46em 16em 0 #c2c4cf,
+        48em 16em 0 #c2c4cf,
+        17em 23em 0 #f5e6bb,
+        19em 25em 0 #857a5f,
+        18em 24em 0 1em #f1db9e,
+        16em 24em 0 #f1db9e,
+        20em 24em 0 #f1db9e,
+        18em 22em 0 #f1db9e,
+        18em 26em 0 #f1db9e,
+        59em 16em 0 #a8b6d4,
+        59em 18em 0 #485472,
+        59em 17em 0 #8296c1,
+        58em 17em 0 #8296c1,
+        60em 17em 0 #8296c1;
+    }
+    83.333% {
+      box-shadow:
+        48em 16em 0 #d4d6dd,
+        48em 18em 0 #6b6e7a,
+        48em 17em 0 #c2c4cf,
+        47em 17em 0 #c2c4cf,
+        49em 17em 0 #c2c4cf,
+        15em 23em 0 #f5e6bb,
+        17em 25em 0 #857a5f,
+        16em 24em 0 1em #f1db9e,
+        14em 24em 0 #f1db9e,
+        18em 24em 0 #f1db9e,
+        16em 22em 0 #f1db9e,
+        16em 26em 0 #f1db9e,
+        59em 15em 0 #a8b6d4,
+        59em 17em 0 #485472,
+        59em 16em 0 #8296c1,
+        58em 16em 0 #8296c1,
+        60em 16em 0 #8296c1;
+    }
+    85.417% {
+      box-shadow:
+        49em 17em 0 #d4d6dd,
+        49em 19em 0 #6b6e7a,
+        49em 18em 0 #c2c4cf,
+        48em 18em 0 #c2c4cf,
+        50em 18em 0 #c2c4cf,
+        13em 23em 0 #f5e6bb,
+        15em 25em 0 #857a5f,
+        14em 24em 0 1em #f1db9e,
+        12em 24em 0 #f1db9e,
+        16em 24em 0 #f1db9e,
+        14em 22em 0 #f1db9e,
+        14em 26em 0 #f1db9e,
+        59em 14em 0 #a8b6d4,
+        59em 16em 0 #485472,
+        59em 15em 0 #8296c1,
+        58em 15em 0 #8296c1,
+        60em 15em 0 #8296c1;
+    }
+    87.5% {
+      box-shadow:
+        49em 17em 0 #d4d6dd,
+        49em 19em 0 #6b6e7a,
+        49em 18em 0 #c2c4cf,
+        48em 18em 0 #c2c4cf,
+        50em 18em 0 #c2c4cf,
+        11em 23em 0 #f5e6bb,
+        13em 25em 0 #857a5f,
+        12em 24em 0 1em #f1db9e,
+        10em 24em 0 #f1db9e,
+        14em 24em 0 #f1db9e,
+        12em 22em 0 #f1db9e,
+        12em 26em 0 #f1db9e,
+        58em 13em 0 #a8b6d4,
+        58em 15em 0 #485472,
+        58em 14em 0 #8296c1,
+        57em 14em 0 #8296c1,
+        59em 14em 0 #8296c1;
+    }
+    89.583% {
+      box-shadow:
+        49em 18em 0 #d4d6dd,
+        49em 20em 0 #6b6e7a,
+        49em 19em 0 #c2c4cf,
+        48em 19em 0 #c2c4cf,
+        50em 19em 0 #c2c4cf,
+        9em 22em 0 #f5e6bb,
+        11em 24em 0 #857a5f,
+        10em 23em 0 1em #f1db9e,
+        8em 23em 0 #f1db9e,
+        12em 23em 0 #f1db9e,
+        10em 21em 0 #f1db9e,
+        10em 25em 0 #f1db9e,
+        57em 11em 0 #a8b6d4,
+        57em 13em 0 #485472,
+        57em 12em 0 #8296c1,
+        56em 12em 0 #8296c1,
+        58em 12em 0 #8296c1;
+    }
+    91.667% {
+      box-shadow:
+        49em 19em 0 #d4d6dd,
+        49em 21em 0 #6b6e7a,
+        49em 20em 0 #c2c4cf,
+        48em 20em 0 #c2c4cf,
+        50em 20em 0 #c2c4cf,
+        8em 21em 0 #f5e6bb,
+        10em 23em 0 #857a5f,
+        9em 22em 0 1em #f1db9e,
+        7em 22em 0 #f1db9e,
+        11em 22em 0 #f1db9e,
+        9em 20em 0 #f1db9e,
+        9em 24em 0 #f1db9e,
+        55em 10em 0 #a8b6d4,
+        55em 12em 0 #485472,
+        55em 11em 0 #8296c1,
+        54em 11em 0 #8296c1,
+        56em 11em 0 #8296c1;
+    }
+    93.75% {
+      box-shadow:
+        48em 20em 0 #d4d6dd,
+        48em 22em 0 #6b6e7a,
+        48em 21em 0 #c2c4cf,
+        47em 21em 0 #c2c4cf,
+        49em 21em 0 #c2c4cf,
+        7em 20em 0 #f5e6bb,
+        9em 22em 0 #857a5f,
+        8em 21em 0 1em #f1db9e,
+        6em 21em 0 #f1db9e,
+        10em 21em 0 #f1db9e,
+        8em 19em 0 #f1db9e,
+        8em 23em 0 #f1db9e,
+        53em 10em 0 #a8b6d4,
+        53em 12em 0 #485472,
+        53em 11em 0 #8296c1,
+        52em 11em 0 #8296c1,
+        54em 11em 0 #8296c1;
+    }
+    95.833% {
+      box-shadow:
+        47em 20em 0 #d4d6dd,
+        47em 22em 0 #6b6e7a,
+        47em 21em 0 #c2c4cf,
+        46em 21em 0 #c2c4cf,
+        48em 21em 0 #c2c4cf,
+        6em 19em 0 #f5e6bb,
+        8em 21em 0 #857a5f,
+        7em 20em 0 1em #f1db9e,
+        5em 20em 0 #f1db9e,
+        9em 20em 0 #f1db9e,
+        7em 18em 0 #f1db9e,
+        7em 22em 0 #f1db9e,
+        51em 9em 0 #a8b6d4,
+        51em 11em 0 #485472,
+        51em 10em 0 #8296c1,
+        50em 10em 0 #8296c1,
+        52em 10em 0 #8296c1;
+    }
+    97.917% {
+      box-shadow:
+        46em 20em 0 #d4d6dd,
+        46em 22em 0 #6b6e7a,
+        46em 21em 0 #c2c4cf,
+        45em 21em 0 #c2c4cf,
+        47em 21em 0 #c2c4cf,
+        6em 18em 0 #f5e6bb,
+        8em 20em 0 #857a5f,
+        7em 19em 0 1em #f1db9e,
+        5em 19em 0 #f1db9e,
+        9em 19em 0 #f1db9e,
+        7em 17em 0 #f1db9e,
+        7em 21em 0 #f1db9e,
+        48em 8em 0 #a8b6d4,
+        48em 10em 0 #485472,
+        48em 9em 0 #8296c1,
+        47em 9em 0 #8296c1,
+        49em 9em 0 #8296c1;
+    }
   }
-  .nk-g-shadow {
-    background-color: #000000;
-    width: 140px;
-    height: 140px;
-    position: absolute;
-    border-radius: 50%;
-    transform: rotateX(80deg);
-    filter: blur(20px);
-    top: 80%;
-    animation: nkGhostShadow infinite 0.5s;
-  }
-  @keyframes nkGhostShadow {
-    0%, 49% { opacity: 0.5; }
-    50%, 100% { opacity: 0.2; }
-  }
+  @media (max-width: 480px) { .nk-m-planet { font-size: 3.8px; } }
   .nk-m-tag {
     display: inline-flex;
     align-items: center;
@@ -578,47 +2479,10 @@ if (nk_get_setting('maintenance_mode', '0') === '1' && !$is_admin) {
   <div class="nk-m-glow nk-m-glow-1"></div>
   <div class="nk-m-glow nk-m-glow-2"></div>
   <main class="nk-m-card">
-    <!-- From Uiverse.io by BlackisPlay - https://uiverse.io/BlackisPlay/sweet-frog-67
-         MIT License, Copyright (c) BlackisPlay (BlackisPlay) -->
-    <div class="nk-m-ghost-wrap" aria-hidden="true">
-      <div class="nk-m-ghost">
-        <div class="nk-m-ghost-body">
-          <div class="nk-g-pupil"></div>
-          <div class="nk-g-pupil1"></div>
-          <div class="nk-g-eye"></div>
-          <div class="nk-g-eye1"></div>
-          <div class="nk-g-top0"></div>
-          <div class="nk-g-top1"></div>
-          <div class="nk-g-top2"></div>
-          <div class="nk-g-top3"></div>
-          <div class="nk-g-top4"></div>
-          <div class="nk-g-st0"></div>
-          <div class="nk-g-st1"></div>
-          <div class="nk-g-st2"></div>
-          <div class="nk-g-st3"></div>
-          <div class="nk-g-st4"></div>
-          <div class="nk-g-st5"></div>
-          <div class="nk-g-an1"></div>
-          <div class="nk-g-an2"></div>
-          <div class="nk-g-an3"></div>
-          <div class="nk-g-an4"></div>
-          <div class="nk-g-an5"></div>
-          <div class="nk-g-an6"></div>
-          <div class="nk-g-an7"></div>
-          <div class="nk-g-an8"></div>
-          <div class="nk-g-an9"></div>
-          <div class="nk-g-an10"></div>
-          <div class="nk-g-an11"></div>
-          <div class="nk-g-an12"></div>
-          <div class="nk-g-an13"></div>
-          <div class="nk-g-an14"></div>
-          <div class="nk-g-an15"></div>
-          <div class="nk-g-an16"></div>
-          <div class="nk-g-an17"></div>
-          <div class="nk-g-an18"></div>
-        </div>
-        <div class="nk-g-shadow"></div>
-      </div>
+    <!-- From Uiverse.io by maxyme_2567 - https://uiverse.io/maxyme_2567/honest-warthog-95
+         MIT License, Copyright (c) maxyme_2567 (maxyme jarrier) -->
+    <div class="nk-m-planet-wrap" aria-hidden="true">
+      <div class="nk-m-planet"></div>
     </div>
     <div class="nk-m-tag">Scheduled Maintenance</div>
     <h1 class="nk-m-title"><?= htmlspecialchars($sname) ?></h1>
